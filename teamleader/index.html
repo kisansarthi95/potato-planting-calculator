@@ -98,6 +98,7 @@ nav.tabs{grid-template-columns:repeat(4,1fr)!important} nav.tabs button{font-siz
 .cmpt td{padding:6px;border-top:1px solid #eee;text-align:right} .cmpt td:first-child{text-align:left;color:#333} .cmpt tr.df td{background:#fff3e0} .cmpt tr.df td:nth-child(3){color:#e65100;font-weight:800}
 .cpl{border:1.5px solid var(--gb);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:14px} .cpl.n{border-color:#90caf9;background:#f3f8ff} .cpl.o{border-color:#ffcc80;background:#fffaf2}
 .cpt{font-weight:800;font-size:13px;color:#455a64;margin-bottom:3px}
+.alk{border:1.5px solid #ffcc80;background:#fffaf2;border-radius:12px;padding:10px;margin-top:8px} .alk2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:6px 0;border-top:1px dashed #ddd} .alk2 button{width:auto;min-height:34px;margin:0;padding:0 12px;font-size:13px} .card.alwarn{border:2px solid #ffb74d}
 .tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px} .tg button{margin:0;min-height:42px;font-size:14px;font-weight:800;background:#fff;border:1.5px solid #cfd8dc;color:#455a64;border-radius:10px}
 .tg button.on{color:#fff;border-color:transparent} .tg button.on.add,.tg button.on.fld,.tg button.on.del{background:#1565c0} .tg button.on.skip,.tg button.on.mis,.tg button.on.keep{background:#2e7d32}
 .ldr{border:1.5px solid var(--gb);border-left-width:6px;border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff}
@@ -363,6 +364,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
     <button class="out" id="cmpSwap" style="margin-top:8px">⇅ બંને ફાઇલ અદલબદલ કરો</button>
     <p class="hint" id="cmpHint">બંને ફાઇલ પસંદ કરો (પહેલાં 📋 રેકોર્ડમાં બંને ફાઇલ અપલોડ કરો). સરખામણી કરવાથી કોઈ ફાઇલનો ડેટા આપોઆપ બદલાતો નથી.</p>
   </div>
+  <div id="cmpAgrBox"></div>
   <div id="cmpMain">
     <div class="card">
       <div id="cmpProg"></div>
@@ -521,7 +523,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 33</footer>
+<footer>Developed by <b>NNB</b> · Version 34</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2459,8 +2461,22 @@ function farmExtra(r){
 
 /* ---------- 🔀 સરખામણી: 📘 MIS vs 📗 ફિલ્ડ ---------- */
 const CMPKEY = 'tl_batata_cmp_v1', PTOL = 0.10;
-let CMPD = {sel:{mis:'', fld:''}, st:{}};
-try{ const v = JSON.parse(localStorage.getItem(CMPKEY) || 'null'); if (v && v.st) CMPD = Object.assign(CMPD, v); }catch(e){}
+let CMPD = {sel:{mis:'', fld:''}, st:{}, amap:{}};
+try{ const v = JSON.parse(localStorage.getItem(CMPKEY) || 'null'); if (v && v.st) CMPD = Object.assign(CMPD, v); if (!CMPD.amap) CMPD.amap = {}; }catch(e){}
+const aN = s => String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z\u0A80-\u0AFF]/g, '');
+const amapKey = () => CMPD.sel.mis + '>' + CMPD.sel.fld;
+function guessAgr(f, AM){ const a = aN(f); let best = '', bs = 0; AM.forEach(m => { const b = aN(m); let k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k++; if (k > bs){ bs = k; best = m; } }); return bs >= 4 ? best : ''; }
+function agrLinks(){
+  const R = getRecs(), uq = fid => [...new Set(R.filter(r => r.fileId === fid).map(r => String(r.sub || '').trim()).filter(Boolean))].sort();
+  const AM = uq(CMPD.sel.mis), AF = uq(CMPD.sel.fld), S = CMPD.amap[amapKey()] || {}, map = {}, pending = [], linked = [];
+  AF.forEach(f => {
+    const ex = AM.find(m => aN(m) === aN(f));
+    if (ex){ map[f] = ex; linked.push([f, ex, 1]); return; }
+    if (f in S){ map[f] = S[f] === '__none' ? null : S[f]; linked.push([f, map[f], 0]); return; }
+    pending.push({f, guess:guessAgr(f, AM), n:R.filter(r => r.fileId === CMPD.sel.fld && String(r.sub || '').trim() === f).length});
+  });
+  return {AM, AF, map, pending, linked};
+}
 function cmpSave(){ try{ localStorage.setItem(CMPKEY, JSON.stringify(CMPD)); }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); } }
 let CMPF = {chip:'todo', agr:'', q:''}, CMPL = [], CMPI = -1, CMPN = 50;
 const cKey = (code, v) => LN(code) + '|' + String(v || '').trim().toUpperCase();
@@ -2498,11 +2514,20 @@ function cmpStat(it){
 function cmpAll(){
   const R = getRecs(), M = {}, F = {};
   R.forEach(r => { const k = cKey(r.code, r.variety); if (r.fileId === CMPD.sel.mis && !M[k]) M[k] = r; else if (r.fileId === CMPD.sel.fld && !F[k]) F[k] = r; });
-  return [...new Set(Object.keys(M).concat(Object.keys(F)))].map(k => { const it = cmpItem(k, M[k], F[k]); it.stt = cmpStat(it); it.r = it.m || it.f; return it; });
+  const L = agrLinks(), out = [];
+  [...new Set(Object.keys(M).concat(Object.keys(F)))].forEach(k => {
+    const m = M[k], f = F[k], fs = f ? String(f.sub || '').trim() : '';
+    if (!m && fs && typeof L.map[fs] !== 'string') return;   // બીજા Agronomist નો / જોડી કન્ફર્મ બાકી
+    const it = cmpItem(k, m, f); it.stt = cmpStat(it); it.r = m || f;
+    it.agr = m ? String(m.sub || '').trim() : (L.map[fs] || fs);
+    if (m && f && fs && aN(L.map[fs] || fs) !== aN(m.sub)) it.agrDiff = fs;
+    out.push(it);
+  });
+  return out;
 }
 const CCH = [['todo', '⏳ બાકી'], ['pend', '⏸ પેન્ડિંગ'], ['done', '✅ ક્લિયર'], ['newf', '➕ નવા ખેડૂત'], ['miss', 'ℹ️ ફક્ત MIS માં'], ['same', '🟰 સરખા']];
 const cIn = (it, c) => c === 'newf' ? it.kind === 'newf' && it.stt === 'todo' : it.stt === c;
-const agrOf = it => [it.m && it.m.sub, it.f && it.f.sub].filter(Boolean);
+const agrOf = it => [it.agr].concat(it.agrDiff ? [it.agrDiff] : []).filter(Boolean);
 function cmpChoices(it){
   const S = CMPD.st[sKey(it.k)] || {}, ch = Object.assign({}, S.ch || {});
   if (it.kind === 'diff'){
@@ -2558,15 +2583,16 @@ function cmpFiles(){
   $('cmpMis').innerHTML = o(CMPD.sel.mis); $('cmpFld').innerHTML = o(CMPD.sel.fld);
 }
 function renderCmp(){
-  cmpFiles();
+  cmpFiles(); $('cmpAgrBox').style.display = '';
   const ok = CMPD.sel.mis && CMPD.sel.fld && CMPD.sel.mis !== CMPD.sel.fld;
   $('cmpMain').style.display = ok ? 'block' : 'none';
   $('cmpHint').style.display = ok ? 'none' : 'block';
-  if (!ok){ $('cmpDet').innerHTML = ''; return; }
+  if (!ok){ $('cmpDet').innerHTML = ''; $('cmpAgrBox').innerHTML = ''; return; }
   const all = cmpAll();
-  const agrs = [...new Set([].concat(...all.map(agrOf)))].sort();
+  const agrs = [...new Set(all.map(it => it.agr).filter(Boolean))].sort();
+  renderAgrLinks();
   $('cmpAgr').innerHTML = '<option value="">Agronomist: બધા</option>' + agrs.map(a => `<option${CMPF.agr === a ? ' selected' : ''}>${esc(a)}</option>`).join('');
-  const base = all.filter(it => (!CMPF.agr || agrOf(it).includes(CMPF.agr)) && (!CMPF.q || (String(it.r.code || '') + ' ' + String(it.r.name || '')).toLowerCase().includes(CMPF.q.toLowerCase())));
+  const base = all.filter(it => (!CMPF.agr || it.agr === CMPF.agr) && (!CMPF.q || (String(it.r.code || '') + ' ' + String(it.r.name || '')).toLowerCase().includes(CMPF.q.toLowerCase())));
   $('cmpChips').innerHTML = CCH.map(([c, l]) => `<button class="${CMPF.chip === c ? 'on' : ''}" data-cc="${c}">${l} <span class="n">(${base.filter(it => cIn(it, c)).length})</span></button>`).join('');
   CMPL = base.filter(it => cIn(it, CMPF.chip)).sort((a, b) => String(a.r.code).localeCompare(String(b.r.code)) || String(a.r.variety || '').localeCompare(String(b.r.variety || '')));
   const quick = base.filter(it => it.stt === 'todo' && it.kind === 'diff' && it.newP.length && !it.extraP.length && !it.pd.length && !it.gtD.length && !it.bagD).length;
@@ -2580,11 +2606,27 @@ function renderCmp(){
     : '<p class="hint">આ વિભાગમાં કોઈ ખેડૂત નથી.</p>';
   if (CMPI >= 0) renderCmpDet();
 }
+function renderAgrLinks(){
+  const L = agrLinks(), box = $('cmpAgrBox');
+  if (!L.AF.length){ box.innerHTML = ''; return; }
+  const P = L.pending.map((p, i) => `<div class="alk"><div>📗 <b>${esc(p.f)}</b> <span class="hint">(${p.n} ખેડૂત)</span></div>
+      <select class="msel" id="asel${i}"><option value="">— MIS નો કયો Agronomist? —</option>${L.AM.map(m => `<option${p.guess === m ? ' selected' : ''}>${esc(m)}</option>`).join('')}<option value="__none">✖ આ MIS માં નથી (બીજાનો)</option></select>
+      ${p.guess ? `<div class="hint">સૂચન: ${esc(p.guess)} — સાચું હોય તો જ કન્ફર્મ કરો</div>` : ''}
+      <button class="save" data-alink="${i}" style="margin-top:6px">✔ કન્ફર્મ કરો</button></div>`).join('');
+  const K = L.linked.filter(x => !x[2]).map(([f, m]) => `<div class="alk2">📗 ${esc(f)} = ${m ? '📘 ' + esc(m) : '✖ MIS માં નથી'} <button class="out" data-areset="${esc(f)}">બદલો</button></div>`).join('');
+  const A = L.linked.filter(x => x[2]).map(([f]) => esc(f)).join(', ');
+  box.innerHTML = `<div class="card${L.pending.length ? ' alwarn' : ''}"><h2>👥 Agronomist જોડાણ</h2>
+    <p class="hint" style="margin:0">📘 MIS માં: <b>${L.AM.map(esc).join(', ') || '—'}</b></p>
+    ${L.pending.length ? `<p class="hint" style="color:#e65100;font-weight:800">⚠️ આ ${L.pending.length} નામ MIS માં સરખાં નથી — જોડી કન્ફર્મ કરો. ત્યાં સુધી એમના નવા ખેડૂત સરખામણીમાં નહીં આવે.</p>${P}` : ''}
+    ${K ? `<div style="margin-top:8px">${K}</div>` : ''}${A ? `<p class="hint" style="margin:6px 0 0">✅ નામ સરખાં હોવાથી જોડાયેલા: ${A}</p>` : ''}</div>`;
+  box._L = L;
+}
 function cmpBadges(it){
   if (it.kind === 'newf') return '<span class="cb n">➕ MIS માં નથી · ' + livePlots(it.f).length + ' પ્લોટ</span>';
   if (it.kind === 'miss') return '<span class="cb">ℹ️ ફિલ્ડ ફાઇલમાં નથી</span>';
   if (it.kind === 'same') return '<span class="cb g">🟰 સરખા</span>';
   const S = CMPD.st[sKey(it.k)] || {}, b = [];
+  if (it.agrDiff) b.push('<span class="cb o">⚠️ Agronomist અલગ: ' + esc(it.agr) + ' / ' + esc(it.agrDiff) + '</span>');
   if (it.newP.length) b.push('<span class="cb n">🆕 ' + it.newP.length + ' નવા પ્લોટ</span>');
   if (it.extraP.length) b.push('<span class="cb o">📘 ' + it.extraP.length + ' MIS પ્લોટ મેળ નથી</span>');
   if (it.pd.length) b.push('<span class="cb o">📐 ' + it.pd.length + ' પ્લોટમાં ફરક</span>');
@@ -2598,7 +2640,7 @@ const tg = (k, key, cur, opts) => `<span class="tg">${opts.map(([v, l]) => `<but
 const pTxt = x => `${x.p.nm ? '<b>' + esc(x.p.nm) + '</b><br>' : ''}${x.p.x && x.p.x.date ? '📅 ' + esc(x.p.x.date) + ' · ' : ''}${nf(x.acre)} એકર${x.bg ? ' · ' + n0(x.bg) + ' બેગ' : ''}`;
 function renderCmpDet(){
   const it = CMPL[CMPI]; if (!it){ CMPI = -1; $('cmpDet').innerHTML = ''; $('cmpMain').style.display = 'block'; return; }
-  $('cmpMain').style.display = 'none';
+  $('cmpMain').style.display = 'none'; $('cmpAgrBox').style.display = 'none';
   const S = CMPD.st[sKey(it.k)] || {}, ch = cmpChoices(it), r = it.r, H = [];
   H.push(`<div class="cmpnav"><button class="out" data-cnav="list">☰ યાદી</button><span>${CMPI + 1} / ${CMPL.length}</span><button class="out" data-cnav="-1"${CMPI ? '' : ' disabled'}>⬅</button><button class="out" data-cnav="1"${CMPI < CMPL.length - 1 ? '' : ' disabled'}>➡</button></div>`);
   H.push(`<div class="card"><div class="fn1">${esc(r.name || '—')}</div><div class="fn2"><b>${esc(r.code)}</b> · ${esc(r.vill || '')} · <b>${esc(r.variety || '')}</b></div>
@@ -2648,6 +2690,9 @@ $('cmpView').addEventListener('change', e => {
 });
 $('cmpView').addEventListener('input', e => { if (e.target.id === 'cmpQ'){ CMPF.q = e.target.value; CMPN = 50; renderCmp(); } });
 $('cmpView').addEventListener('click', e => {
+  const al = e.target.closest('[data-alink]'); if (al){ const L = $('cmpAgrBox')._L, p = L && L.pending[+al.dataset.alink], v = $('asel' + al.dataset.alink).value; if (!p) return; if (!v){ toast('MIS નો Agronomist પસંદ કરો'); return; }
+    const S = CMPD.amap[amapKey()] = CMPD.amap[amapKey()] || {}; S[p.f] = v; cmpSave(); toast(v === '__none' ? '✖ ' + p.f + ' — આ MIS માં નથી' : '✔ ' + p.f + ' = ' + v); renderCmp(); return; }
+  const ar = e.target.closest('[data-areset]'); if (ar){ const S = CMPD.amap[amapKey()] || {}; delete S[ar.dataset.areset]; cmpSave(); renderCmp(); return; }
   const c = e.target.closest('[data-cc]'); if (c){ CMPF.chip = c.dataset.cc; CMPN = 50; renderCmp(); return; }
   if (e.target.id === 'cmpMore'){ CMPN += 50; renderCmp(); return; }
   if (e.target.id === 'cmpSwap'){ CMPD.sel = {mis:CMPD.sel.fld, fld:CMPD.sel.mis}; cmpSave(); renderCmp(); return; }
