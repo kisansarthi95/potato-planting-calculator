@@ -437,6 +437,11 @@ details summary svg.ic{color:var(--acc)}
 #toast{border-radius:12px!important;background:#101828!important;font-size:14px}
 footer{color:#98a2b3;font-size:12.5px}
 footer b{color:#475467}
+.pvr{margin-top:8px;background:#fff;border:1px solid var(--ln);border-left:3px solid #f79009;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.55}
+.pvr.ok2{border-left-color:#1570ef;background:#f5f9ff}
+.pvb{display:flex;gap:8px;margin-top:8px}
+.pvb button{flex:1;min-height:42px;margin:0!important;font-size:15px}
+.tg button[disabled]{opacity:.55}
 
 :root{--acc:#16803c}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(22,128,60,.15)}
@@ -663,7 +668,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(22,128,60,.15)
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 48</footer>
+<footer>Developed by <b>NNB</b> · Version 49</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2755,12 +2760,14 @@ const OPTS = {nomis:[['add', '➕ MIS માં ઉમેરો'], ['skip', '✖
   acre:[['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']], var:[['fld', '📗 Cropin સાચું (MIS માં ખસેડો)'], ['mis', '📘 MIS સાચું']], bg:[['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']]};
 const bagDiffs = it => it.kind === 'diff' ? BAGF.filter(([b]) => Math.abs((it.cm[b] || 0) - (it.cf[b] || 0)) > 0.001) : [];
 const pairOf = (it, m0) => it.Fs.find(x => vN(x.variety) === vN(m0.variety)) || (it.Ms.length === 1 && it.Fs.length === 1 ? it.Fs[0] : null);
-function cmpLog(it, txt){ const sk = sKey(it.k), S = CMPD.st[sk] = CMPD.st[sk] || {}; S.log = (S.log || []).concat([{at:nowStr(), txt}]).slice(-20); cmpSave(); }
+let LASTOLD = null;
+function cmpLog(it, txt, u){ const sk = sKey(it.k), S = CMPD.st[sk] = CMPD.st[sk] || {}; S.log = (S.log || []).concat([Object.assign({at:nowStr(), txt, id:Date.now()}, u ? {u} : {})]).slice(-20); cmpSave(); }
 function fixGt(it, g){ // Cropin સાચું → MIS માં તરત
   const recs = getRecs(), get = id => recs.find(r => r.id === id), olds = {}, touch = r => { if (r && !olds[r.id]) olds[r.id] = JSON.parse(JSON.stringify(r)); return r; };
   it.Ms.forEach(m0 => { const m = get(m0.id); if ((m.bad || []).some(a => !a.au && (a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk)){ touch(m); m.bad = m.bad.filter(a => a.au || !((a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk)); } });
   if (g.f){ const fr = it.Fs.find(x => x.id === g.f.rid), mm = (fr && it.Ms.find(x => vN(x.variety) === vN(fr.variety))) || it.Ms[0], m = touch(get(mm.id));
     m.bad = (m.bad || []).concat((fr ? fr.bad : []).filter(a => !a.au && (a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk).map(a => Object.assign({}, a))); }
+  LASTOLD = Object.keys(olds).map(id => olds[id]);
   Object.keys(olds).forEach(id => { const r = get(id); r.res = resOf(stateCalc(r)); r.ts = Date.now(); addHist(r, '🔀 સરખામણી: Give/Take Cropin પ્રમાણે', olds[id]); });
   putRecs(recs);
   const o = g.f || g.m, oc = LN(o.oc), cp = oc ? getRecs().filter(r => r.fileId === CMPD.sel.mis && LN(r.code) === oc) : [];
@@ -2768,9 +2775,9 @@ function fixGt(it, g){ // Cropin સાચું → MIS માં તરત
     (cp.length ? '🔁 સામેના ખેડૂત ' + o.oc + ' (' + (cp[0].name || '') + ') માં પણ આપોઆપ સુધારો થયો.' : '❓ સામેનો ખેડૂત MIS માં નથી — 📊 ડેશબોર્ડ → 🔁 લેવડ-દેવડ માં દેખાશે.');
 }
 function fixBag(it, b, l){ // Cropin સાચું → MIS માં તરત
-  const recs = getRecs(), get = id => recs.find(r => r.id === id); let n = 0;
-  it.Ms.forEach(m0 => { const f = pairOf(it, m0); if (!f) return; const m = get(m0.id), old = JSON.parse(JSON.stringify(m));
-    if (b === 'gross') m.bags = (f.bags || []).slice(); else m.bad = (m.bad || []).filter(a => a.t !== b).concat((f.bad || []).filter(a => a.t === b).map(a => Object.assign({}, a)));
+  const recs = getRecs(), get = id => recs.find(r => r.id === id); let n = 0; LASTOLD = [];
+  it.Ms.forEach(m0 => { const f0 = pairOf(it, m0), FS = it.Ms.length === 1 ? it.Fs : (f0 ? [f0] : []); if (!FS.length) return; const m = get(m0.id), old = JSON.parse(JSON.stringify(m)); LASTOLD.push(old);
+    if (b === 'gross') m.bags = [].concat.apply([], FS.map(f => (f.bags || []).slice())); else m.bad = (m.bad || []).filter(a => a.t !== b).concat([].concat.apply([], FS.map(f => (f.bad || []).filter(a => a.t === b).map(a => Object.assign({}, a)))));
     m.res = resOf(stateCalc(m)); m.ts = Date.now(); addHist(m, '🔀 સરખામણી: ' + l + ' Cropin પ્રમાણે', old); n++; });
   if (!n) return '';
   putRecs(recs); return '✅ MIS માં ' + l + ': ' + n0(it.cm[b] || 0) + ' → ' + n0(it.cf[b] || 0);
@@ -2891,6 +2898,16 @@ function renderCmp(){
     : '<p class="hint">આ વિભાગમાં કોઈ ખેડૂત નથી.</p>';
   if (CMPI >= 0) renderCmpDet();
 }
+function pvBox(it, ch, kd, key, mv, fv, l){ // પસંદ → શું થશે તે જુઓ → કન્ફર્મ
+  const id = kd + '|' + key, ek = esc(id), done = ch[kd + key] === 'mis', pv = done ? 'mis' : (CMPF.pv || {})[id];
+  const B = (v, t) => `<button class="${pv === v ? 'on ' + v : ''}" ${done ? 'disabled' : `data-pv="${ek}|${v}"`}>${pv === v ? '✔ ' : ''}${t}</button>`;
+  let h = `<span class="tg">${B('fld', '📗 Cropin સાચું')}${B('mis', '📘 MIS સાચું')}</span>`;
+  if (done) return h + `<div class="pvr ok2">✔ નક્કી: 📘 MIS સાચું — MIS માં કંઈ બદલાયું નથી.<br>🛠 Cropin સુધારા યાદીમાં: ${esc(l)} ${fv} → ${mv}<div class="pvb"><button class="out" data-pvun="${ek}">↩ પસંદગી પાછી લો</button></div></div>`;
+  if (!pv) return h + '<div class="hint" style="margin-top:4px">👆 એક પસંદ કરો — શું થશે તે પહેલાં અહીં દેખાશે, પછી કન્ફર્મ કરો.</div>';
+  return h + `<div class="pvr">${pv === 'fld' ? `<b>આ થશે:</b><br>📘 MIS માં ${esc(l)}: <b>${mv} → ${fv}</b> (Cropin પ્રમાણે)${kd === 'g' ? '<br>🔁 સામેના ખેડૂતમાં પણ આપોઆપ સુધારો થશે' : ''}<br>🛠 Cropin માં કંઈ કરવાનું નહીં`
+    : `<b>આ થશે:</b><br>📘 MIS માં કંઈ નહીં બદલાય (${mv})<br>🛠 Cropin સુધારા યાદીમાં ઉમેરાશે: ${esc(l)} ${fv} → ${mv}`}
+    <div class="pvb"><button class="save" data-pvok="${ek}">✓ કન્ફર્મ કરો</button><button class="out" data-pvx="${ek}">રદ કરો</button></div></div>`;
+}
 const tg = (k, key, cur, opts) => `<span class="tg">${opts.map(([v, l]) => `<button class="${cur === v ? 'on ' + v : ''}" data-tg="${k}|${key}|${v}">${cur === v ? '✔ ' : ''}${l}</button>`).join('')}</span>`;
 const SIG = {green:'🟢', red:'🔴', yel:'🟡'};
 const RMSG = {nomis:'MIS માં નથી', nocrop:'Cropin માં નથી', acre:'એકર અલગ', var:'જાત અલગ', blank:'Cropin માં જાત ખાલી', bg:'બેગ અલગ'};
@@ -2930,12 +2947,10 @@ function renderCmpDet(){
     ${tr('<b>વાવેલી બેગ</b>', 'sow', cm && cm.sow, cf && cf.sow, n0)}
     <tr><td>બેગ / એકર</td><td>${cf ? nf(cf.pA) : '—'}</td><td>${cm ? nf(cm.pA) : '—'}</td><td></td></tr></table>
     ${bagDiffs(it).map(([b, l]) => `<div class="cpl o"><div class="cpt">🎒 ${l}: 📗 Cropin <b>${n0(cf[b] || 0)}</b> · 📘 MIS <b>${n0(cm[b] || 0)}</b></div>
-      <span class="tg"><button data-fx="b|${b}">📗 Cropin સાચું (MIS તરત સુધારો)</button><button class="${ch['b' + b] === 'mis' ? 'on mis' : ''}" data-tg="${it.k}|b${b}|mis">${ch['b' + b] === 'mis' ? '✔ ' : ''}📘 MIS સાચું</button></span>
-      ${ch['b' + b] === 'mis' ? `<div class="tskl">🛠 Cropin માં ${l}: ${n0(cf[b] || 0)} → ${n0(cm[b] || 0)} કરવાનું (યાદીમાં ઉમેર્યું)</div>` : ''}</div>`).join('')}</div>`);
+      ${pvBox(it, ch, 'b', b, n0(cm[b] || 0), n0(cf[b] || 0), l)}</div>`).join('')}</div>`);
   if (it.kind === 'diff' && it.gtD.length) H.push(`<div class="card"><h2>🔁 Give / Take</h2>${it.gtD.map(g => { const o = g.f || g.m; return `<div class="cpl o"><div class="cpt">${o.t === 'give' ? '➖ આપી →' : '➕ લીધી ←'} ${esc(o.oc || '')} ${esc(o.on || '')}${o.ov ? ' (' + esc(o.ov) + ')' : ''}</div>📗 Cropin: <b>${g.f ? n0(g.f.v) : '—'}</b> · 📘 MIS: <b>${g.m ? n0(g.m.v) : '—'}</b>
-      <span class="tg"><button data-fx="g|${esc(g.gk)}">📗 Cropin સાચું (MIS તરત સુધારો)</button><button class="${ch['g' + g.gk] === 'mis' ? 'on mis' : ''}" data-tg="${it.k}|g${esc(g.gk)}|mis">${ch['g' + g.gk] === 'mis' ? '✔ ' : ''}📘 MIS સાચું</button></span>
-      ${ch['g' + g.gk] === 'mis' ? `<div class="tskl">🛠 Cropin માં સુધારો કરવાનો: ${g.f ? n0(g.f.v) : 0} → ${g.m ? n0(g.m.v) : 0} બેગ (યાદીમાં ઉમેર્યું)</div>` : ''}</div>`; }).join('')}</div>`);
-  if (S.log && S.log.length) H.push(`<div class="card"><h2>✅ થયેલા સુધારા</h2>${S.log.slice().reverse().map(x => `<div class="plan">• ${esc(x.txt)} <small style="color:#888">${esc(x.at)}</small></div>`).join('')}</div>`);
+      ${pvBox(it, ch, 'g', g.gk, g.m ? n0(g.m.v) : '0', g.f ? n0(g.f.v) : '0', (o.t === 'give' ? 'આપી → ' : 'લીધી ← ') + (o.oc || o.on || ''))}</div>`; }).join('')}</div>`);
+  if (S.log && S.log.length) H.push(`<div class="card"><h2>✅ થયેલા સુધારા</h2>${S.log.slice().reverse().map(x => `<div class="plan">• ${esc(x.txt)} <small style="color:#888">${esc(x.at)}</small>${x.u && !x.back ? `<div class="pvb"><button class="out" data-undo="${x.id}">↩ સુધારો પાછો ખેંચો</button></div>` : ''}${x.back ? ' <b style="color:#b54708">(↩ પાછો ખેંચ્યો)</b>' : ''}</div>`).join('')}</div>`);
   const TK = cmpTasks(it, ch);
   if (TK.length) H.push(`<div class="card"><h2>🛠 Cropin માં કરવાના સુધારા</h2>${TK.map(t => `<div class="tskr">• ${esc(t.txt)} <button class="out" data-tdone="${esc(t.id)}">✔ થઈ ગયું</button></div>`).join('')}<button class="out" data-twa="1" style="margin-top:8px;color:#128c4a;border-color:#25d366">💬 Agronomist ને WhatsApp</button></div>`);
   if (it.kind !== 'miss'){
@@ -3007,13 +3022,28 @@ $('cmpView').addEventListener('click', e => {
   const c = e.target.closest('[data-cc]'); if (c){ CMPF.chip = c.dataset.cc; CMPN = 50; renderCmp(); return; }
   if (e.target.id === 'cmpMore'){ CMPN += 50; renderCmp(); return; }
   if (e.target.id === 'cmpSwap'){ CMPD.sel = {mis:CMPD.sel.fld, fld:CMPD.sel.mis}; cmpSave(); renderCmp(); return; }
-  const li = e.target.closest('[data-ci]'); if (li){ CMPI = +li.dataset.ci; CMPF.open = null; try{ history.pushState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); window.scrollTo(0, 0); return; }
-  const nv = e.target.closest('[data-cnav]'); if (nv){ const d = nv.dataset.cnav; CMPF.open = null; if (d === 'list' && history.state && history.state.k){ history.back(); return; } if (d === 'list'){ CMPI = -1; $('cmpDet').innerHTML = ''; renderCmp(); window.scrollTo(0, 0); } else { CMPI = Math.max(0, Math.min(CMPL.length - 1, CMPI + +d)); try{ history.replaceState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); window.scrollTo(0, 0); } return; }
+  const li = e.target.closest('[data-ci]'); if (li){ CMPI = +li.dataset.ci; CMPF.open = null; CMPF.pv = {}; try{ history.pushState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); window.scrollTo(0, 0); return; }
+  const nv = e.target.closest('[data-cnav]'); if (nv){ const d = nv.dataset.cnav; CMPF.open = null; CMPF.pv = {}; if (d === 'list' && history.state && history.state.k){ history.back(); return; } if (d === 'list'){ CMPI = -1; $('cmpDet').innerHTML = ''; renderCmp(); window.scrollTo(0, 0); } else { CMPI = Math.max(0, Math.min(CMPL.length - 1, CMPI + +d)); try{ history.replaceState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); window.scrollTo(0, 0); } return; }
   const t = e.target.closest('[data-tg]'); if (t){ const [k, key, val] = t.dataset.tg.split('|'); setCh(k, key, val); renderCmpDet(); return; }
-  const fx = e.target.closest('[data-fx]'); if (fx){ const it = CMPL[CMPI]; if (!it) return; const [kd, key] = fx.dataset.fx.split('|'); let msg = '';
-    if (kd === 'g'){ const g = it.gtD.find(x => x.gk === key); if (!g) return; const o = g.f || g.m; if (!confirm('📘 MIS માં સુધારો કરવો છે?\n' + (o.t === 'give' ? 'આપી → ' : 'લીધી ← ') + (o.oc || o.on) + ': ' + n0(g.m ? g.m.v : 0) + ' → ' + n0(g.f ? g.f.v : 0) + ' બેગ')) return; msg = fixGt(it, g); }
-    if (kd === 'b'){ const l = (BAGF.find(x => x[0] === key) || [, key])[1]; if (!confirm('📘 MIS માં ' + l + ' સુધારવું છે?\n' + n0(it.cm[key] || 0) + ' → ' + n0(it.cf[key] || 0))) return; msg = fixBag(it, key, l); }
-    if (msg){ const ch = cmpChoices(it); delete ch[(kd === 'g' ? 'g' : 'b') + key]; const sk = sKey(it.k); CMPD.st[sk] = Object.assign(CMPD.st[sk] || {}, {ch}); cmpLog(it, msg); toast(msg.slice(0, 120)); }
+  const un = e.target.closest('[data-undo]'); if (un){ const it = CMPL[CMPI]; if (!it) return; const S = CMPD.st[sKey(it.k)] || {}, L = (S.log || []).find(x => String(x.id) === un.dataset.undo); if (!L || !L.u || L.back) return;
+    if (!confirm('↩ આ સુધારો પાછો ખેંચવો છે?\n' + L.txt.replace(/^✅ /, '') + '\n\nMIS પહેલાં જેવું થઈ જશે.')) return;
+    const recs = getRecs(); let n = 0; L.u.old.forEach(o => { const i = recs.findIndex(r => r.id === o.id); if (i < 0) return; const cur = recs[i], back = JSON.parse(JSON.stringify(o)); back.hist = cur.hist || back.hist; back.ts = Date.now(); recs[i] = back; addHist(back, '↩ સરખામણી: સુધારો પાછો ખેંચ્યો', cur); n++; });
+    if (!n){ toast('⚠ રેકોર્ડ મળ્યો નહીં — પાછું ન થયું'); return; }
+    putRecs(recs); L.back = 1; cmpLog(it, '↩ પાછો ખેંચ્યો: ' + L.txt.replace(/^✅ /, '')); toast('↩ સુધારો પાછો ખેંચ્યો — MIS પહેલાં જેવું');
+    const y = window.scrollY, k = it.k; CMPI = -1; renderCmp(); const i = CMPL.findIndex(x => x.k === k); if (i >= 0){ CMPI = i; renderCmpDet(); } else cmpOpenKey(k); window.scrollTo(0, y); return; }
+  const pvs = e.target.closest('[data-pv]'); if (pvs){ const p = pvs.dataset.pv, q = p.lastIndexOf('|'); CMPF.pv = CMPF.pv || {}; CMPF.pv[p.slice(0, q)] = p.slice(q + 1); const y = window.scrollY; renderCmpDet(); window.scrollTo(0, y); return; }
+  const pvx = e.target.closest('[data-pvx]'); if (pvx){ delete (CMPF.pv || {})[pvx.dataset.pvx]; const y = window.scrollY; renderCmpDet(); window.scrollTo(0, y); return; }
+  const pvu = e.target.closest('[data-pvun]'); if (pvu){ const it = CMPL[CMPI]; if (!it) return; const id = pvu.dataset.pvun, q = id.indexOf('|'), ck = id.slice(0, q) + id.slice(q + 1), sk = sKey(it.k), S = CMPD.st[sk] = CMPD.st[sk] || {};
+    if (S.ch) delete S.ch[ck]; if (S.tdone) delete S.tdone[ck]; cmpSave(); delete (CMPF.pv || {})[id]; toast('↩ પસંદગી પાછી લીધી'); const y = window.scrollY; renderCmpDet(); window.scrollTo(0, y); return; }
+  const fx = e.target.closest('[data-pvok]'); if (fx){ const it = CMPL[CMPI]; if (!it) return; const id = fx.dataset.pvok, q = id.indexOf('|'), kd = id.slice(0, q), key = id.slice(q + 1), pv = (CMPF.pv || {})[id]; let msg = '';
+    if (pv === 'mis'){ setCh(it.k, kd + key, 'mis'); delete CMPF.pv[id]; toast('✔ MIS સાચું — Cropin સુધારા યાદીમાં ઉમેર્યું'); const y = window.scrollY; renderCmpDet(); window.scrollTo(0, y); return; }
+    if (pv !== 'fld') return;
+    LASTOLD = null;
+    if (kd === 'g'){ const g = it.gtD.find(x => x.gk === key); if (!g) return; msg = fixGt(it, g); }
+    if (kd === 'b'){ const l = (BAGF.find(x => x[0] === key) || [, key])[1]; msg = fixBag(it, key, l); }
+    delete CMPF.pv[id];
+    if (!msg){ toast('⚠ સુધારો ન થઈ શક્યો — ✏️ MIS હિસાબ ખોલીને જાતે સુધારો'); const y = window.scrollY; renderCmpDet(); window.scrollTo(0, y); return; }
+    { const ch = cmpChoices(it); delete ch[kd + key]; const sk = sKey(it.k); CMPD.st[sk] = Object.assign(CMPD.st[sk] || {}, {ch}); cmpLog(it, msg, LASTOLD && LASTOLD.length ? {old:LASTOLD, at:Date.now()} : null); toast(msg.slice(0, 120)); }
     const y = window.scrollY, k = it.k; CMPI = -1; renderCmp(); const i = CMPL.findIndex(x => x.k === k); if (i >= 0){ CMPI = i; renderCmpDet(); } else cmpOpenKey(k); window.scrollTo(0, y); return; }
   const td = e.target.closest('[data-tdone]'); if (td){ const it = CMPL[CMPI]; if (!it) return; const sk = sKey(it.k), S = CMPD.st[sk] = CMPD.st[sk] || {}; S.tdone = Object.assign(S.tdone || {}, {[td.dataset.tdone]:1}); cmpSave(); toast('✔ Cropin માં થઈ ગયું'); const y = window.scrollY; renderCmpDet(); window.scrollTo(0, y); return; }
   const tw = e.target.closest('[data-twa]'); if (tw){ const it = CMPL[CMPI]; if (!it) return; it.tasks = cmpTasks(it, cmpChoices(it)); if (!it.tasks.length) return; openWa(taskText([it])); return; }
