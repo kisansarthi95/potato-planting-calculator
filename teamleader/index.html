@@ -84,6 +84,8 @@ header{background:#1565c0}nav.tabs{background:#0d47a1}
 .meline button{background:var(--gl);border:1.5px solid var(--gb);color:var(--g2);font-weight:800;min-height:34px;padding:0 10px;font-size:14px}
 .tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--gb);font-size:14px;font-weight:700}
 .tm select{font:inherit;font-size:14px;min-height:40px;border:1.5px solid #b5d4bf;border-radius:8px;background:#fff}
+.fsel{font:inherit;font-size:16px;font-weight:800;min-height:50px;border:2px solid var(--g);border-radius:10px;padding:4px 8px;background:var(--gl);color:var(--g2);width:100%;margin-bottom:8px}
+.fsel.on{background:#e3f2fd;border-color:#1565c0;color:#0d47a1}
 .fhead .fn1{font-size:22px;font-weight:800;color:var(--g2);line-height:1.25}
 .fhead .fn2{font-size:16px;margin-top:2px}
 .fhead .fn3{font-size:14px;color:var(--m);margin-top:2px}
@@ -234,6 +236,14 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 <main>
 <div id="recView">
   <div class="bkwarn" id="bkWarn" style="display:none"></div>
+  <div class="card" id="renCard" style="display:none">
+    <details class="files"><summary>✏️ Agronomist નું નામ સરખું કરો</summary>
+      <p class="hint" style="margin:4px 0 8px">એક જ વ્યક્તિનાં બે નામ હોય (જેમ કે "Dharmendra Zala" અને "Dharmendrasinh Zala") તો એક કરો — બધા રેકોર્ડમાં બદલાશે.</p>
+      <label>આ નામ</label><select id="renFrom" class="msel"></select>
+      <label style="margin-top:8px">બદલીને આ નામ કરો</label><input id="renTo" class="txt" list="renList" placeholder="સાચું નામ"><datalist id="renList"></datalist>
+      <button class="save" id="renGo">✓ નામ બદલો</button>
+    </details>
+  </div>
   <div class="card" id="splitCard">
     <details class="files" id="splitBox"><summary>📤 વહેંચણી: Agronomist પ્રમાણે ફાઇલો</summary>
       <p class="hint" style="margin:4px 0 0">દરેક Agronomist ની અલગ Excel ડાઉનલોડ કરીને WhatsApp થી મોકલો. ભરાઈને પાછી આવે ત્યારે "Excel અપલોડ" કરો — Farmer Code + Variety પ્રમાણે ભેગું થશે.</p>
@@ -254,6 +264,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
       <button class="up" id="xlUp">📥 Excel અપલોડ</button>
       <button class="dn" id="xlDown">📤 Excel ડાઉનલોડ</button>
     </div>
+    <select id="recFileSel" class="fsel" style="margin-top:10px" aria-label="કઈ ફાઇલ"></select>
     <div class="rf" id="recFilt"></div>
     <select id="recSort" class="rsort">
       <option value="new">ગોઠવણી: નવા પહેલાં</option>
@@ -282,6 +293,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 <div id="dashView">
   <div class="card">
     <h2>📊 ડેશબોર્ડ <small id="dashMeta" style="font-size:13px;color:var(--m);font-weight:400"></small></h2>
+    <select id="dfFile" class="fsel" aria-label="કઈ ફાઇલ"></select>
     <div class="dfil"><select id="dfVar"></select><select id="dfVill"></select><select id="dfVend"></select><select id="dfSub"></select></div>
     <div class="xl"><button class="up" id="dfClear">ફિલ્ટર કાઢો</button><button class="dn" id="dashWa" style="background:#25d366">WhatsApp સારાંશ</button></div>
   </div>
@@ -401,7 +413,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 23</footer>
+<footer>Developed by <b>NNB</b> · Version 24</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -1593,12 +1605,56 @@ const avgCls = v => v == null ? '' : (Number(v.toFixed(2)) < MIN || Number(v.toF
 function selOpts(id, vals, cur, label){
   $(id).innerHTML = `<option value="">${label}: બધા</option>` + vals.map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
 }
+/* ---------- Agronomist નામ સરખાં ---------- */
+function renderRen(){
+  const cnt = {}; getRecs().forEach(r => { const a = String(r.sub || '').trim(); if (a) cnt[a] = (cnt[a] || 0) + 1; });
+  const names = Object.keys(cnt).sort();
+  $('renCard').style.display = names.length > 1 ? 'block' : 'none';
+  const cur = $('renFrom').value;
+  $('renFrom').innerHTML = names.map(n => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)} (${cnt[n]} રેકોર્ડ)</option>`).join('');
+  $('renList').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+}
+$('renGo').addEventListener('click', () => {
+  const from = $('renFrom').value, to = $('renTo').value.trim();
+  if (!from || !to){ toast('બંને નામ પસંદ કરો / લખો'); return; }
+  if (from === to){ toast('બંને નામ સરખાં છે'); return; }
+  const recs = getRecs(), n = recs.filter(r => String(r.sub || '').trim() === from).length;
+  if (!confirm('"' + from + '" ના ' + n + ' રેકોર્ડમાં Agronomist નું નામ "' + to + '" કરવું છે?')) return;
+  recs.forEach(r => { if (String(r.sub || '').trim() === from) r.sub = to; });
+  putRecs(recs);
+  try{ if (typeof TEAM !== 'undefined' && TEAM.map && TEAM.map[from] && !TEAM.map[to]){ TEAM.map[to] = TEAM.map[from]; delete TEAM.map[from]; saveTeam(); } }catch(e){}
+  $('renTo').value = ''; renderRecs(); toast('✓ ' + n + ' રેકોર્ડમાં નામ બદલાયું');
+});
+
+/* ---------- કઈ ફાઇલનો ડેટા જોવો (બધામાં સરખું) ---------- */
+function fileMatch(r){
+  if (!recFile) return true;
+  if (recFile === '__app') return !r.fileId && !r.fileNew;
+  return r.fileId === recFile || r.fileNew === recFile;
+}
+function fileLabel(){
+  if (!recFile) return '';
+  if (recFile === '__app') return 'એપમાં હાથે બનાવેલા';
+  const f = getFiles().find(x => x.id === recFile); return f ? f.name : '';
+}
+function fileSel(id){
+  const FL = getFiles(), R = getRecs();
+  if (recFile && recFile !== '__app' && !FL.find(x => x.id === recFile)) recFile = '';
+  const nApp = R.filter(r => !r.fileId && !r.fileNew).length;
+  const cnt = fid => R.filter(r => r.fileId === fid || r.fileNew === fid).length;
+  $(id).innerHTML = `<option value="">📁 બધી ફાઇલનો ડેટા (${R.length})</option>` +
+    FL.map(fl => `<option value="${fl.id}"${recFile === fl.id ? ' selected' : ''}>📄 ${esc(fl.name)} · ${esc(String(fl.at || '').slice(0, 10))} (${cnt(fl.id)})</option>`).join('') +
+    (nApp ? `<option value="__app"${recFile === '__app' ? ' selected' : ''}>✍️ એપમાં હાથે બનાવેલા (${nApp})</option>` : '');
+  $(id).classList.toggle('on', !!recFile);
+  $(id).style.display = FL.length ? 'block' : 'none';
+}
 function renderDash(){
-  const ALL = dashData();
+  fileSel('dfFile');
+  const ALL0 = dashData(), ALL = ALL0.filter(x => fileMatch(x.r));
   const uniq = k => [...new Set(ALL.map(x => String(x.r[k] || '').trim()).filter(Boolean))].sort();
   selOpts('dfVar', uniq('variety'), DF.variety, 'જાત'); selOpts('dfVill', uniq('vill'), DF.vill, 'ગામ');
   selOpts('dfVend', uniq('vendor'), DF.vendor, 'Vendor'); selOpts('dfSub', uniq('sub'), DF.sub, 'Agronomist');
-  const L = ALL.filter(({r}) => Object.keys(DF).every(k => !DF[k] || String(r[k] || '').trim() === DF[k]));
+  const L = ALL.filter(({r}) => fileMatch(r) && Object.keys(DF).every(k => !DF[k] || String(r[k] || '').trim() === DF[k]));
   const A = aggr(L), box = $('dashBody');
   if (!ALL.length){ box.innerHTML = '<div class="card hint" style="text-align:center">હજુ કોઈ રેકોર્ડ નથી. 📋 રેકોર્ડ માં Excel અપલોડ કરો અથવા હિસાબ સેવ કરો.</div>'; return; }
   if (!L.length){ box.innerHTML = '<div class="card hint" style="text-align:center">આ ફિલ્ટરમાં કોઈ રેકોર્ડ નથી</div>'; return; }
@@ -1667,7 +1723,7 @@ function renderDash(){
     <div class="hb"><span class="hl">⏳ અંદાજિત પ્લોટ વાળા</span><b>${pend}</b></div>
     ${noLand ? '<button class="out" data-goto="none" style="min-height:42px">જમીન બાકી વાળા ખેડૂતો જુઓ</button>' : ''}</div>`);
   box.innerHTML = H.join('');
-  $('dashMeta').textContent = L.length === ALL.length ? 'બધા ' + ALL.length + ' રેકોર્ડ પરથી' : L.length + ' / ' + ALL.length + ' રેકોર્ડ (ફિલ્ટર)';
+  $('dashMeta').textContent = (fileLabel() ? '📄 ' + fileLabel() + ' · ' : '') + (L.length === ALL.length ? ALL.length + ' રેકોર્ડ' : L.length + ' / ' + ALL.length + ' રેકોર્ડ (ફિલ્ટર)');
   lastDash = {A, G, L};
 }
 let lastDash = null;
@@ -1675,7 +1731,7 @@ function dashText(){
   if (!lastDash) return '';
   const {A, G} = lastDash, T = [];
   const fl = Object.keys(DF).filter(k => DF[k]).map(k => DF[k]).join(' · ');
-  T.push('*📊 બટાકા વાવેતર ડેશબોર્ડ*'); T.push('તારીખ: ' + today()); if (fl) T.push('ફિલ્ટર: ' + fl);
+  T.push('*📊 બટાકા વાવેતર ડેશબોર્ડ*'); T.push('તારીખ: ' + today()); if (fileLabel()) T.push('ફાઇલ: ' + fileLabel()); if (fl) T.push('ફિલ્ટર: ' + fl);
   T.push('');
   T.push(`ખેડૂતો: *${A.nF}* (${A.lines} લાઇન)`);
   T.push(`કુલ જમીન: *${nf(A.acre)} એકર*`);
@@ -1695,7 +1751,9 @@ function dashText(){
   return T.join('\n');
 }
 ['dfVar', 'dfVill', 'dfVend', 'dfSub'].forEach((id, i) => $(id).addEventListener('change', () => { DF[['variety', 'vill', 'vendor', 'sub'][i]] = $(id).value; renderDash(); }));
-$('dfClear').addEventListener('click', () => { Object.keys(DF).forEach(k => DF[k] = ''); renderDash(); });
+$('dfClear').addEventListener('click', () => { Object.keys(DF).forEach(k => DF[k] = ''); recFile = ''; renderDash(); });
+$('dfFile').addEventListener('change', e => { recFile = e.target.value; Object.keys(DF).forEach(k => DF[k] = ''); renderDash(); });
+$('recFileSel').addEventListener('change', e => { recFile = e.target.value; recF = 'all'; renderRecs(); });
 $('dashWa').addEventListener('click', () => { const t = dashText(); if (t) openWa(t); });
 $('dashBody').addEventListener('click', e => {
   const gb = e.target.closest('[data-gb]'); if (gb){ dashGB = gb.dataset.gb; renderDash(); return; }
@@ -2051,9 +2109,10 @@ function renderRecs(){
   $('recCount').textContent = all.length;
   const withK = all.map(r => { const c = stateCalc(r); return {r, R:resOf(c)}; });
   renderFiles(); renderMe(); renderSplit(); renderTeam();
-  const fobj = recFile ? getFiles().find(x => x.id === recFile) : null; if (recFile && !fobj) recFile = '';
-  $('fileChip').innerHTML = fobj ? `<div class="fchip"><span>📁 ${esc(fobj.name)}</span><button id="fileClr">✕ બધા</button></div>` : '';
-  const sq = withK.filter(x => (!recFile || x.r.fileId === recFile || x.r.fileNew === recFile)).filter(x => !q || [x.r.code, x.r.name, x.r.vill, x.r.variety, x.r.vendor].join(' ').toLowerCase().includes(q));
+  fileSel('recFileSel'); renderRen();
+  const fobj = recFile && recFile !== '__app' ? getFiles().find(x => x.id === recFile) : null;
+  $('fileChip').innerHTML = recFile ? `<div class="fchip"><span>📄 ${esc(fileLabel())}</span><button id="fileClr">✕ બધી ફાઇલ</button></div>` : '';
+  const sq = withK.filter(x => fileMatch(x.r)).filter(x => !q || [x.r.code, x.r.name, x.r.vill, x.r.variety, x.r.vendor].join(' ').toLowerCase().includes(q));
   $('recFilt').innerHTML = RF.map(([k, l]) => `<button class="${recF === k ? 'on' : ''}" data-rf="${k}">${l} <span class="n">(${sq.filter(x => rfMatch(x.R.key, k)).length})</span></button>`).join('');
   const shown = sq.filter(x => rfMatch(x.R.key, recF));
   shownRecs = shown.map(x => x.r);
