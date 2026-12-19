@@ -465,7 +465,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 29</footer>
+<footer>Developed by <b>NNB</b> · Version 30</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -1360,7 +1360,7 @@ const PFIELDS = [
   ['mob', 'Mobile No.', ['mobileno', 'mobile', 'mobilenumber', 'farmermobile']],
   ['vendor', 'Vendor (Contractor)', ['contractor', 'vendor', 'vendorname']],
   ['variety', 'Variety (જાત)', ['variety', 'varietyname']],
-  ['agr', 'Agronomist (Data Captured By)', ['datacapturedby', 'datacollectedby', 'fieldstaffs', 'fieldstaff', 'agronomist']],
+  ['agr', 'Agronomist (Field Staff)', ['fieldstaffs', 'fieldstaff', 'agronomist', 'datacapturedby', 'datacollectedby']],
   ['pname', 'પ્લોટનું નામ', ['croppableareaname', 'plotname']],
   ['area', 'પ્લોટ એકર *', ['croppableareaauditarea', 'areaaudit', 'croppableareaauditedarea', 'area', 'acre']],
   ['date', 'વાવેતર તારીખ', ['sowingpruningdate', 'plantingdate', 'croppableareasowingdate', 'sowingdate']],
@@ -1466,7 +1466,7 @@ function applyPlotImport(){
     plan.push({ei, st});
     if (old) nUpd++; else nNew++;
   }
-  const fid = 'f' + Date.now().toString(36), fname = MAP.name || 'Excel';
+  const fname = MAP.name || 'Excel', fsame = getFiles().find(x => x.name === fname), fid = fsame ? fsame.id : 'f' + Date.now().toString(36);
   const agrs = {}; if (has('agr')) data.forEach(r => { const a = cleanName(g(r, C.agr)); if (a) agrs[a] = (agrs[a] || 0) + 1; });
   if (!confirm('ફાઇલ: ' + fname + ' (Cropin — દરેક લાઇન એક પ્લોટ)\n' + data.length + ' પ્લોટ → ' + plan.length + ' ખેડૂત+જાત રેકોર્ડ.\n' + nNew + ' નવા ઉમેરાશે, ' + nUpd + ' જૂના રેકોર્ડમાં પ્લોટ અને બેગ ફાઇલ પ્રમાણે થશે.\nઆગળ વધવું છે?')) return;
   const when = nowStr() + ' (Cropin)', base = Date.now() * 1000;
@@ -1478,7 +1478,7 @@ function applyPlotImport(){
     else { st.id = 'r' + Date.now().toString(36) + n.toString(36) + Math.random().toString(36).slice(2, 5); st.created = when; recs.push(st); }
   });
   if (!putRecs(recs)) return;
-  const FL = getFiles(); FL.unshift({id:fid, name:fname, at:nowStr(), lines:data.length, nNew, nUpd, agr:Object.entries(agrs).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 4)}); putFiles(FL);
+  const FL = getFiles().filter(x => x.id !== fid); FL.unshift({id:fid, name:fname, at:nowStr(), lines:data.length, nNew, nUpd, agr:Object.entries(agrs).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 4)}); putFiles(FL);
   closeMapper(); fillVillages(); recFile = fid; renderRecs();
   toast('✓ ' + fname + ': ' + data.length + ' પ્લોટ → ' + nNew + ' નવા, ' + nUpd + ' અપડેટ');
   setTimeout(nextFile, 400);
@@ -1634,7 +1634,7 @@ function applyImport(){
     if (old) nUpd++; else nNew++;
     return {ei, st};
   });
-  const fid = 'f' + Date.now().toString(36), fname = MAP.name || 'Excel';
+  const fname = MAP.name || 'Excel', fsame = getFiles().find(x => x.name === fname), fid = fsame ? fsame.id : 'f' + Date.now().toString(36);
   const agrs = {}; if (has('agr')) data.forEach(r => { const a = gs(r, C.agr); if (a) agrs[a] = (agrs[a] || 0) + 1; });
   const agrTop = Object.entries(agrs).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   if (!confirm('ફાઇલ: ' + fname + '\nExcel માં ' + plan.length + ' ખેડૂત લાઇન મળી.\n' + nNew + ' નવા રેકોર્ડ ઉમેરાશે, ' + nUpd + ' જૂના રેકોર્ડમાં ફાઇલની વિગત ભરાશે.\n' + (nOld ? nOld + ' લાઇન રાખી નથી — તમારી પાસે તેનો વધુ નવો ફેરફાર છે (Last Updated).\n' : '') + '(ફાઇલમાં ન હોય તેવી જૂની વિગત એમ જ રહેશે.)\nઆગળ વધવું છે?')) return;
@@ -1649,7 +1649,7 @@ function applyImport(){
     }
   });
   if (!putRecs(recs)) return;
-  const FL = getFiles(); FL.unshift({id:fid, name:fname, at:nowStr(), lines:plan.length, nNew, nUpd, agr:agrTop.slice(0, 3)}); putFiles(FL);
+  const FL = getFiles().filter(x => x.id !== fid); FL.unshift({id:fid, name:fname, at:nowStr(), lines:plan.length, nNew, nUpd, agr:agrTop.slice(0, 3)}); putFiles(FL);
   closeMapper(); fillVillages(); recFile = fid; renderRecs();
   toast('✓ ' + fname + ': ' + nNew + ' નવા, ' + nUpd + ' અપડેટ' + (nOld ? ', ' + nOld + ' જૂના છોડ્યા' : '') + ' — કુલ ' + recs.length + ' રેકોર્ડ');
   setTimeout(nextFile, 400);
