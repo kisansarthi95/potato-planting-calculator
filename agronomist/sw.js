@@ -1,5 +1,5 @@
 // બટાકા વાવેતર હિસાબ — ઑફલાઇન કેશ (Developed by NNB)
-const CACHE = 'batata-agronomist-v47';
+const CACHE = 'batata-agronomist-v48';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
