@@ -447,6 +447,11 @@ footer b{color:#475467}
 .vhits .hit small{font-size:12.5px;font-weight:500;margin-top:3px;opacity:.85}
 .vhits .vcur{background:var(--g)!important;color:#fff!important;border:1.5px solid var(--g)!important}
 .vhits .vhit{background:#fff!important;color:var(--t)!important;border:1.5px dashed var(--ln2)!important}
+.vhits .hit{position:relative;padding-right:34px}
+.vhits .hit small b{font-weight:800;font-size:14px}
+.vhits .vtick{position:absolute;top:7px;right:8px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--g);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:900}
+.vhits .vtick svg.ic{margin:0;width:14px;height:14px;stroke-width:3}
+.vhits .vcur small{opacity:1}
 
 :root{--acc:#6a1b9a}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15)}
@@ -687,7 +692,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 51</footer>
+<footer>Developed by <b>NNB</b> · Version 52</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3374,9 +3379,9 @@ function codeHits(auto){
   }
   if (!ex.length && !part.length){ box.innerHTML = raw.length >= 4 && !exact.length ? '<div class="lab" style="margin-top:6px">આ કોડનો કોઈ રેકોર્ડ નથી — નવો ખેડૂત</div>' : ''; return; }
   const line = r => { const R = resOf(stateCalc(r)); return `<button class="hit" data-hit="${r.id}">📂 ${esc(r.code)} · ${esc(r.name || '')}<br><small style="font-weight:600">${esc(r.variety || 'જાત —')} · ${esc(r.vill || '')} · ${f(R.tA)} એકર · ${f(R.net)} બેગ</small></button>`; };
-  const vline = (r, on) => { const R = on ? null : resOf(stateCalc(r)); return on ? `<div class="hit vcur"><span>✔ ${esc(r.variety || 'જાત —')}</span><small>હાલ નીચે ખુલ્લો હિસાબ</small></div>` : `<button class="hit vhit" data-hit="${r.id}"><span>${esc(r.variety || 'જાત —')}</span><small>${f(R.tA)} એકર · ${f(R.net)} બેગ — દબાવીને ખોલો</small></button>`; };
+  const vline = (r, on) => { const R = resOf(stateCalc(r)); return `<${on ? 'div' : 'button'} class="hit ${on ? 'vcur' : 'vhit'}"${on ? '' : ` data-hit="${r.id}"`}>${on ? '<i class="vtick">✔</i>' : ''}<span>${esc(r.variety || 'જાત —')}</span><small>${f(R.tA)} એકર · <b>${f(R.net)} બેગ</b></small></${on ? 'div' : 'button'}>`; };
   const cur = curId ? exact.find(r => r.id === curId) : null;
-  box.innerHTML = (ex.length ? (cur ? '<div class="lab" style="margin-top:6px">આ ખેડૂતની જાત (' + (ex.length + 1) + ') — જે જાત દબાવો તેનો હિસાબ નીચે ખૂલશે:</div><div class="vhits">' + vline(cur, true) + ex.map(r => vline(r, false)).join('') + '</div>' : '<div class="lab" style="margin-top:6px">આ ખેડૂતના રેકોર્ડ (' + ex.length + ' જાત) — દબાવીને ખોલો:</div>' + ex.map(line).join('')) : '') +
+  box.innerHTML = (ex.length ? (cur ? '<div class="lab" style="margin-top:6px">આ ખેડૂતની જાત (' + (ex.length + 1) + ') — ✔ વાળી જાતનો હિસાબ નીચે ખુલ્લો છે, બીજી દબાવીને બદલો:</div><div class="vhits">' + vline(cur, true) + ex.map(r => vline(r, false)).join('') + '</div>' : '<div class="lab" style="margin-top:6px">આ ખેડૂતના રેકોર્ડ (' + ex.length + ' જાત) — દબાવીને ખોલો:</div>' + ex.map(line).join('')) : '') +
     (part.length ? '<div class="lab" style="margin-top:6px">મળતા કોડ:</div>' + part.map(line).join('') : '');
 }
 $('fcode').addEventListener('input', () => codeHits(true));
