@@ -533,7 +533,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 38</footer>
+<footer>Developed by <b>NNB</b> · Version 39</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2715,6 +2715,7 @@ function cmpBadges(it){
 const tg = (k, key, cur, opts) => `<span class="tg">${opts.map(([v, l]) => `<button class="${cur === v ? 'on ' + v : ''}" data-tg="${k}|${key}|${v}">${l}</button>`).join('')}</span>`;
 const pTxt = x => `${x.p.nm ? '<b>' + esc(x.p.nm) + '</b><br>' : ''}${x.p.x && x.p.x.date ? '📅 ' + esc(x.p.x.date) + ' · ' : ''}${nf(x.acre)} એકર${x.bg ? ' · ' + n0(x.bg) + ' બેગ' : ''}`;
 function renderCmpDet(){
+  if (CMPL[CMPI] && history.state && history.state.v === 'cmp' && history.state.k && history.state.k !== CMPL[CMPI].k) try{ history.replaceState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e){}
   const it = CMPL[CMPI]; if (!it){ CMPI = -1; $('cmpDet').innerHTML = ''; $('cmpMain').style.display = 'block'; return; }
   $('cmpMain').style.display = 'none'; $('cmpAgrBox').style.display = 'none';
   const S = CMPD.st[sKey(it.k)] || {}, ch = cmpChoices(it), r = it.r, H = [];
@@ -2775,8 +2776,8 @@ $('cmpView').addEventListener('click', e => {
   const c = e.target.closest('[data-cc]'); if (c){ CMPF.chip = c.dataset.cc; CMPN = 50; renderCmp(); return; }
   if (e.target.id === 'cmpMore'){ CMPN += 50; renderCmp(); return; }
   if (e.target.id === 'cmpSwap'){ CMPD.sel = {mis:CMPD.sel.fld, fld:CMPD.sel.mis}; cmpSave(); renderCmp(); return; }
-  const li = e.target.closest('[data-ci]'); if (li){ CMPI = +li.dataset.ci; renderCmpDet(); return; }
-  const nv = e.target.closest('[data-cnav]'); if (nv){ const d = nv.dataset.cnav; if (d === 'list'){ CMPI = -1; $('cmpDet').innerHTML = ''; renderCmp(); window.scrollTo(0, 0); } else { CMPI = Math.max(0, Math.min(CMPL.length - 1, CMPI + +d)); renderCmpDet(); } return; }
+  const li = e.target.closest('[data-ci]'); if (li){ CMPI = +li.dataset.ci; try{ history.pushState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); return; }
+  const nv = e.target.closest('[data-cnav]'); if (nv){ const d = nv.dataset.cnav; if (d === 'list' && history.state && history.state.k){ history.back(); return; } if (d !== 'list'){ const ni = Math.max(0, Math.min(CMPL.length - 1, CMPI + +d)); try{ history.replaceState({v:'cmp', k:CMPL[ni].k}, ''); }catch(e2){} } if (d === 'list'){ CMPI = -1; $('cmpDet').innerHTML = ''; renderCmp(); window.scrollTo(0, 0); } else { CMPI = Math.max(0, Math.min(CMPL.length - 1, CMPI + +d)); renderCmpDet(); } return; }
   const t = e.target.closest('[data-tg]'); if (t){ const [k, key, val] = t.dataset.tg.split('|'); setCh(k, key, val); renderCmpDet(); return; }
   const a = e.target.closest('[data-cact]'); if (a){
     const it = CMPL[CMPI]; if (!it) return; const sk = sKey(it.k), note = ($('cmpNote') || {}).value || '';
@@ -2968,7 +2969,8 @@ function renderRecs(){
     </div>`;
   }).join('') : '<div class="card hint" style="text-align:center">' + (all.length ? 'કંઈ મળ્યું નહીં' : 'હજુ કોઈ રેકોર્ડ સેવ નથી') + '</div>';
 }
-function showView(v){
+function showView(v, fromPop){
+  if (!fromPop && !(history.state && history.state.v === v && !history.state.k)) try{ history.pushState({v}, ''); }catch(e){}
   ['calc', 'rec', 'dash', 'farm', 'cmp'].forEach(k => { $(k + 'View').style.display = k === v ? 'block' : 'none'; });
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   if (v === 'rec') renderRecs();
@@ -3080,6 +3082,14 @@ fillVillages();
 let draft = null;
 try{ draft = JSON.parse(localStorage.getItem(DKEY) || 'null'); }catch(e){}
 try{ const R0 = getRecs(); if (R0.some(r => (r.bad || []).some(a => a.t === 'give' || a.t === 'take'))) putRecs(R0); }catch(e){}
+try{ history.replaceState({v:'calc'}, ''); }catch(e){}
+$('farmBack').addEventListener('click', e => { e.stopImmediatePropagation(); if (history.state && history.state.v === 'farm') history.back(); else showView(farmBack); }, true);
+window.addEventListener('popstate', e => {
+  const st = e.state || {v:'calc'};
+  const ov = document.querySelector('.askbg'); if (ov) ov.remove();
+  showView(st.v || 'calc', true);
+  if (st.v === 'cmp' && st.k){ const i = CMPL.findIndex(x => x.k === st.k); if (i >= 0){ CMPI = i; renderCmpDet(); } }
+});
 if (draft){ setState(draft); if (typeof draft._base === 'string') baseSig = draft._base; showDirty(); } else init();
 })();
 </script>
