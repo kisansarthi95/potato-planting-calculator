@@ -84,6 +84,14 @@ header{background:#6a1b9a}nav.tabs{background:#4a148c}
 .meline button{background:var(--gl);border:1.5px solid var(--gb);color:var(--g2);font-weight:800;min-height:34px;padding:0 10px;font-size:14px}
 .tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--gb);font-size:14px;font-weight:700}
 .tm select{font:inherit;font-size:14px;min-height:40px;border:1.5px solid #b5d4bf;border-radius:8px;background:#fff}
+.ldr{border:1.5px solid var(--gb);border-left-width:6px;border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff}
+.ldr.ok{border-left-color:#2e7d32} .ldr.diff{border-left-color:#e65100;background:#fff8f0} .ldr.auto{border-left-color:#1565c0;background:#f3f8ff}
+.ldr.nf,.ldr.amb,.ldr.nocode{border-left-color:#c62828;background:#fff5f5}
+.ldr .lf{font-weight:800;font-size:14px;word-break:break-word} .ldr .lb{font-weight:800;color:var(--g2);font-size:15px;margin:2px 0}
+.ldr .lw{font-size:13px;color:#555;margin-top:3px} .ldr .lo{width:auto;min-height:34px;padding:0 12px;margin:6px 0 0;font-size:13px;background:#fff;border:1.5px solid var(--g2);color:var(--g2);border-radius:8px}
+.ldm{margin-top:10px} .hist{margin-top:10px;border:1px dashed var(--gb);border-radius:10px;padding:6px 10px}
+.hist summary{font-weight:800;font-size:14px;color:var(--g2)} .hist .hi{font-size:13px;margin-top:8px;border-top:1px solid #eee;padding-top:6px} .hist .ht{font-weight:800;color:#555}
+.adj.auto input{pointer-events:none;background:#f3f3f3} .adj.auto .del{display:none} .autonote{font-size:12px;font-weight:700;color:#1565c0;margin:2px 0 4px}
 .dirty{display:none;background:#fff4e5;border:2px solid #f0a020;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#8a4b00;font-size:15px}
 .dirty .db{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .dirty button{min-height:46px;font-weight:800;font-size:15px;border-radius:10px;margin:0}
@@ -348,6 +356,14 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
       <p class="hint" id="xpInfo" style="margin:6px 0 0"></p>
     </details>
   </div>
+  <div class="card">
+    <details class="files" id="ldBox"><summary>🔁 લેવડ-દેવડ (Give / Take) — મેળ</summary>
+      <p class="hint" id="ldSum" style="margin:4px 0 0"></p>
+      <div class="rf" id="ldStat"></div>
+      <div class="xl"><button class="up" id="ldCopy">📋 કૉપી</button><button class="dn" id="ldXl">📥 Excel</button><button class="dn" id="ldWa" style="grid-column:1/-1;background:#25d366;color:#fff;border:0">💬 WhatsApp માં મોકલો</button></div>
+      <div id="ldList"></div>
+    </details>
+  </div>
   <div id="dashBody"></div>
 </div>
 <div id="calcView">
@@ -465,7 +481,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 30</footer>
+<footer>Developed by <b>NNB</b> · Version 31</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -562,7 +578,8 @@ function renderBad(){
   $('badList').innerHTML = badL.map((p, i) => {
     const last = ISGT(p.t) && !(badL[i + 1] && badL[i + 1].t === p.t);
     return `
-    <div class="adj ${p.t}">
+    <div class="adj ${p.t}${p.au ? ' auto' : ''}">
+      ${p.au ? '<div class="autonote">🔁 આપોઆપ ઉમેરાયેલું — સામેના ખેડૂતના હિસાબ પરથી. બદલવું હોય તો ત્યાં બદલો.</div>' : ''}
       <div class="ah">${ATY[p.t]}${ISGT(p.t) && badL.filter(x => x.t === p.t).length > 1 ? ' — ખેડૂત ' + (badL.filter(x => x.t === p.t).indexOf(p) + 1) : ''}</div>
       <div class="bagrow">
         <span class="bl">${p.t === 'take' ? '➕' : '➖'} બેગ *</span>
@@ -755,13 +772,13 @@ $('adjTypes').addEventListener('click', e => {
     if (filled && !confirm(TSHORT[t] + ' ની લખેલી વિગત કાઢી નાખવી છે?')) return;
     badL = badL.filter(a => a.t !== t); renderBad(); calc(); saveDraft();
   } else {
-    const n = newAdj(t); badL.push(n); renderBad(); calc(); saveDraft();
+    const n = newAdj(t, {d:today()}); badL.push(n); renderBad(); calc(); saveDraft();
     const el = document.querySelector('[data-eid="' + n.id + '"][data-f="v"]'); if (el){ el.scrollIntoView({block:'center'}); el.focus(); }
   }
 });
 $('badList').addEventListener('click', e => {
   const b = e.target.closest('[data-addt]'); if (!b) return;
-  const n = newAdj(b.dataset.addt); badL.push(n); renderBad(); calc(); saveDraft();
+  const n = newAdj(b.dataset.addt, {d:today()}); badL.push(n); renderBad(); calc(); saveDraft();
   const el = document.querySelector('[data-eid="' + n.id + '"][data-f="v"]'); if (el){ el.scrollIntoView({block:'center'}); el.focus(); }
 });
 $('reset').addEventListener('click', () => askSave(curId ? 'ખુલ્લા રેકોર્ડમાં કરેલા ફેરફાર હજુ સેવ નથી થયા. નવો હિસાબ શરૂ કરતાં પહેલાં સેવ કરવા છે?' : 'લખેલો હિસાબ હજુ સેવ નથી થયો. નવો શરૂ કરતાં પહેલાં સેવ કરવો છે?', () => { init(); showCalc(); window.scrollTo(0, 0); toast('🆕 નવો હિસાબ'); }));
@@ -1456,7 +1473,7 @@ function applyPlotImport(){
       [['take', 'tkc', 'tkn', 'tkm', 'tkv'], ['give', 'gvc', 'gvn', 'gvm', 'gvv']].forEach(([t, kc, kn, km, kv]) => {
         const v = has(t) ? numS(g(r, C[t])) : 0; if (!v) return;
         const oc = has(kc) ? fvCode(g(r, C[kc])) : '', w = who[oc] || {};
-        adjs.push({t, v:String(v), r:'', oc, on:(has(kn) && nullish(g(r, C[kn]))) || w.name || '', om:has(km) ? nullish(g(r, C[km])) : '', ov:(has(kv) && nullish(g(r, C[kv]))) || w.vill || ''});
+        adjs.push({t, d:has('date') ? fmtD(g(r, C.date)) : '', v:String(v), r:'', oc, on:(has(kn) && nullish(g(r, C[kn]))) || w.name || '', om:has(km) ? nullish(g(r, C[km])) : '', ov:(has(kv) && nullish(g(r, C[kv]))) || w.vill || ''});
       });
     });
     const typesInFile = ['rot', 'left', 'oth', 'take', 'give'].filter(has).map(k => ({rot:'bad', left:'ret', oth:'dis', take:'take', give:'give'}[k]));
@@ -1468,10 +1485,15 @@ function applyPlotImport(){
   }
   const fname = MAP.name || 'Excel', fsame = getFiles().find(x => x.name === fname), fid = fsame ? fsame.id : 'f' + Date.now().toString(36);
   const agrs = {}; if (has('agr')) data.forEach(r => { const a = cleanName(g(r, C.agr)); if (a) agrs[a] = (agrs[a] || 0) + 1; });
+  { const HE = plan.filter(p => p.st && p.ei >= 0 && isHandNewer(recs[p.ei]));
+    if (HE.length && !confirm('⚠️ ' + HE.length + ' ખેડૂતમાં એપમાં હાથે કરેલો ફેરફાર છેલ્લા અપલોડ પછીનો છે:\n' + HE.slice(0, 6).map(p => '• ' + recs[p.ei].code + ' ' + (recs[p.ei].name || '') + ' [' + (recs[p.ei].variety || '') + ']').join('\n') + (HE.length > 6 ? '\n…' : '') + '\n\nOK = આ ફાઇલનો ડેટા લો\nCancel = એપમાં સુધારેલો ડેટા રાખો'))
+      HE.forEach(p => { p.st = Object.assign(JSON.parse(JSON.stringify(recs[p.ei])), {_keep:1}); }); }
   if (!confirm('ફાઇલ: ' + fname + ' (Cropin — દરેક લાઇન એક પ્લોટ)\n' + data.length + ' પ્લોટ → ' + plan.length + ' ખેડૂત+જાત રેકોર્ડ.\n' + nNew + ' નવા ઉમેરાશે, ' + nUpd + ' જૂના રેકોર્ડમાં પ્લોટ અને બેગ ફાઇલ પ્રમાણે થશે.\nઆગળ વધવું છે?')) return;
   const when = nowStr() + ' (Cropin)', base = Date.now() * 1000;
   plan.forEach(({ei, st}, n) => {
     st.fileName = fname; st.fileId = fid; if (ei < 0) st.fileNew = fid;
+    st.files = fileSet(st, fid, ei >= 0 ? recs[ei] : null);
+    if (st._keep) delete st._keep; else { st.impTs = Date.now(); addHist(st, '📄 ' + fname, ei >= 0 ? recs[ei] : null); }
     st.src = 'excel'; st.savedAt = when; st.ts = Date.now(); if (st.ord == null) st.ord = base + n;
     st.res = resOf(stateCalc(st));
     if (ei >= 0){ st.id = recs[ei].id; st.created = recs[ei].created || recs[ei].savedAt; recs[ei] = st; }
@@ -1627,7 +1649,8 @@ function applyImport(){
     let pv = plotIdx.map(i => numS(g(r, i))).filter(v => v > 0);
     const oldHasPlots = (st.plots || []).some(p => numS(p && typeof p === 'object' ? p.v : p) > 0);
     if (!pv.length && has('acre') && numS(g(r, C.acre)) > 0 && !oldHasPlots) pv = [numS(g(r, C.acre))];
-    if (pv.length){ st.unit = 'a'; st.plots = pv.map(v => ({v:String(r2(v)), s:'ok', n:'', b:'', u:''})); }
+    if (pv.length){ const op = old && Array.isArray(old.plots) && old.plots.filter(p => p && typeof p === 'object').length === pv.length ? old.plots : null;
+      st.unit = 'a'; st.plots = pv.map((v, i) => Object.assign({v:String(r2(v)), s:'ok', n:'', b:'', u:''}, op ? {nm:op[i].nm || '', bg:op[i].bg || '', x:op[i].x || null, s:op[i].s || 'ok'} : {})); }
     if (has('updby') && gs(r, C.updby)) st.updBy = gs(r, C.updby);
     st.savedAt = stamp; st.ts = fts || Date.now(); st.ord = old && old.ord != null ? old.ord : base + n; st.src = 'excel';
     st.res = resOf(stateCalc(st));
@@ -1637,10 +1660,15 @@ function applyImport(){
   const fname = MAP.name || 'Excel', fsame = getFiles().find(x => x.name === fname), fid = fsame ? fsame.id : 'f' + Date.now().toString(36);
   const agrs = {}; if (has('agr')) data.forEach(r => { const a = gs(r, C.agr); if (a) agrs[a] = (agrs[a] || 0) + 1; });
   const agrTop = Object.entries(agrs).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  { const HE = plan.filter(p => p.st && p.ei >= 0 && isHandNewer(recs[p.ei]));
+    if (HE.length && !confirm('⚠️ ' + HE.length + ' ખેડૂતમાં એપમાં હાથે કરેલો ફેરફાર છેલ્લા અપલોડ પછીનો છે:\n' + HE.slice(0, 6).map(p => '• ' + recs[p.ei].code + ' ' + (recs[p.ei].name || '') + ' [' + (recs[p.ei].variety || '') + ']').join('\n') + (HE.length > 6 ? '\n…' : '') + '\n\nOK = આ ફાઇલનો ડેટા લો\nCancel = એપમાં સુધારેલો ડેટા રાખો'))
+      HE.forEach(p => { p.st = Object.assign(JSON.parse(JSON.stringify(recs[p.ei])), {_keep:1}); }); }
   if (!confirm('ફાઇલ: ' + fname + '\nExcel માં ' + plan.length + ' ખેડૂત લાઇન મળી.\n' + nNew + ' નવા રેકોર્ડ ઉમેરાશે, ' + nUpd + ' જૂના રેકોર્ડમાં ફાઇલની વિગત ભરાશે.\n' + (nOld ? nOld + ' લાઇન રાખી નથી — તમારી પાસે તેનો વધુ નવો ફેરફાર છે (Last Updated).\n' : '') + '(ફાઇલમાં ન હોય તેવી જૂની વિગત એમ જ રહેશે.)\nઆગળ વધવું છે?')) return;
   plan.forEach(({ei, st}, n) => {
     if (!st) return;
     st.fileId = fid; st.fileName = fname; if (ei < 0) st.fileNew = fid;
+    st.files = fileSet(st, fid, ei >= 0 ? recs[ei] : null);
+    if (st._keep) delete st._keep; else { st.impTs = Date.now(); addHist(st, '📄 ' + fname, ei >= 0 ? recs[ei] : null); }
     if (ei >= 0){ st.id = recs[ei].id; st.created = recs[ei].created || recs[ei].savedAt; recs[ei] = st; }
     else {
       const k = recKey(st), dup = recs.findIndex(x => recKey(x) === k);
@@ -1715,7 +1743,7 @@ $('renGo').addEventListener('click', () => {
 function fileMatch(r){
   if (!recFile) return true;
   if (recFile === '__app') return !r.fileId && !r.fileNew;
-  return r.fileId === recFile || r.fileNew === recFile;
+  return r.fileId === recFile || r.fileNew === recFile || (r.files || []).includes(recFile);
 }
 function fileLabel(){
   if (!recFile) return '';
@@ -1741,7 +1769,7 @@ function renderDash(){
   selOpts('dfVar', uniq('variety'), DF.variety, 'જાત'); selOpts('dfVill', uniq('vill'), DF.vill, 'ગામ');
   selOpts('dfVend', uniq('vendor'), DF.vendor, 'Vendor'); selOpts('dfSub', uniq('sub'), DF.sub, 'Agronomist');
   const L = ALL.filter(({r}) => fileMatch(r) && Object.keys(DF).every(k => !DF[k] || String(r[k] || '').trim() === DF[k]));
-  XPL = L; renderXp();
+  XPL = L; renderXp(); renderLdd();
   const A = aggr(L), box = $('dashBody');
   if (!ALL.length){ box.innerHTML = '<div class="card hint" style="text-align:center">હજુ કોઈ રેકોર્ડ નથી. 📋 રેકોર્ડ માં Excel અપલોડ કરો અથવા હિસાબ સેવ કરો.</div>'; return; }
   if (!L.length){ box.innerHTML = '<div class="card hint" style="text-align:center">આ ફિલ્ટરમાં કોઈ રેકોર્ડ નથી</div>'; return; }
@@ -2008,6 +2036,7 @@ function renderFarm(focusId){
       ${hasPB ? '' : '<p class="hint" style="margin:6px 0 0">પ્લોટ પ્રમાણે બેગ લખેલી નથી — કુલ બેગ પરથી હિસાબ થયો છે. હિસાબમાં દરેક પ્લોટની "વાવેલી બેગ" લખશો તો અહીં પ્લોટ પ્રમાણે દેખાશે.</p>'}
       ${hasPB && Math.abs(sB - c.sow) > 0.5 ? `<p class="phint pend" style="margin-top:6px">⚠️ પ્લોટ પ્રમાણે બેગ (${n0(sB)}) અને વાવેતરમાં ગયેલી કુલ બેગ (${n0(c.sow)}) માં ફરક છે.</p>` : ''}
       ${r.reason ? `<p class="hint" style="margin:6px 0 0">નોંધ: ${esc(r.reason)}</p>` : ''}
+      ${farmExtra(r)}
       <p class="hint" style="margin:6px 0 0">${esc(r.savedAt || '')}${r.updBy ? ' · ' + esc(r.updBy) : ''}</p>
       <button class="save" data-fedit="${r.id}">🧮 હિસાબ ખોલો / સુધારો</button>
     </div>`);
@@ -2200,7 +2229,7 @@ const FKEY = 'mg_batata_files_v1';
 let recFile = (() => { try{ return (JSON.parse(localStorage.getItem('mg_batata_view_v1') || 'null') || {}).file || ''; }catch(e){ return ''; } })();
 function getFiles(){ try{ return JSON.parse(localStorage.getItem(FKEY) || '[]'); }catch(e){ return []; } }
 function putFiles(a){ try{ localStorage.setItem(FKEY, JSON.stringify(a)); }catch(e){} }
-function fileRecs(id){ const R = getRecs(); return {made:R.filter(r => r.fileNew === id), upd:R.filter(r => r.fileId === id && r.fileNew !== id)}; }
+function fileRecs(id){ const R = getRecs(); return {made:R.filter(r => r.fileNew === id), upd:R.filter(r => (r.fileId === id || (r.files || []).includes(id)) && r.fileNew !== id)}; }
 function renderFiles(){
   const FL = getFiles();
   $('filesCard').style.display = FL.length ? 'block' : 'none';
@@ -2224,7 +2253,7 @@ $('fileList').addEventListener('click', e => {
   if (upd.length) delUpd = confirm(upd.length + ' અપડેટ થયેલા (પહેલાંથી હતા) રેકોર્ડ પણ કાઢવા છે?\nOK = હા, તે પણ કાઢો\nCancel = ના, તે રાખો');
   const kill = new Set(made.map(r => r.id).concat(delUpd ? upd.map(r => r.id) : []));
   const left = getRecs().filter(r => !kill.has(r.id));
-  if (!delUpd) left.forEach(r => { if (r.fileId === id){ delete r.fileId; delete r.fileName; } });
+  if (!delUpd) left.forEach(r => { if (r.fileId === id){ delete r.fileId; delete r.fileName; } if (r.files) r.files = r.files.filter(x => x !== id); });
   putRecs(left); putFiles(getFiles().filter(x => x.id !== id));
   if (curId && kill.has(curId)){ curId = null; saveDraft(); showEditTag(); }
   if (recFile === id) recFile = '';
@@ -2237,9 +2266,146 @@ const RKEY = 'mg_batata_records_v1', DKEY = 'mg_batata_draft_v1';
 let loading = false;
 const recKey = r => String(r.code || '').trim().toUpperCase() + '|' + String(r.variety || '').trim().toUpperCase();
 function getRecs(){ try{ return JSON.parse(localStorage.getItem(RKEY) || '[]'); }catch(e){ return []; } }
-function putRecs(a){ try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
+/* ---------- MIS માસ્ટર: ફાઇલ, History, લેવડ-દેવડ ---------- */
+const fileSet = (st, fid, old) => [...new Set([].concat(old && old.files || [], old && old.fileId || [], old && old.fileNew || [], st.files || [], fid || []).filter(Boolean))];
+const isHandNewer = o => !!(o && o.editTs && o.editTs > (o.impTs || 0));
+function diffSum(o, n){
+  if (!o) return ['નવો રેકોર્ડ ઉમેર્યો'];
+  const ch = [];
+  [['name', 'નામ'], ['vill', 'ગામ'], ['mobile', 'મોબાઇલ'], ['vendor', 'Vendor'], ['sub', 'Agronomist'], ['variety', 'જાત']].forEach(([k, l]) => {
+    const a = String(o[k] || '').trim(), b = String(n[k] || '').trim(); if (a !== b) ch.push(l + ': ' + (a || '—') + ' → ' + (b || '—'));
+  });
+  const A = stateCalc(o), B = stateCalc(n); A.np = A.plotsA.length; B.np = B.plotsA.length;
+  [['np', 'પ્લોટ'], ['tA', 'એકર'], ['gross', 'આવેલી બેગ'], ['take', 'લીધી'], ['give', 'આપી'], ['bad', 'રોટેજ'], ['ret', 'રિટર્ન'], ['dis', 'ડિસ્કાર્ડ'], ['cul', 'Cultivation'], ['sow', 'વાવેલી બેગ']].forEach(([k, l]) => {
+    const a = r2(A[k] || 0), b = r2(B[k] || 0); if (a !== b) ch.push(l + ': ' + a + ' → ' + b);
+  });
+  return ch;
+}
+function addHist(rec, src, old){
+  const ch = diffSum(old, rec); if (!ch.length) return;
+  rec.hist = [{at:nowStr(), src, ch}].concat(rec.hist || []).slice(0, 25);
+}
+let LINKS = [];
+const LN = c => { let s = String(c || '').trim().toUpperCase().replace(/\s+/g, ''); if (/^\d{4,}$/.test(s)) s = 'FV' + s; return s; };
+function syncLinks(recs){
+  const by = {}, push = (k, r) => { (by[k] = by[k] || []).push(r); };
+  recs.forEach(r => { const k = LN(r.code); if (!k) return; push(k, r); const b = k.replace(/\/.*$/, ''); if (b !== k) push(b, r); });
+  const before = new Map(recs.map(r => [r, JSON.stringify(r.bad || [])]));
+  const oldBad = new Map(recs.map(r => [r, r.bad || []]));
+  recs.forEach(r => { if (r.bad && r.bad.some(a => a.au)) r.bad = r.bad.filter(a => !a.au); });
+  const pick = (X, oc) => {
+    const k = oc === 'SELF' ? LN(X.code) : oc;
+    const c = [...new Set((by[k] || by[k.replace(/\/.*$/, '')] || []))].filter(y => y !== X);
+    if (!c.length) return null; if (c.length === 1) return c[0];
+    const v = String(X.variety || '').trim().toUpperCase(), s = c.filter(y => String(y.variety || '').trim().toUpperCase() === v);
+    return s.length === 1 ? s[0] : 'amb';
+  };
+  const pairs = new Map(), L = [];
+  recs.forEach(X => (X.bad || []).forEach(a => {
+    if (a.t !== 'give' && a.t !== 'take') return;
+    const v = numS(a.v); if (!v) return;
+    const oc = LN(a.oc), Y = oc ? pick(X, oc) : null;
+    if (!Y || Y === 'amb'){ L.push({kind:!oc ? 'nocode' : Y === 'amb' ? 'amb' : 'nf', X, a, v}); return; }
+    const G = a.t === 'give' ? X : Y, R = a.t === 'give' ? Y : X, key = G.id + '>' + R.id;
+    let p = pairs.get(key); if (!p) pairs.set(key, p = {G, R, gv:0, tv:0, E:[]});
+    if (a.t === 'give') p.gv += v; else p.tv += v; p.E.push(a);
+  }));
+  pairs.forEach(p => {
+    if (p.gv && !p.tv){ (p.R.bad = p.R.bad || []).push({t:'take', v:String(r2(p.gv)), r:'', oc:p.G.code, on:p.G.name || '', ov:p.G.vill || '', om:telOf(p.G.mobile) || '', au:p.G.id, d:(p.E.find(e => e.d) || {}).d || ''}); p.kind = 'auto'; p.into = 'R'; }
+    else if (p.tv && !p.gv){ (p.G.bad = p.G.bad || []).push({t:'give', v:String(r2(p.tv)), r:'', oc:p.R.code, on:p.R.name || '', ov:p.R.vill || '', om:telOf(p.R.mobile) || '', au:p.R.id, d:(p.E.find(e => e.d) || {}).d || ''}); p.kind = 'auto'; p.into = 'G'; }
+    else p.kind = Math.abs(p.gv - p.tv) < 0.01 ? 'ok' : 'diff';
+    L.push(p);
+  });
+  const now = Date.now();
+  recs.forEach(r => {
+    if (JSON.stringify(r.bad || []) === before.get(r)) return;
+    const o = Object.assign({}, r, {bad:oldBad.get(r)});
+    r.res = resOf(stateCalc(r)); r.ts = now; addHist(r, '🔁 લેવડ-દેવડ (આપોઆપ)', o);
+  });
+  LINKS = L; return L;
+}
+
+/* ---------- 🔁 લેવડ-દેવડ વિભાગ ---------- */
+let LDS = 'att', LDL = [];
+const LDC = [['att', '⚠️ ધ્યાન આપવાનું'], ['today', '📅 આજની'], ['diff', '⚠️ મેળ નથી'], ['nf', '❓ રેકોર્ડમાં નથી'], ['auto', '🔁 આપોઆપ ઉમેરી'], ['ok', '✅ મેળ'], ['all', 'બધી']];
+const ldWho = r => `${r.code || ''} ${r.name || ''}${r.vill ? ' (' + r.vill + ')' : ''}${r.variety ? ' [' + r.variety + ']' : ''}`.trim();
+const ldOth = a => `${a.oc || 'કોડ નથી'} ${a.on || ''}${a.ov ? ' (' + a.ov + ')' : ''}${telOf(a.om) ? ' 📞' + telOf(a.om) : ''}`.trim();
+function ldIn(l, k){
+  const nf = ['nf', 'amb', 'nocode'].includes(l.kind), T = today();
+  if (k === 'all') return true;
+  if (k === 'att') return nf || l.kind === 'diff';
+  if (k === 'nf') return nf;
+  if (k === 'today') return l.X ? l.a.d === T : l.E.some(e => e.d === T);
+  return l.kind === k;
+}
+function ldInfo(l){
+  if (l.X){
+    const from = l.a.t === 'give' ? ldWho(l.X) : ldOth(l.a), to = l.a.t === 'give' ? ldOth(l.a) : ldWho(l.X);
+    const why = l.kind === 'amb' ? '❓ સામેના ખેડૂતની ઘણી જાત છે — કઈ જાતમાં ઉમેરવું તે નક્કી નથી' : l.kind === 'nocode' ? '❓ સામેના ખેડૂતનો Farmer Code લખેલો નથી' : '❓ સામેનો ખેડૂત આપણા રેકોર્ડમાં નથી';
+    return {from, to, bags:l.v, why, agr:(l.X.sub || '') , G:l.a.t === 'give' ? l.X : null, R:l.a.t === 'give' ? null : l.X, st:'રેકોર્ડમાં નથી'};
+  }
+  const why = l.kind === 'ok' ? '✅ બંને બાજુ ' + n0(l.gv) + ' બેગ — મેળ છે' : l.kind === 'diff' ? '⚠️ આપનાર લખે ' + n0(l.gv) + ', લેનાર લખે ' + n0(l.tv) + ' — મેળ નથી' : '🔁 ' + (l.into === 'R' ? 'લેનાર' : 'આપનાર') + 'ના હિસાબમાં આપોઆપ ઉમેર્યું';
+  return {from:ldWho(l.G), to:ldWho(l.R), bags:Math.max(l.gv, l.tv), why, agr:[l.G.sub, l.R.sub].filter(Boolean).join(' → '), G:l.G, R:l.R, st:{ok:'મેળ', diff:'મેળ નથી', auto:'આપોઆપ ઉમેર્યું'}[l.kind]};
+}
+function renderLdd(){
+  const R = JSON.parse(JSON.stringify(getRecs())); syncLinks(R);
+  const ids = new Set(XPL.map(x => x.r.id));
+  const all = LINKS.filter(l => l.X ? ids.has(l.X.id) : (ids.has(l.G.id) || ids.has(l.R.id)));
+  LDL = all.filter(l => ldIn(l, LDS));
+  $('ldStat').innerHTML = LDC.map(([k, lb]) => `<button class="${LDS === k ? 'on' : ''}" data-ls="${k}">${lb} <span class="n">(${all.filter(l => ldIn(l, k)).length})</span></button>`).join('');
+  $('ldList').innerHTML = LDL.length ? LDL.slice(0, 150).map(l => { const I = ldInfo(l), op = (I.G || I.R); return `<div class="ldr ${l.kind}">
+      <div class="lf">${esc(I.from)}</div><div class="lb">➡️ ${n0(I.bags)} બેગ ➡️</div><div class="lf">${esc(I.to)}</div>
+      <div class="lw">${I.why}${I.agr ? ' · ' + esc(I.agr) : ''}</div>
+      ${op ? `<button class="lo" data-lopen="${op.id}">👁 ખેડૂત જુઓ</button>` : ''}</div>`; }).join('') + (LDL.length > 150 ? `<p class="hint">… બીજી ${LDL.length - 150} (Excel માં બધી આવશે)</p>` : '')
+    : '<p class="hint">આ વિભાગમાં કોઈ લેવડ-દેવડ નથી.</p>';
+  $('ldSum').textContent = 'કુલ ' + all.length + ' લેવડ-દેવડ · ✅ ' + all.filter(l => l.kind === 'ok').length + ' · ⚠️ ' + all.filter(l => l.kind === 'diff').length + ' · ❓ ' + all.filter(l => ['nf', 'amb', 'nocode'].includes(l.kind)).length + ' · 🔁 ' + all.filter(l => l.kind === 'auto').length;
+}
+function ldText(){
+  const lb = (LDC.find(c => c[0] === LDS) || [, ''])[1];
+  return '🔁 *લેવડ-દેવડ — ' + lb + '* (' + LDL.length + ')\n' + (fileLabel() ? '📄 ' + fileLabel() + '\n' : '') + today() + '\n\n' +
+    LDL.map((l, i) => { const I = ldInfo(l); return (i + 1) + '. ' + I.from + '\n   ➡️ ' + n0(I.bags) + ' બેગ ➡️ ' + I.to + '\n   ' + I.why; }).join('\n\n') + '\n\n_Developed by NNB_';
+}
+async function copyTxt(txt, n){
+  let ok = false; try{ await navigator.clipboard.writeText(txt); ok = true; }catch(e){}
+  if (!ok){ const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ ok = document.execCommand('copy'); }catch(e){} ta.remove(); }
+  toast(ok ? '📋 ' + (n != null ? n + ' લાઇન ' : '') + 'કૉપી થઈ' : 'કૉપી ન થયું');
+}
+$('ldBox').addEventListener('click', e => {
+  const s = e.target.closest('[data-ls]'); if (s){ LDS = s.dataset.ls; renderLdd(); return; }
+  const o = e.target.closest('[data-lopen]'); if (o){ showFarmer(o.dataset.lopen, 'dash'); return; }
+  if (e.target.id === 'ldCopy'){ if (!LDL.length){ toast('કોઈ લાઇન નથી'); return; } copyTxt(ldText(), LDL.length); }
+  if (e.target.id === 'ldWa'){ if (!LDL.length){ toast('કોઈ લાઇન નથી'); return; } openWa(ldText()); }
+  if (e.target.id === 'ldXl'){
+    if (!LDL.length){ toast('કોઈ લાઇન નથી'); return; }
+    const head = ['સ્થિતિ', 'આપનાર Code', 'આપનાર નામ', 'આપનાર ગામ', 'આપનાર જાત', 'આપનાર Agronomist', 'આપનાર લખે (બેગ)', 'લેનાર Code', 'લેનાર નામ', 'લેનાર ગામ', 'લેનાર જાત', 'લેનાર Agronomist', 'લેનાર લખે (બેગ)', 'મોબાઇલ (સામેનો)', 'તારીખ', 'વિગત'];
+    const body = LDL.map(l => {
+      const I = ldInfo(l), st = I.st;
+      if (l.X){
+        const me = [l.X.code || '', l.X.name || '', l.X.vill || '', l.X.variety || '', l.X.sub || ''], ot = [l.a.oc || '', l.a.on || '', l.a.ov || '', '', ''];
+        const G = l.a.t === 'give' ? me : ot, Rr = l.a.t === 'give' ? ot : me;
+        return [st].concat(G, [l.a.t === 'give' ? r2(l.v) : ''], Rr, [l.a.t === 'take' ? r2(l.v) : '', telOf(l.a.om), l.a.d || '', I.why.replace(/^\S+\s/, '')]);
+      }
+      const P = x => [x.code || '', x.name || '', x.vill || '', x.variety || '', x.sub || ''];
+      return [st].concat(P(l.G), [r2(l.gv) || ''], P(l.R), [r2(l.tv) || '', '', (l.E.find(e => e.d) || {}).d || '', I.why.replace(/^\S+\s/, '')]);
+    });
+    const blob = makeXlsx([{name:'Levad Devad', rows:[head].concat(body), widths:[14, 12, 26, 14, 16, 18, 10, 12, 26, 14, 16, 18, 10, 13, 11, 40], head:0, cellStyle:(ri) => ri === 0 ? 1 : 2}]);
+    const name = 'Levad_Devad_' + {att:'Dhyan', today:'Aaj', diff:'Mel_Nathi', nf:'Record_Nathi', auto:'Apoaap', ok:'Mel', all:'Badhi'}[LDS] + '_' + today().replace(/\//g, '-') + '.xlsx';
+    downloadBlob(blob, name); toast('📥 ' + name);
+  }
+});
+/* ખેડૂત પાનામાં: લેવડ-દેવડ + History */
+function farmExtra(r){
+  const R = JSON.parse(JSON.stringify(getRecs())); syncLinks(R);
+  const mine = LINKS.filter(l => l.X ? l.X.id === r.id : (l.G.id === r.id || l.R.id === r.id));
+  const H = [];
+  if (mine.length) H.push(`<div class="ldm"><b>🔁 લેવડ-દેવડ</b>${mine.map(l => { const I = ldInfo(l); return `<div class="ldr ${l.kind}"><div class="lf">${esc(I.from)}</div><div class="lb">➡️ ${n0(I.bags)} બેગ ➡️</div><div class="lf">${esc(I.to)}</div><div class="lw">${I.why}</div></div>`; }).join('')}</div>`);
+  if (r.hist && r.hist.length) H.push(`<details class="hist"><summary>🕘 ફેરફાર (History) — ${r.hist.length}</summary>${r.hist.map(h => `<div class="hi"><div class="ht">${esc(h.at)} · ${esc(h.src)}</div>${h.ch.map(c => `<div>• ${esc(c)}</div>`).join('')}</div>`).join('')}</details>`);
+  return H.join('');
+}
+
+function putRecs(a){ try{ syncLinks(a); }catch(e){ console.error(e); } try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
-  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null})), bags:bagsL.map(p => p.v), bad:badL.map(p => ({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || ''})),
+  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null})), bags:bagsL.map(p => p.v), bad:badL.map(p => ({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || '', au:p.au || '', d:p.d || ''})),
     fUnit, farm:$('farm').value, code:codeVal(), name:$('fname').value.trim(), vill:$('fvill').value.trim(), variety:$('fvar').value.trim(), vendor:$('fvend').value.trim(), mobile:$('fmob').value.trim(), reason:$('reason').value, sub:$('subby').value.trim()};
 }
 function setState(s){
@@ -2247,7 +2413,7 @@ function setState(s){
   seq = 0; curId = s.id || null;
   plots = (s.plots && s.plots.length ? s.plots : ['']).map(v => newPlot(typeof v === 'object' && v ? {v:v.v || '', s:v.s || 'ok', n:v.n || '', b:v.b || '', u:v.u || '', nm:v.nm || '', bg:v.bg || '', x:v.x || null} : {v:v || ''}));
   bagsL = (s.bags && s.bags.length ? s.bags : ['']).map(v => ({id:++seq, v}));
-  badL = (s.bad || []).map(b => newAdj(b.t || 'bad', {r:b.r || '', v:b.v || '', oc:b.oc || '', on:b.on || '', ov:b.ov || '', om:b.om || ''}));
+  badL = (s.bad || []).map(b => newAdj(b.t || 'bad', {r:b.r || '', v:b.v || '', oc:b.oc || '', on:b.on || '', ov:b.ov || '', om:b.om || '', au:b.au || '', d:b.d || ''}));
   $('ratio').value = s.ratio || '1.75'; $('farm').value = s.farm || '';
   setCodeField(s.code); $('fname').value = s.name || ''; $('fvill').value = s.vill || ''; $('reason').value = s.reason || '';
   $('fvar').value = s.variety || ''; $('fvend').value = s.vendor || ''; $('fmob').value = s.mobile || '';
@@ -2288,7 +2454,7 @@ function askSave(msg, next){
 window.addEventListener('beforeunload', e => { if (isDirty()){ e.preventDefault(); e.returnValue = ''; } });
 function nowStr(){ const d = new Date(); return today() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function saveRecord(quiet){
-  const recs = getRecs(), st = getState();
+  const recs = getRecs(), st = getState(), OLD = getRecs();
   const rec = Object.assign(st, {savedAt:nowStr(), ts:Date.now(), updBy:(ME && ME.name) || $('subby').value.trim(), sub:$('subby').value.trim(),
     res:{tA:RES.tA, tV:RES.tV, pA:RES.pA, pV:RES.pV, gross:RES.gross, bad:RES.bad, ret:RES.ret, dis:RES.dis, cul:RES.cul, give:RES.give, take:RES.take, remBags:RES.remBags, nPend:RES.nPend, nRem:RES.nRem, net:RES.bags, key:window.__key, std:[MIN, IDEAL, MAX]}});
   let i = curId ? recs.findIndex(r => r.id === curId) : -1;
@@ -2303,6 +2469,10 @@ function saveRecord(quiet){
     const sf = recFile && recFile !== '__app' ? getFiles().find(x => x.id === recFile) : null;
     if (sf){ rec.fileId = sf.id; rec.fileNew = sf.id; rec.fileName = sf.name; }
     recs.unshift(rec); }
+  { const o = OLD.find(x => x.id === rec.id);
+    if (o) ['files', 'impTs', 'hist', 'updBy'].forEach(k => { if (o[k] != null && rec[k] == null) rec[k] = o[k]; });
+    if (!rec.files && (rec.fileId || rec.fileNew)) rec.files = fileSet(rec, null, null);
+    rec.editTs = Date.now(); addHist(rec, '🧮 હિસાબ (હાથે)', o || null); }
   if (!putRecs(recs)) return;
   markClean(); saveDraft(); fillVillages(); showEditTag();
   if (!quiet) toast((i >= 0 ? 'રેકોર્ડ અપડેટ થયો ✓' : 'રેકોર્ડ સેવ થયો ✓') + (rec.fileName ? '\n📄 ' + rec.fileName : ''));
@@ -2471,6 +2641,7 @@ function init(){
 fillVillages();
 let draft = null;
 try{ draft = JSON.parse(localStorage.getItem(DKEY) || 'null'); }catch(e){}
+try{ const R0 = getRecs(); if (R0.some(r => (r.bad || []).some(a => a.t === 'give' || a.t === 'take'))) putRecs(R0); }catch(e){}
 if (draft){ setState(draft); if (typeof draft._base === 'string') baseSig = draft._base; showDirty(); } else init();
 })();
 </script>
