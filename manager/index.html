@@ -129,6 +129,7 @@ nav.tabs{grid-template-columns:repeat(4,1fr)!important} nav.tabs button{font-siz
 .alk{border:1.5px solid #ffcc80;background:#fffaf2;border-radius:12px;padding:10px;margin-top:8px} .alk2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:6px 0;border-top:1px dashed #ddd} .alk2 button{width:auto;min-height:34px;margin:0;padding:0 12px;font-size:13px} .card.alwarn{border:2px solid #ffb74d}
 .why{margin-top:8px;background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.45;color:#5d4300;text-align:left;font-weight:600} .why b{color:#8d6e00} .why .adv{margin-top:6px;padding-top:6px;border-top:1px dashed #e0c060;color:#1b5e20} .why .adv b{color:#1b5e20}
 .fxbox{margin-top:10px;border:2px solid #90caf9;background:#f3f8ff;border-radius:12px;padding:10px} .fxbox>b{color:#1565c0;font-size:15px} .fx{margin-top:10px;font-size:14px} .fx button{margin-top:6px}
+.tsk{margin-top:8px;background:#e3f2fd;border:1px solid #90caf9;border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.45;color:#0d47a1;text-align:left;font-weight:600} .tskl{margin-top:6px;font-size:13px;font-weight:700;color:#0d47a1} .tskr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:6px 0;border-top:1px dashed #ddd} .tskr button{width:auto;min-height:32px;margin:0;padding:0 10px;font-size:12px;flex:none}
 .tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px} .tg button{margin:0;min-height:42px;font-size:14px;font-weight:800;background:#fff;border:1.5px solid #cfd8dc;color:#455a64;border-radius:10px}
 .tg button.on{color:#fff;border-color:transparent} .tg button.on.add,.tg button.on.fld,.tg button.on.del{background:#1565c0} .tg button.on.skip,.tg button.on.mis,.tg button.on.keep{background:#2e7d32}
 .ldr{border:1.5px solid var(--gb);border-left-width:6px;border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff}
@@ -442,6 +443,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
       <div class="rf" id="ldStat"></div>
       <div class="xl"><button class="up" id="ldCopy">📋 કૉપી</button><button class="dn" id="ldXl">📥 Excel</button><button class="dn" id="ldWa" style="grid-column:1/-1;background:#25d366;color:#fff;border:0">💬 WhatsApp માં મોકલો</button></div>
       <div id="ldList"></div>
+      <div id="ldTask"></div>
     </details>
   </div>
   <div id="dashBody"></div>
@@ -562,7 +564,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 46</footer>
+<footer>Developed by <b>NNB</b> · Version 47</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2456,6 +2458,7 @@ function renderLdd(){
       <div class="lw">${I.why}${I.agr ? ' · ' + esc(I.agr) : ''}</div>
       ${op ? `<button class="lo" data-lopen="${op.id}">👁 ખેડૂત જુઓ</button>` : ''}</div>`; }).join('') + (LDL.length > 150 ? `<p class="hint">… બીજી ${LDL.length - 150} (Excel માં બધી આવશે)</p>` : '')
     : '<p class="hint">આ વિભાગમાં કોઈ લેવડ-દેવડ નથી.</p>';
+  setTimeout(renderLdTask, 0);
   $('ldSum').textContent = 'કુલ ' + all.length + ' લેવડ-દેવડ · ✅ ' + all.filter(l => l.kind === 'ok').length + ' · ⚠️ ' + all.filter(l => l.kind === 'diff').length + ' · ❓ ' + all.filter(l => ['nf', 'amb', 'nocode'].includes(l.kind)).length + ' · 🔁 ' + all.filter(l => l.kind === 'auto').length;
 }
 function ldText(){
@@ -2540,7 +2543,7 @@ function varLinks(){
 const sKey = k => CMPD.sel.mis + '>' + CMPD.sel.fld + '>' + k;
 const BAGF = [['gross', 'આવેલી બેગ'], ['bad', 'રોટેજ'], ['ret', 'રિટર્ન'], ['dis', 'ડિસ્કાર્ડ'], ['cul', 'Cultivation']];
 const gtKey = a => a.t + ':' + (LN(a.oc) || ('N:' + String(a.on || '').trim().toUpperCase()));
-function gtSums(list){ const m = {}; (list || []).forEach(r => (r.bad || []).forEach(a => { if ((a.t !== 'give' && a.t !== 'take') || a.au) return; const k = gtKey(a); const o = m[k] = m[k] || {t:a.t, oc:a.oc || '', on:a.on || '', ov:a.ov || '', v:0, rid:r.id}; o.v += numS(a.v); if (!o.on && a.on) o.on = a.on; })); return m; }
+function gtSums(list){ const m = {}; (list || []).forEach(r => (r.bad || []).forEach(a => { if ((a.t !== 'give' && a.t !== 'take') || a.au) return; const oc = LN(a.oc); if (oc === 'SELF' || (oc && oc === LN(r.code)) || /^self$/i.test(String(a.on || '').trim())) return; const k = gtKey(a); const o = m[k] = m[k] || {t:a.t, oc:a.oc || '', on:a.on || '', ov:a.ov || '', v:0, rid:r.id}; o.v += numS(a.v); if (!o.on && a.on) o.on = a.on; })); return m; }
 const livePlots = r => plotRows(r).filter(x => x.p.s !== 'rem' && x.acre > 0);
 /* ખેડૂતના બધા પ્લોટ (બધી જાત) — દરેક પ્લોટની પોતાની જાત */
 function farmPlots(recs, side, V){
@@ -2605,7 +2608,7 @@ function cmpAll(){
     it.agr = Ms.length ? String(Ms[0].sub || '').trim() : (L.map[fs] || fs);
     if (Ms.length && fs && aN(L.map[fs] || fs) !== aN(Ms[0].sub)) it.agrDiff = fs;
     it.vars = [...new Set(Ms.map(r => r.variety).concat(Fs.map(r => r.variety)).filter(v => vN(v)))];
-    it.why = cmpWhy(it); it.adv = cmpAdv(it);
+    it.why = cmpWhy(it); it.adv = cmpAdv(it); it.tasks = cmpTasks(it, cmpChoices(it));
     out.push(it);
   });
   return out;
@@ -2644,13 +2647,53 @@ function cmpAdv(it){
   if (it.agrDiff) A.push('Cropin માં Agronomist નું નામ બદલાતું નથી — MIS નું નામ સાચું ગણાશે.');
   return A;
 }
-const CCH = [['todo', '⏳ બાકી'], ['pend', '⏸ પેન્ડિંગ'], ['done', '💾 MIS માં સેવ થયા'], ['newf', '➕ નવા ખેડૂત'], ['miss', 'ℹ️ ફક્ત MIS માં'], ['same', '🟰 સરખા']];
-const cIn = (it, c) => c === 'newf' ? it.kind === 'newf' && it.stt === 'todo' : it.stt === c;
+const CCH = [['todo', '⏳ બાકી'], ['pend', '⏸ પેન્ડિંગ'], ['done', '💾 MIS માં સેવ થયા'], ['newf', '➕ નવા ખેડૂત'], ['miss', 'ℹ️ ફક્ત MIS માં'], ['same', '🟰 સરખા'], ['task', '🛠 Cropin સુધારા']];
+const cIn = (it, c) => c === 'task' ? (it.tasks || []).length > 0 : c === 'newf' ? it.kind === 'newf' && it.stt === 'todo' : it.stt === c;
 const agrOf = it => [it.agr].concat(it.agrDiff ? [it.agrDiff] : []).filter(Boolean);
 function cmpChoices(it){ const S = CMPD.st[sKey(it.k)] || {}; return Object.assign({}, S.ch || {}); }
 function setCh(k, key, val){ const sk = sKey(k), S = CMPD.st[sk] = CMPD.st[sk] || {}; S.ch = Object.assign(S.ch || {}, {[key]:val}); cmpSave(); }
 const OPTS = {nomis:[['add', '➕ MIS માં ઉમેરો'], ['skip', '✖ ના (Cropin ખોટું)']], nocrop:[['keep', '✔ MIS સાચું, રાખો'], ['del', '🗑 MIS ખોટું, કાઢો']],
   acre:[['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']], var:[['fld', '📗 Cropin સાચું (MIS માં ખસેડો)'], ['mis', '📘 MIS સાચું']], bg:[['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']]};
+const bagDiffs = it => it.kind === 'diff' ? BAGF.filter(([b]) => Math.abs((it.cm[b] || 0) - (it.cf[b] || 0)) > 0.001) : [];
+const pairOf = (it, m0) => it.Fs.find(x => vN(x.variety) === vN(m0.variety)) || (it.Ms.length === 1 && it.Fs.length === 1 ? it.Fs[0] : null);
+function cmpLog(it, txt){ const sk = sKey(it.k), S = CMPD.st[sk] = CMPD.st[sk] || {}; S.log = (S.log || []).concat([{at:nowStr(), txt}]).slice(-20); cmpSave(); }
+function fixGt(it, g){ // Cropin સાચું → MIS માં તરત
+  const recs = getRecs(), get = id => recs.find(r => r.id === id), olds = {}, touch = r => { if (r && !olds[r.id]) olds[r.id] = JSON.parse(JSON.stringify(r)); return r; };
+  it.Ms.forEach(m0 => { const m = get(m0.id); if ((m.bad || []).some(a => !a.au && (a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk)){ touch(m); m.bad = m.bad.filter(a => a.au || !((a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk)); } });
+  if (g.f){ const fr = it.Fs.find(x => x.id === g.f.rid), mm = (fr && it.Ms.find(x => vN(x.variety) === vN(fr.variety))) || it.Ms[0], m = touch(get(mm.id));
+    m.bad = (m.bad || []).concat((fr ? fr.bad : []).filter(a => !a.au && (a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk).map(a => Object.assign({}, a))); }
+  Object.keys(olds).forEach(id => { const r = get(id); r.res = resOf(stateCalc(r)); r.ts = Date.now(); addHist(r, '🔀 સરખામણી: Give/Take Cropin પ્રમાણે', olds[id]); });
+  putRecs(recs);
+  const o = g.f || g.m, oc = LN(o.oc), cp = oc ? getRecs().filter(r => r.fileId === CMPD.sel.mis && LN(r.code) === oc) : [];
+  return '✅ MIS માં ' + (o.t === 'give' ? 'આપી → ' : 'લીધી ← ') + (o.oc || o.on) + ': ' + n0(g.m ? g.m.v : 0) + ' → ' + n0(g.f ? g.f.v : 0) + ' બેગ. ' +
+    (cp.length ? '🔁 સામેના ખેડૂત ' + o.oc + ' (' + (cp[0].name || '') + ') માં પણ આપોઆપ સુધારો થયો.' : '❓ સામેનો ખેડૂત MIS માં નથી — 📊 ડેશબોર્ડ → 🔁 લેવડ-દેવડ માં દેખાશે.');
+}
+function fixBag(it, b, l){ // Cropin સાચું → MIS માં તરત
+  const recs = getRecs(), get = id => recs.find(r => r.id === id); let n = 0;
+  it.Ms.forEach(m0 => { const f = pairOf(it, m0); if (!f) return; const m = get(m0.id), old = JSON.parse(JSON.stringify(m));
+    if (b === 'gross') m.bags = (f.bags || []).slice(); else m.bad = (m.bad || []).filter(a => a.t !== b).concat((f.bad || []).filter(a => a.t === b).map(a => Object.assign({}, a)));
+    m.res = resOf(stateCalc(m)); m.ts = Date.now(); addHist(m, '🔀 સરખામણી: ' + l + ' Cropin પ્રમાણે', old); n++; });
+  if (!n) return '';
+  putRecs(recs); return '✅ MIS માં ' + l + ': ' + n0(it.cm[b] || 0) + ' → ' + n0(it.cf[b] || 0);
+}
+function cmpTasks(it, ch){ // Cropin માં કરવાના સુધારા
+  const T = [], R = it.rows || [];
+  if (it.kind === 'diff' || it.kind === 'same'){
+    R.forEach(r => {
+      const c = ch[r.id];
+      if (r.code === 'blank') T.push({id:'p' + r.id, txt:'પ્લોટ ' + r.no + ' (' + nf(r.f.acre) + ' એકર' + (r.f.nm ? ', ' + r.f.nm : '') + ') ની જાત "' + r.m.v + '" પસંદ કરો'});
+      if (r.code === 'var' && c === 'mis') T.push({id:'p' + r.id, txt:'પ્લોટ ' + r.no + ' (' + nf(r.f.acre) + ' એકર' + (r.f.nm ? ', ' + r.f.nm : '') + ') ડિલીટ કરી "' + r.m.v + '" જાત સાથે નવો બનાવો'});
+      if (r.code === 'nomis' && c === 'skip') T.push({id:'p' + r.id, txt:'પ્લોટ ' + nf(r.f.acre) + ' એકર' + (r.f.nm ? ' (' + r.f.nm + ')' : '') + ' ડબલ/ખોટો — Cropin માંથી ડિલીટ કરો'});
+      if (r.code === 'nocrop' && c === 'keep') T.push({id:'p' + r.id, txt:'MIS નો પ્લોટ ' + nf(r.m.acre) + ' એકર Cropin માં બનાવવાનો બાકી'});
+      if (r.code === 'acre' && c === 'mis') T.push({id:'p' + r.id, txt:'પ્લોટ ' + r.no + ' નું એકર ' + nf(r.f.acre) + ' → ' + nf(r.m.acre) + ' (Cropin માં સુધારો / નવો પ્લોટ)'});
+    });
+    (it.gtD || []).forEach(g => { if (ch['g' + g.gk] !== 'mis') return; const o = g.f || g.m;
+      T.push({id:'g' + g.gk, gt:1, txt:(o.t === 'give' ? 'આપી → ' : 'લીધી ← ') + (o.oc || '') + ' ' + (o.on || '') + ': Cropin માં ' + n0(g.f ? g.f.v : 0) + ' → ' + n0(g.m ? g.m.v : 0) + ' બેગ કરો' + (!g.m ? ' (Cropin માંથી કાઢો)' : !g.f ? ' (Cropin માં ઉમેરો)' : '')}); });
+    bagDiffs(it).forEach(([b, l]) => { if (ch['b' + b] === 'mis') T.push({id:'b' + b, txt:l + ': Cropin માં ' + n0(it.cf[b] || 0) + ' → ' + n0(it.cm[b] || 0) + ' કરો'}); });
+  }
+  const S = CMPD.st[sKey(it.k)] || {}, D = S.tdone || {};
+  return T.filter(t => !D[t.id]);
+}
 function cmpPlan(it, ch){ // MIS માં શું થશે — લખાણ
   const P = [];
   if (it.kind === 'newf'){ P.push('ખેડૂત ઉમેરાશે: ' + it.fP.length + ' પ્લોટ, ' + nf(it.cf.tA) + ' એકર, ' + n0(it.cf.gross) + ' બેગ'); return P; }
@@ -2662,8 +2705,6 @@ function cmpPlan(it, ch){ // MIS માં શું થશે — લખાણ
     if (r.code === 'var' && c === 'fld') P.push('પ્લોટ ' + r.no + ': જાત ' + r.m.v + ' → ' + r.f.v + ' (ખસેડાશે)');
     if (r.code === 'bg' && c === 'fld') P.push('પ્લોટ ' + r.no + ': બેગ ' + n0(r.m.bg) + ' → ' + n0(r.f.bg));
   });
-  if (it.bagD && ch.bag === 'fld') P.push('બેગ, રોટેજ, ડિસ્કાર્ડ, Cultivation Cropin પ્રમાણે થશે');
-  it.gtD.forEach(g => { if (ch['g' + g.gk] === 'fld'){ const o = g.f || g.m; P.push((o.t === 'give' ? 'આપી ' : 'લીધી ') + (o.oc || o.on) + ': ' + n0(g.m ? g.m.v : 0) + ' → ' + n0(g.f ? g.f.v : 0)); } });
   return P;
 }
 function cmpApply(it, ch){
@@ -2705,13 +2746,6 @@ function cmpApply(it, ch){
   for (let i = recs.length - 1; i >= 0; i--) if (gone.has(recs[i].id)){ recs.splice(i, 1); delete olds[recs[i] ? '' : '']; }
   gone.forEach(id => { delete olds[id]; delete del[id]; });
   Object.keys(del).forEach(id => { const r = get(id); r.plots = r.plots.filter((p, j) => !del[id].has(j)); if (!r.plots.length) r.plots = [{v:'', s:'ok', n:'', b:''}]; });
-  if (it.bagD && ch.bag === 'fld') it.Ms.forEach(m0 => { const f = it.Fs.find(x => vN(x.variety) === vN(m0.variety)) || (it.Ms.length === 1 && it.Fs.length === 1 ? it.Fs[0] : null); if (!f) return;
-    const m = touch(get(m0.id)); m.bags = (f.bags || []).slice(); if (f.reason) m.reason = f.reason;
-    ['bad', 'ret', 'dis', 'cul'].forEach(T => { m.bad = (m.bad || []).filter(a => a.t !== T).concat((f.bad || []).filter(a => a.t === T).map(a => Object.assign({}, a))); }); });
-  it.gtD.forEach(g => { if (ch['g' + g.gk] !== 'fld') return;
-    it.Ms.forEach(m0 => { const m = get(m0.id); if ((m.bad || []).some(a => !a.au && (a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk)){ touch(m); m.bad = m.bad.filter(a => a.au || !((a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk)); } });
-    if (g.f){ const fr = it.Fs.find(x => x.id === g.f.rid), m = touch(it.Ms.find(x => fr && vN(x.variety) === vN(fr.variety)) ? get(it.Ms.find(x => vN(x.variety) === vN(fr.variety)).id) : get(it.Ms[0].id));
-      m.bad = (m.bad || []).concat((fr ? fr.bad : []).filter(a => !a.au && (a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk).map(a => Object.assign({}, a))); } });
   Object.keys(olds).forEach(id => { const r = get(id); if (!r) return; r.res = resOf(stateCalc(r)); r.ts = now; r.savedAt = nowStr() + ' (સરખામણી)'; addHist(r, '🔀 સરખામણી: Cropin પરથી MIS માં સેવ', olds[id]); });
   putRecs(recs); return true;
 }
@@ -2732,6 +2766,7 @@ function cmpBadges(it){
   if (it.stt === 'done') b.push('<span class="cb g">💾 ' + esc(S.at || '') + '</span>');
   return b.join('');
 }
+const taskBox = it => (it.tasks || []).length ? `<div class="tsk"><b>🛠 Cropin માં કરવાનું:</b>${it.tasks.map(t => `<div>• ${esc(t.txt)}</div>`).join('')}</div>` : '';
 const whyBox = it => (it.why && it.why.length) || (it.adv && it.adv.length) ? `<div class="why">${it.why && it.why.length ? `<b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}` : ''}${it.adv && it.adv.length ? `<div class="adv"><b>💡 સલાહ:</b>${it.adv.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}</div>` : '';
 function renderCmp(){
   cmpFiles(); $('cmpAgrBox').style.display = '';
@@ -2753,7 +2788,7 @@ function renderCmp(){
   $('cmpList').innerHTML = CMPL.length ? CMPL.slice(0, CMPN).map((it, i) => `<button class="cmpi ${it.stt}" data-ci="${i}">
       <div class="t">${esc(it.r.code)} · ${esc(it.r.name || '')}</div>
       <div class="s">${esc(it.r.vill || '')}${it.vars.length ? ' · <b>' + it.vars.map(esc).join(', ') + '</b>' : ''}${it.agr ? ' · ' + esc(it.agr) : ''}</div>
-      <div class="bd">${cmpBadges(it)}</div>${whyBox(it)}</button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
+      <div class="bd">${cmpBadges(it)}</div>${CMPF.chip === 'task' ? taskBox(it) : whyBox(it)}</button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
     : '<p class="hint">આ વિભાગમાં કોઈ ખેડૂત નથી.</p>';
   if (CMPI >= 0) renderCmpDet();
 }
@@ -2795,11 +2830,18 @@ function renderCmpDet(){
     ${tr('લીધી', 'take', cm && cm.take, cf && cf.take, n0)}${tr('આપી', 'give', cm && cm.give, cf && cf.give, n0)}
     ${tr('<b>વાવેલી બેગ</b>', 'sow', cm && cm.sow, cf && cf.sow, n0)}
     <tr><td>બેગ / એકર</td><td>${cf ? nf(cf.pA) : '—'}</td><td>${cm ? nf(cm.pA) : '—'}</td><td></td></tr></table>
-    ${it.kind === 'diff' && it.bagD ? `<div class="hint" style="margin-top:8px">બેગ, રોટેજ, ડિસ્કાર્ડ, Cultivation, કારણ — કોનું સાચું?</div>${tg(it.k, 'bag', ch.bag, [['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']])}` : ''}</div>`);
-  if (it.kind === 'diff' && it.gtD.length) H.push(`<div class="card"><h2>🔁 Give / Take</h2>${it.gtD.map(g => { const o = g.f || g.m; return `<div class="cpl o"><div class="cpt">${o.t === 'give' ? '➖ આપી →' : '➕ લીધી ←'} ${esc(o.oc || '')} ${esc(o.on || '')}${o.ov ? ' (' + esc(o.ov) + ')' : ''}</div>📗 Cropin: <b>${g.f ? n0(g.f.v) : '—'}</b> · 📘 MIS: <b>${g.m ? n0(g.m.v) : '—'}</b>${tg(it.k, 'g' + g.gk, ch['g' + g.gk], [['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']])}</div>`; }).join('')}</div>`);
+    ${bagDiffs(it).map(([b, l]) => `<div class="cpl o"><div class="cpt">🎒 ${l}: 📗 Cropin <b>${n0(cf[b] || 0)}</b> · 📘 MIS <b>${n0(cm[b] || 0)}</b></div>
+      <span class="tg"><button data-fx="b|${b}">📗 Cropin સાચું (MIS તરત સુધારો)</button><button class="${ch['b' + b] === 'mis' ? 'on mis' : ''}" data-tg="${it.k}|b${b}|mis">${ch['b' + b] === 'mis' ? '✔ ' : ''}📘 MIS સાચું</button></span>
+      ${ch['b' + b] === 'mis' ? `<div class="tskl">🛠 Cropin માં ${l}: ${n0(cf[b] || 0)} → ${n0(cm[b] || 0)} કરવાનું (યાદીમાં ઉમેર્યું)</div>` : ''}</div>`).join('')}</div>`);
+  if (it.kind === 'diff' && it.gtD.length) H.push(`<div class="card"><h2>🔁 Give / Take</h2>${it.gtD.map(g => { const o = g.f || g.m; return `<div class="cpl o"><div class="cpt">${o.t === 'give' ? '➖ આપી →' : '➕ લીધી ←'} ${esc(o.oc || '')} ${esc(o.on || '')}${o.ov ? ' (' + esc(o.ov) + ')' : ''}</div>📗 Cropin: <b>${g.f ? n0(g.f.v) : '—'}</b> · 📘 MIS: <b>${g.m ? n0(g.m.v) : '—'}</b>
+      <span class="tg"><button data-fx="g|${esc(g.gk)}">📗 Cropin સાચું (MIS તરત સુધારો)</button><button class="${ch['g' + g.gk] === 'mis' ? 'on mis' : ''}" data-tg="${it.k}|g${esc(g.gk)}|mis">${ch['g' + g.gk] === 'mis' ? '✔ ' : ''}📘 MIS સાચું</button></span>
+      ${ch['g' + g.gk] === 'mis' ? `<div class="tskl">🛠 Cropin માં સુધારો કરવાનો: ${g.f ? n0(g.f.v) : 0} → ${g.m ? n0(g.m.v) : 0} બેગ (યાદીમાં ઉમેર્યું)</div>` : ''}</div>`; }).join('')}</div>`);
+  if (S.log && S.log.length) H.push(`<div class="card"><h2>✅ થયેલા સુધારા</h2>${S.log.slice().reverse().map(x => `<div class="plan">• ${esc(x.txt)} <small style="color:#888">${esc(x.at)}</small></div>`).join('')}</div>`);
+  const TK = cmpTasks(it, ch);
+  if (TK.length) H.push(`<div class="card"><h2>🛠 Cropin માં કરવાના સુધારા</h2>${TK.map(t => `<div class="tskr">• ${esc(t.txt)} <button class="out" data-tdone="${esc(t.id)}">✔ થઈ ગયું</button></div>`).join('')}<button class="out" data-twa="1" style="margin-top:8px;color:#128c4a;border-color:#25d366">💬 Agronomist ને WhatsApp</button></div>`);
   if (it.kind !== 'miss'){
     const P = cmpPlan(it, ch);
-    H.push(`<div class="card"><h2>📋 MIS માં આ ફેરફાર થશે</h2>${P.length ? P.map(x => `<div class="plan">• ${esc(x)}</div>`).join('') : '<p class="hint">હજુ કોઈ પસંદગી નથી — MIS માં કોઈ ફેરફાર નહીં થાય (મેળ ખાતા પ્લોટનાં નામ/તારીખ ભરાશે).</p>'}</div>`);
+    H.push(`<div class="card"><h2>📋 પ્લોટ: MIS માં આ ફેરફાર થશે</h2>${P.length ? P.map(x => `<div class="plan">• ${esc(x)}</div>`).join('') : '<p class="hint">હજુ કોઈ પસંદગી નથી — MIS માં કોઈ ફેરફાર નહીં થાય (મેળ ખાતા પ્લોટનાં નામ/તારીખ ભરાશે).</p>'}</div>`);
   }
   H.push(`<div class="card"><label>નોંધ (જેમ કે: ખેડૂતને ફોન કર્યો, જવાબ બાકી)</label><textarea id="cmpNote" class="txt" rows="2">${esc(S.note || '')}</textarea>
     ${it.Fs.length ? '<button class="out" data-cact="editf" style="margin-bottom:8px">🧮 📗 Cropin માં સુધારો (હિસાબ)</button>' : ''}${it.Ms.length ? '<button class="out" data-cact="editm" style="margin-bottom:8px">🧮 📘 MIS માં સુધારો (હિસાબ)</button>' : ''}
@@ -2807,7 +2849,9 @@ function renderCmpDet(){
       : `<button class="save" data-cact="done">💾 MIS માં સેવ કરો</button><button class="out" data-cact="pend" style="margin-top:8px">⏸ પેન્ડિંગ રાખો</button>`}</div>`);
   $('cmpDet').innerHTML = H.join('');
 }
+function taskText(list){ return '🛠 *Cropin માં કરવાના સુધારા* (' + list.length + ' ખેડૂત)\n\n' + list.map((it, i) => (i + 1) + '. ' + it.r.code + ' ' + (it.r.name || '') + (it.r.vill ? ' (' + it.r.vill + ')' : '') + (it.agr ? ' · ' + it.agr : '') + '\n   • ' + it.tasks.map(t => t.txt).join('\n   • ')).join('\n\n') + '\n\n_Developed by NNB_'; }
 function cmpText(){
+  if (CMPF.chip === 'task') return taskText(CMPL);
   const lb = (CCH.find(c => c[0] === CMPF.chip) || [, ''])[1];
   return '🔀 *સરખામણી — ' + lb + '* (' + CMPL.length + ')\n📘 ' + ((getFiles().find(f => f.id === CMPD.sel.mis) || {}).name || '') + '\n📗 ' + ((getFiles().find(f => f.id === CMPD.sel.fld) || {}).name || '') + '\n\n' +
     CMPL.map((it, i) => { const S = CMPD.st[sKey(it.k)] || {}; return (i + 1) + '. ' + it.r.code + ' ' + (it.r.name || '') + ' [' + it.vars.join(', ') + ']\n   ' + (it.why || []).join('\n   ') + ((it.adv || []).length ? '\n   💡 ' + it.adv.join('\n   💡 ') : '') + (S.note ? '\n   નોંધ: ' + S.note : ''); }).join('\n') + '\n\n_Developed by NNB_';
@@ -2867,6 +2911,13 @@ $('cmpView').addEventListener('click', e => {
   const li = e.target.closest('[data-ci]'); if (li){ CMPI = +li.dataset.ci; CMPF.open = null; try{ history.pushState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); window.scrollTo(0, 0); return; }
   const nv = e.target.closest('[data-cnav]'); if (nv){ const d = nv.dataset.cnav; CMPF.open = null; if (d === 'list' && history.state && history.state.k){ history.back(); return; } if (d === 'list'){ CMPI = -1; $('cmpDet').innerHTML = ''; renderCmp(); window.scrollTo(0, 0); } else { CMPI = Math.max(0, Math.min(CMPL.length - 1, CMPI + +d)); try{ history.replaceState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); window.scrollTo(0, 0); } return; }
   const t = e.target.closest('[data-tg]'); if (t){ const [k, key, val] = t.dataset.tg.split('|'); setCh(k, key, val); renderCmpDet(); return; }
+  const fx = e.target.closest('[data-fx]'); if (fx){ const it = CMPL[CMPI]; if (!it) return; const [kd, key] = fx.dataset.fx.split('|'); let msg = '';
+    if (kd === 'g'){ const g = it.gtD.find(x => x.gk === key); if (!g) return; const o = g.f || g.m; if (!confirm('📘 MIS માં સુધારો કરવો છે?\n' + (o.t === 'give' ? 'આપી → ' : 'લીધી ← ') + (o.oc || o.on) + ': ' + n0(g.m ? g.m.v : 0) + ' → ' + n0(g.f ? g.f.v : 0) + ' બેગ')) return; msg = fixGt(it, g); }
+    if (kd === 'b'){ const l = (BAGF.find(x => x[0] === key) || [, key])[1]; if (!confirm('📘 MIS માં ' + l + ' સુધારવું છે?\n' + n0(it.cm[key] || 0) + ' → ' + n0(it.cf[key] || 0))) return; msg = fixBag(it, key, l); }
+    if (msg){ const ch = cmpChoices(it); delete ch[(kd === 'g' ? 'g' : 'b') + key]; const sk = sKey(it.k); CMPD.st[sk] = Object.assign(CMPD.st[sk] || {}, {ch}); cmpLog(it, msg); toast(msg.slice(0, 120)); }
+    const y = window.scrollY, k = it.k; CMPI = -1; renderCmp(); const i = CMPL.findIndex(x => x.k === k); if (i >= 0){ CMPI = i; renderCmpDet(); } else cmpOpenKey(k); window.scrollTo(0, y); return; }
+  const td = e.target.closest('[data-tdone]'); if (td){ const it = CMPL[CMPI]; if (!it) return; const sk = sKey(it.k), S = CMPD.st[sk] = CMPD.st[sk] || {}; S.tdone = Object.assign(S.tdone || {}, {[td.dataset.tdone]:1}); cmpSave(); toast('✔ Cropin માં થઈ ગયું'); const y = window.scrollY; renderCmpDet(); window.scrollTo(0, y); return; }
+  const tw = e.target.closest('[data-twa]'); if (tw){ const it = CMPL[CMPI]; if (!it) return; it.tasks = cmpTasks(it, cmpChoices(it)); if (!it.tasks.length) return; openWa(taskText([it])); return; }
   const pr = e.target.closest('[data-prow]'); if (pr && !pr.classList.contains('green')){ CMPF.open = CMPF.open === pr.dataset.prow ? null : pr.dataset.prow; const y = window.scrollY; renderCmpDet(); window.scrollTo(0, y); return; }
   const a = e.target.closest('[data-cact]'); if (a){
     const it = CMPL[CMPI]; if (!it) return; const sk = sKey(it.k), note = ($('cmpNote') || {}).value || '';
@@ -2931,6 +2982,15 @@ function detMap(){
   const D = {}; sh.rows.slice(1).forEach(r => { if (!r || !r[0]) return; try{ D[recKey({code:String(r[0]), variety:String(r[1] || '')})] = JSON.parse(r[2]); }catch(e){} });
   return D;
 }
+/* ડેશબોર્ડ → લેવડ-દેવડ: Cropin માં કરવાના સુધારા */
+function renderLdTask(){
+  const box = $('ldTask'); if (!box) return; let L = [];
+  try{ if (CMPD.sel.mis && CMPD.sel.fld) L = cmpAll().map(it => Object.assign({}, it, {tasks:(it.tasks || []).filter(t => t.gt)})).filter(it => it.tasks.length); }catch(e){}
+  box._L = L;
+  box.innerHTML = L.length ? `<div class="tsk" style="margin-top:10px"><b>🛠 Cropin માં કરવાના લેવડ-દેવડ સુધારા (${L.length} ખેડૂત)</b>${L.map(it => `<div style="margin-top:6px"><b>${esc(it.r.code)} ${esc(it.r.name || '')}</b>${it.agr ? ' · ' + esc(it.agr) : ''}${it.tasks.map(t => `<div>• ${esc(t.txt)}</div>`).join('')}</div>`).join('')}
+    <button class="out" id="ldTaskWa" style="margin-top:8px;color:#128c4a;border-color:#25d366">💬 Agronomist ને WhatsApp</button></div>` : '';
+}
+document.addEventListener('click', e => { if (e.target.id === 'ldTaskWa'){ const L = ($('ldTask') || {})._L || []; if (L.length) openWa(taskText(L)); } });
 
 function putRecs(a){ try{ syncLinks(a); }catch(e){ console.error(e); } try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
