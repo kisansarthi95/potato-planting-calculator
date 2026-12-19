@@ -97,6 +97,22 @@ header{background:#1565c0}nav.tabs{background:#0d47a1}
 .cb.r{background:#ffebee;color:#c62828} .plan{font-size:14px;font-weight:700;padding:3px 0}
 .pl-box.hl{outline:3px solid #ffb300;border-radius:12px;background:#fff8e1}
 .pvr .pvi{flex:1;min-width:0} .pvi.vnull{border-color:#f0a020;background:#fff8e1}
+#plots .pl-box{background:#fff;border:1px solid #dbe7df;border-radius:12px;padding:8px 10px 4px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#plots .pl-box.pend{background:#fffaf0;border-color:#f3d9a4} #plots .pl-box.rem{background:#fff5f5;border-color:#f3c2c2}
+#plots .pl-box.hl{outline:2px solid #ffb300;background:#fffdf3}
+#plots .plot{gap:6px;margin-bottom:6px}
+#plots .plot .nm{width:58px;font-size:14px}
+#plots .plot .nm.nm2{width:58px;font-size:12.5px;font-weight:700;color:var(--m)}
+#plots .plot input{min-height:40px;font-size:18px;padding:5px 8px;border-radius:8px}
+#plots select.pu{min-height:40px;width:66px;font-size:13px}
+#plots .del{width:36px;height:40px;font-size:15px;border-radius:8px}
+#plots .pvr input.pvi{font-size:14px;font-weight:700;min-height:36px;padding:4px 8px}
+#plots .pbg input{min-height:36px;font-size:16px;flex:0 0 84px;width:84px}
+#plots .pbg .pr{font-size:11.5px;line-height:1.25}
+#plots .pnm{font-size:11.5px;margin:-2px 0 6px 2px;color:#6b7a70}
+#plots .conv2{font-size:12px;margin:-4px 0 6px 64px}
+#plots .pst{gap:4px;margin:2px 0 4px} #plots .pst button{min-height:30px;font-size:12px;padding:2px 2px;border-radius:8px}
+#plots .phint{font-size:12px} #plots input.sm{min-height:36px;font-size:14px}
 nav.tabs{grid-template-columns:repeat(4,1fr)!important} nav.tabs button{font-size:14px!important;padding:2px 1px!important;line-height:1.15;white-space:normal}
 .cpbar{height:12px;background:#eef2ee;border-radius:8px;overflow:hidden;margin-top:6px} .cpbar i{display:block;height:100%;background:var(--g)}
 .cmpi{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--gb);border-left-width:6px;border-radius:12px;padding:10px 12px;margin:8px 0 0;min-height:0;color:#222}
@@ -538,7 +554,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 45</footer>
+<footer>Developed by <b>NNB</b> · Version 46</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -595,8 +611,8 @@ function renderPlots(){
     </div>
     <div class="conv2" data-cv="${p.id}"></div>
     ${p.nm ? `<div class="pnm">📍 ${esc(p.nm)}${p.x && p.x.date ? ' · 📅 ' + esc(p.x.date) : ''}</div>` : ''}
-    <div class="plot pvr"><span class="nm nm2">🥔 જાત</span><input class="pvi${!p.pv && p.vn ? ' vnull' : ''}" list="varList" data-pid="${p.id}" data-pf="pv" value="${esc(p.pv || '')}" placeholder="${p.vn ? 'Cropin માં ખાલી (null) — જાત લખો' : esc(($('fvar') && $('fvar').value) || 'રેકોર્ડની જાત')}"></div>
-    ${p.s !== 'rem' ? `<div class="plot pbg"><span class="nm nm2">વાવેલી બેગ</span><input inputmode="decimal" data-pid="${p.id}" data-pf="bg" value="${esc(p.bg)}" placeholder="(વૈકલ્પિક)"><span class="u pr" data-pr="${p.id}"></span></div>` : ''}
+    <div class="plot pvr"><span class="nm nm2">🥔 જાત</span><input class="pvi${!p.pv && p.vn ? ' vnull' : ''}" list="varList" data-pid="${p.id}" data-pf="pv" value="${esc(p.pv || '')}" placeholder="${p.vn ? 'ખાલી (null) — જાત પસંદ કરો' : esc(($('fvar') && $('fvar').value) || 'રેકોર્ડની જાત')}"></div>
+    ${p.s !== 'rem' ? `<div class="plot pbg"><span class="nm nm2">🎒 બેગ</span><input inputmode="decimal" data-pid="${p.id}" data-pf="bg" value="${esc(p.bg)}" placeholder="(વૈકલ્પિક)"><span class="u pr" data-pr="${p.id}"></span></div>` : ''}
     <div class="pst">${Object.keys(PST).map(k => `<button class="${k}${p.s === k ? ' on' : ''}" data-ps="${k}" data-pid="${p.id}">${PST[k]}</button>`).join('')}</div>
     ${p.s === 'pend' ? '<p class="phint pend">અંદાજિત જમીન લખો — કુલમાં ગણાશે, પણ હિસાબ અંદાજિત ગણાશે.</p>' : ''}
     ${p.s === 'rem' ? `<p class="phint rem">આ પ્લોટની જમીન કુલમાંથી બાદ થશે. આ પ્લોટની બેગ લખો — તે પણ બાદ થશે.</p>
