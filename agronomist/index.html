@@ -404,6 +404,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
   <div id="dashBody"></div>
 </div>
 <div id="calcView">
+<div id="cmpBack" style="display:none;margin-bottom:10px"><button class="save" id="cmpBackBtn" style="background:#1565c0">↩️ સરખામણીમાં પાછા</button></div>
 <div class="edit-tag" id="editTag"></div>
 <div class="dirty" id="dirtyBar"><div id="dirtyTxt"></div><div class="db"><button class="y" id="dirtySave">💾 હા, સેવ કરો</button><button class="n" id="dirtyDrop">↩️ ના, ફેરફાર રદ</button></div></div>
 <div class="card">
@@ -518,7 +519,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 36</footer>
+<footer>Developed by <b>NNB</b> · Version 37</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2586,9 +2587,9 @@ function cmpChoices(it){
   if (it.kind === 'diff'){
     it.newP.forEach(i => { if (!ch['n' + i]) ch['n' + i] = 'add'; });
     it.extraP.forEach(j => { if (!ch['x' + j]) ch['x' + j] = 'keep'; });
-    it.pd.forEach(p => { if (!ch['p' + p.fi]) ch['p' + p.fi] = 'mis'; });
-    it.gtD.forEach(g => { if (!ch['g' + g.gk]) ch['g' + g.gk] = g.m ? 'mis' : 'fld'; });
-    if (it.bagD && !ch.bag) ch.bag = 'mis';
+    it.pd.forEach(p => { if (!ch['p' + p.fi]) ch['p' + p.fi] = 'fld'; });
+    it.gtD.forEach(g => { if (!ch['g' + g.gk]) ch['g' + g.gk] = 'fld'; });
+    if (it.bagD && !ch.bag) ch.bag = 'fld';
   }
   return ch;
 }
@@ -2625,6 +2626,7 @@ function cmpApply(it, ch){
   });
   if (it.bagD && ch.bag === 'fld'){
     m.bags = (it.f.bags || []).slice();
+    if (it.f.reason) m.reason = it.f.reason;
     ['bad', 'ret', 'dis', 'cul'].forEach(T => { m.bad = (m.bad || []).filter(a => a.t !== T).concat((it.f.bad || []).filter(a => a.t === T).map(a => Object.assign({}, a))); });
   }
   m.res = resOf(stateCalc(m)); m.ts = Date.now(); m.savedAt = nowStr() + ' (સરખામણી)';
@@ -2730,11 +2732,11 @@ function renderCmpDet(){
     it.extraP.forEach(j => { const y = it.mP[j]; PL.push(`<div class="cpl o"><div class="cpt">📘 MIS પ્લોટ ${y.i}: ${nf(y.acre)} એકર — Cropin માં મેળ નથી</div>${tg(it.k, 'x' + j, ch['x' + j], [['keep', '✔ રાખો'], ['del', '🗑 MIS માંથી કાઢો']])}</div>`); });
     H.push(`<div class="card"><h2>🌱 પ્લોટ</h2>${PL.join('') || '<p class="hint">પ્લોટ નથી.</p>'}</div>`);
     if (it.gtD.length) H.push(`<div class="card"><h2>🔁 Give / Take</h2>${it.gtD.map(g => { const o = g.f || g.m; return `<div class="cpl o"><div class="cpt">${o.t === 'give' ? '➖ આપી →' : '➕ લીધી ←'} ${esc(o.oc || '')} ${esc(o.on || '')}${o.ov ? ' (' + esc(o.ov) + ')' : ''}</div>📘 MIS: <b>${g.m ? n0(g.m.v) : '—'}</b> · 📗 Cropin: <b>${g.f ? n0(g.f.v) : '—'}</b>${tg(it.k, 'g' + g.gk, ch['g' + g.gk], [['fld', '📗 Cropin નું'], ['mis', '📘 MIS નું']])}</div>`; }).join('')}</div>`);
-    if (it.bagD) H.push(`<div class="card"><h2>🎒 બેગ (આવેલી, રોટેજ, રિટર્ન, ડિસ્કાર્ડ)</h2><p class="hint">ઉપરના ટેબલમાં બંને આંકડા જુઓ.</p>${tg(it.k, 'bag', ch.bag, [['fld', '📗 Cropin ની બેગ લો'], ['mis', '📘 MIS ની બેગ રાખો']])}</div>`);
+    if (it.bagD) H.push(`<div class="card"><h2>🎒 બેગ, રોટેજ, રિટર્ન, ડિસ્કાર્ડ, Cultivation, કારણ</h2><p class="hint">ઉપરના ટેબલમાં બંને આંકડા જુઓ.</p>${tg(it.k, 'bag', ch.bag, [['fld', '📗 Cropin ની બેગ લો'], ['mis', '📘 MIS ની બેગ રાખો']])}</div>`);
   }
   H.push(`<div class="card"><label>નોંધ (જેમ કે: ખેડૂતને ફોન કર્યો, જવાબ બાકી)</label><textarea id="cmpNote" class="txt" rows="2">${esc(S.note || '')}</textarea>
     ${it.stt === 'done' ? `<p class="hint">✅ ક્લિયર: ${esc(S.at || '')} — MIS માં એન્ટ્રી થઈ ગઈ છે.</p><button class="out" data-cact="undo">↩️ ફરી બાકીમાં મૂકો</button>`
-      : `<button class="save" data-cact="done">✅ ક્લિયર — 📘 MIS માં એન્ટ્રી કરો</button><button class="out" data-cact="pend" style="margin-top:8px">⏸ પેન્ડિંગ રાખો</button>`}
+      : `${it.f ? '<button class="out" data-cact="edit" style="margin-bottom:8px">🧮 હિસાબમાં સુધારો (📗 Cropin નો રેકોર્ડ)</button>' : ''}<button class="save" data-cact="done">✅ ક્લિયર — 📘 MIS માં એન્ટ્રી કરો</button><button class="out" data-cact="pend" style="margin-top:8px">⏸ પેન્ડિંગ રાખો</button>`}
     <p class="hint" style="margin-top:8px">ક્લિયર દબાવશો ત્યારે જ ઉપર પસંદ કરેલા ફેરફાર MIS માં લખાશે. પેન્ડિંગમાં MIS બદલાતું નથી.</p></div>`);
   $('cmpDet').innerHTML = H.join('');
   window.scrollTo(0, 0);
@@ -2764,6 +2766,11 @@ $('cmpView').addEventListener('click', e => {
   const t = e.target.closest('[data-tg]'); if (t){ const [k, key, val] = t.dataset.tg.split('|'); setCh(k, key, val); renderCmpDet(); return; }
   const a = e.target.closest('[data-cact]'); if (a){
     const it = CMPL[CMPI]; if (!it) return; const sk = sKey(it.k), note = ($('cmpNote') || {}).value || '';
+    if (a.dataset.cact === 'edit'){
+      const r = getRecs().find(x => x.id === it.f.id); if (!r){ toast('Cropin રેકોર્ડ મળ્યો નહીં'); return; }
+      askSave('હાલ હિસાબમાં ખુલ્લો ડેટા સેવ નથી થયો. સેવ કરવો છે?', () => { CMPRET = it.k; recFile = CMPD.sel.fld; setState(r); saveDraft(); showView('calc'); $('cmpBack').style.display = 'block'; toast('🧮 ' + r.code + ' — સુધારો કરી "સેવ કરો" દબાવો, પછી ↩️ સરખામણીમાં પાછા'); });
+      return;
+    }
     if (a.dataset.cact === 'pend'){ CMPD.st[sk] = Object.assign(CMPD.st[sk] || {}, {st:'pend', note:note.trim(), at:nowStr()}); cmpSave(); toast('⏸ પેન્ડિંગ: ' + it.r.code); }
     if (a.dataset.cact === 'undo'){ CMPD.st[sk] = Object.assign(CMPD.st[sk] || {}, {st:''}); cmpSave(); toast('↩️ ફરી બાકીમાં'); }
     if (a.dataset.cact === 'done'){
@@ -2800,6 +2807,13 @@ $('cmpView').addEventListener('click', e => {
     downloadBlob(blob, name); toast('📥 ' + name);
   }
 });
+let CMPRET = null;
+$('cmpBackBtn').addEventListener('click', () => askSave('હિસાબમાં ફેરફાર સેવ નથી થયો. સેવ કરવો છે?', () => {
+  const k = CMPRET; CMPRET = null; $('cmpBack').style.display = 'none'; showView('cmp');
+  let i = CMPL.findIndex(x => x.k === k);
+  if (i < 0){ const it2 = cmpAll().find(x => x.k === k); if (it2){ CMPF.chip = it2.kind === 'newf' && it2.stt === 'todo' ? 'newf' : it2.stt; CMPF.q = ''; $('cmpQ').value = ''; renderCmp(); i = CMPL.findIndex(x => x.k === k); if (i < 0){ CMPF.agr = ''; renderCmp(); i = CMPL.findIndex(x => x.k === k); } } }
+  if (i >= 0){ CMPI = i; renderCmpDet(); }
+}));
 function renderCmpListOnly(){ const keep = CMPI; CMPI = -1; renderCmp(); CMPI = keep; }
 /* ---------- એપની Excel: પૂરી વિગત (પ્લોટ, Give/Take) ---------- */
 function detSheet(list){
@@ -2980,7 +2994,7 @@ $('kbTog').addEventListener('click', () => {
   $('fcode').blur(); setTimeout(() => $('fcode').focus(), 60);
 });
 function findCode(q){
-  q = codeNorm(q); const R = getRecs(); if (!q) return {exact:[], part:[]};
+  q = codeNorm(q); const R = getRecs().filter(r => !recFile || fileMatch(r)); if (!q) return {exact:[], part:[]};
   const qn = q.replace(/^[A-Z]+/, '');
   const exact = R.filter(r => codeNorm(r.code) === q || (qn && codeNum(r.code) === qn));
   const part = qn.length >= 3 ? R.filter(r => !exact.includes(r) && codeNum(r.code).startsWith(qn)).slice(0, 8) : [];
