@@ -1525,7 +1525,7 @@ function renderTeam(){
   $('tlNames').innerHTML = TEAM.tls.length ? 'Team Leader: ' + TEAM.tls.map(t => '<b>' + esc(t) + '</b> <button class="tldel" data-tldel="' + esc(t) + '" style="background:var(--rl);color:var(--r);border:0;border-radius:6px;padding:0 6px">✕</button>').join(' &nbsp; ') : 'હજુ કોઈ Team Leader ઉમેર્યા નથી.';
   $('teamList').innerHTML = A.length ? A.map(a => `<div class="tm"><span>${esc(a)}</span><select data-agr="${esc(a)}"><option value="">— Team Leader —</option>${TEAM.tls.map(t => `<option${TLof(a) === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`).join('') : '<p class="hint">Agronomist નાં નામ Excel ની "Agronomist" કૉલમમાંથી આવશે — પહેલાં ફાઇલ અપલોડ કરો.</p>';
   const unset = A.filter(a => !TLof(a)).length;
-  $('teamBox').querySelector('summary').textContent = '👥 ટીમ: કયો Agronomist કયા Team Leader નીચે' + (unset ? ' (' + unset + ' બાકી)' : ' ✓');
+  $('teamBox').querySelector('summary').textContent = '👥 ટીમ: કયો Agronomist કયા Team Leader નીચે' + (!A.length ? '' : unset ? ' (' + unset + ' બાકી)' : ' ✓');
 }
 if (ROLE === 'manager'){
   $('tlAdd').addEventListener('click', () => {
