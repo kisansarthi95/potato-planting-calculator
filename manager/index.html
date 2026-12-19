@@ -368,7 +368,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 <div id="cmpView">
   <div class="card">
     <h2>🔀 સરખામણી: 📘 MIS ↔ 📗 Cropin</h2>
-    <label>📘 MIS ફાઇલ (ફાઇનલ — ક્લિયર કરો ત્યારે અહીં એન્ટ્રી થશે)</label><select id="cmpMis" class="msel"></select>
+    <label>📘 MIS ફાઇલ (ફાઇનલ — "MIS માં સેવ કરો" દબાવો ત્યારે અહીં લખાશે)</label><select id="cmpMis" class="msel"></select>
     <label style="margin-top:8px">📗 Cropin ફાઇલ (Cropin / છોકરાઓની સુધારેલી)</label><select id="cmpFld" class="msel"></select>
     <button class="out" id="cmpSwap" style="margin-top:8px">⇅ બંને ફાઇલ અદલબદલ કરો</button>
     <p class="hint" id="cmpHint">બંને ફાઇલ પસંદ કરો (પહેલાં 📋 રેકોર્ડમાં બંને ફાઇલ અપલોડ કરો). સરખામણી કરવાથી કોઈ ફાઇલનો ડેટા આપોઆપ બદલાતો નથી.</p>
@@ -533,7 +533,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 37</footer>
+<footer>Developed by <b>NNB</b> · Version 38</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2593,7 +2593,7 @@ function cmpAll(){
   out.forEach(it => { it.why = cmpWhy(it, MC, FC, V, L); });
   return out;
 }
-const CCH = [['todo', '⏳ બાકી'], ['pend', '⏸ પેન્ડિંગ'], ['done', '✅ ક્લિયર'], ['newf', '➕ નવા ખેડૂત'], ['miss', 'ℹ️ ફક્ત MIS માં'], ['same', '🟰 સરખા']];
+const CCH = [['todo', '⏳ બાકી'], ['pend', '⏸ પેન્ડિંગ'], ['done', '💾 MIS માં સેવ થયા'], ['newf', '➕ નવા ખેડૂત'], ['miss', 'ℹ️ ફક્ત MIS માં'], ['same', '🟰 સરખા']];
 const cIn = (it, c) => c === 'newf' ? it.kind === 'newf' && it.stt === 'todo' : it.stt === c;
 const agrOf = it => [it.agr].concat(it.agrDiff ? [it.agrDiff] : []).filter(Boolean);
 function cmpChoices(it){
@@ -2644,7 +2644,7 @@ function cmpApply(it, ch){
     ['bad', 'ret', 'dis', 'cul'].forEach(T => { m.bad = (m.bad || []).filter(a => a.t !== T).concat((it.f.bad || []).filter(a => a.t === T).map(a => Object.assign({}, a))); });
   }
   m.res = resOf(stateCalc(m)); m.ts = Date.now(); m.savedAt = nowStr() + ' (સરખામણી)';
-  addHist(m, '🔀 સરખામણી: Cropin પરથી ક્લિયર', old);
+  addHist(m, '🔀 સરખામણી: Cropin પરથી MIS માં સેવ', old);
   putRecs(recs); return m;
 }
 function cmpFiles(){
@@ -2665,13 +2665,13 @@ function renderCmp(){
   $('cmpChips').innerHTML = CCH.map(([c, l]) => `<button class="${CMPF.chip === c ? 'on' : ''}" data-cc="${c}">${l} <span class="n">(${base.filter(it => cIn(it, c)).length})</span></button>`).join('');
   CMPL = base.filter(it => cIn(it, CMPF.chip)).sort((a, b) => String(a.r.code).localeCompare(String(b.r.code)) || String(a.r.variety || '').localeCompare(String(b.r.variety || '')));
   const quick = base.filter(it => it.stt === 'todo' && it.kind === 'diff' && it.newP.length && !it.extraP.length && !it.pd.length && !it.gtD.length && !it.bagD).length;
-  $('cmpBulk').style.display = quick ? 'block' : 'none'; $('cmpBulk').textContent = '⚡ ફક્ત નવા પ્લોટવાળા ' + quick + ' ખેડૂત એકસાથે ક્લિયર કરો';
+  $('cmpBulk').style.display = quick ? 'block' : 'none'; $('cmpBulk').textContent = '⚡ ફક્ત નવા પ્લોટવાળા ' + quick + ' ખેડૂત એકસાથે MIS માં સેવ કરો';
   const tot = base.filter(it => it.kind !== 'miss' && it.kind !== 'same').length, dn = base.filter(it => it.stt === 'done').length;
-  $('cmpProg').innerHTML = `<div class="cpbar"><i style="width:${tot ? Math.round(dn / tot * 100) : 0}%"></i></div><div class="hint" style="margin:4px 0 0">ફરકવાળા ${tot} માંથી <b>${dn} ક્લિયર</b> · ${base.filter(it => it.stt === 'pend').length} પેન્ડિંગ · ${base.filter(it => it.stt === 'todo').length} બાકી</div>`;
+  $('cmpProg').innerHTML = `<div class="cpbar"><i style="width:${tot ? Math.round(dn / tot * 100) : 0}%"></i></div><div class="hint" style="margin:4px 0 0">ફરકવાળા ${tot} માંથી <b>${dn} MIS માં સેવ</b> · ${base.filter(it => it.stt === 'pend').length} પેન્ડિંગ · ${base.filter(it => it.stt === 'todo').length} બાકી</div>`;
   $('cmpList').innerHTML = CMPL.length ? CMPL.slice(0, CMPN).map((it, i) => `<button class="cmpi ${it.stt}" data-ci="${i}">
       <div class="t">${esc(it.r.code)} · ${esc(it.r.name || '')}</div>
       <div class="s">${esc(it.r.vill || '')}${it.r.variety ? ' · <b>' + esc(it.r.variety) + '</b>' : ''}${agrOf(it)[0] ? ' · ' + esc(agrOf(it)[0]) : ''}</div>
-      <div class="bd">${cmpBadges(it)}</div>${it.why && it.why.length ? `<div class="why"><b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}</button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
+      <div class="bd">${cmpBadges(it)}</div></button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
     : '<p class="hint">આ વિભાગમાં કોઈ ખેડૂત નથી.</p>';
   if (CMPI >= 0) renderCmpDet();
 }
@@ -2720,7 +2720,7 @@ function renderCmpDet(){
   const S = CMPD.st[sKey(it.k)] || {}, ch = cmpChoices(it), r = it.r, H = [];
   H.push(`<div class="cmpnav"><button class="out" data-cnav="list">☰ યાદી</button><span>${CMPI + 1} / ${CMPL.length}</span><button class="out" data-cnav="-1"${CMPI ? '' : ' disabled'}>⬅</button><button class="out" data-cnav="1"${CMPI < CMPL.length - 1 ? '' : ' disabled'}>➡</button></div>`);
   H.push(`<div class="card"><div class="fn1">${esc(r.name || '—')}</div><div class="fn2"><b>${esc(r.code)}</b> · ${esc(r.vill || '')} · <b>${esc(r.variety || '')}</b></div>
-    <div class="fn3">${agrOf(it).map(esc).join(' / ')}</div><div class="bd" style="margin-top:6px">${cmpBadges(it)}</div>${it.why && it.why.length ? `<div class="why"><b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}`);
+    <div class="fn3">${agrOf(it).map(esc).join(' / ')}</div><div class="bd" style="margin-top:6px">${cmpBadges(it)}</div>`);
   if (it.kind === 'miss'){ H.push('<p class="hint">આ ખેડૂત ફક્ત 📘 MIS માં છે — 📗 Cropin ફાઇલમાં નથી. કંઈ કરવાનું નથી.</p></div>'); $('cmpDet').innerHTML = H.join(''); return; }
   const cm = it.m ? stateCalc(it.m) : null, cf = stateCalc(it.f);
   const row = (l, a, b, d) => `<tr${d ? ' class="df"' : ''}><td>${l}</td><td>${a}</td><td>${b}</td></tr>`;
@@ -2734,7 +2734,7 @@ function renderCmpDet(){
     ${row('<b>વાવેલી બેગ</b>', '<b>' + v(cm, 'sow') + '</b>', '<b>' + v(cf, 'sow') + '</b>', !cm || Math.abs(cm.sow - cf.sow) > 0.001)}
     ${row('બેગ / એકર', cm ? nf(cm.pA) : '—', nf(cf.pA), false)}</table></div>`);
   if (it.kind === 'newf'){
-    H.push(`<div class="card"><h2>🌱 Cropin ના પ્લોટ</h2>${livePlots(it.f).map(x => `<div class="cpl n">${pTxt(x)}</div>`).join('')}<p class="hint">"ક્લિયર" દબાવશો તો આ ખેડૂત (બધા પ્લોટ, બેગ, Give/Take સાથે) 📘 MIS માં ઉમેરાશે.</p></div>`);
+    H.push(`<div class="card"><h2>🌱 Cropin ના પ્લોટ</h2>${livePlots(it.f).map(x => `<div class="cpl n">${pTxt(x)}</div>`).join('')}<p class="hint">"💾 MIS માં સેવ કરો" દબાવશો તો આ ખેડૂત (બધા પ્લોટ, બેગ, Give/Take સાથે) 📘 MIS માં ઉમેરાશે.</p></div>`);
   } else {
     const PL = [];
     it.fP.forEach((x, fi) => {
@@ -2749,9 +2749,9 @@ function renderCmpDet(){
     if (it.bagD) H.push(`<div class="card"><h2>🎒 બેગ, રોટેજ, રિટર્ન, ડિસ્કાર્ડ, Cultivation, કારણ</h2><p class="hint">ઉપરના ટેબલમાં બંને આંકડા જુઓ.</p>${tg(it.k, 'bag', ch.bag, [['fld', '📗 Cropin ની બેગ લો'], ['mis', '📘 MIS ની બેગ રાખો']])}</div>`);
   }
   H.push(`<div class="card"><label>નોંધ (જેમ કે: ખેડૂતને ફોન કર્યો, જવાબ બાકી)</label><textarea id="cmpNote" class="txt" rows="2">${esc(S.note || '')}</textarea>
-    ${it.stt === 'done' ? `<p class="hint">✅ ક્લિયર: ${esc(S.at || '')} — MIS માં એન્ટ્રી થઈ ગઈ છે.</p><button class="out" data-cact="undo">↩️ ફરી બાકીમાં મૂકો</button>`
-      : `${it.f ? '<button class="out" data-cact="edit" style="margin-bottom:8px">🧮 હિસાબમાં સુધારો (📗 Cropin નો રેકોર્ડ)</button>' : ''}<button class="save" data-cact="done">✅ ક્લિયર — 📘 MIS માં એન્ટ્રી કરો</button><button class="out" data-cact="pend" style="margin-top:8px">⏸ પેન્ડિંગ રાખો</button>`}
-    <p class="hint" style="margin-top:8px">ક્લિયર દબાવશો ત્યારે જ ઉપર પસંદ કરેલા ફેરફાર MIS માં લખાશે. પેન્ડિંગમાં MIS બદલાતું નથી.</p></div>`);
+    ${it.stt === 'done' ? `<p class="hint">💾 MIS માં સેવ થયું: ${esc(S.at || '')}</p><button class="out" data-cact="undo">↩️ ફરી બાકીમાં મૂકો</button>`
+      : `${it.f ? '<button class="out" data-cact="edit" style="margin-bottom:8px">🧮 હિસાબમાં સુધારો (📗 Cropin નો રેકોર્ડ)</button>' : ''}<button class="save" data-cact="done">💾 MIS માં સેવ કરો</button><button class="out" data-cact="pend" style="margin-top:8px">⏸ પેન્ડિંગ રાખો</button>`}
+    <p class="hint" style="margin-top:8px">"💾 MIS માં સેવ કરો" દબાવશો ત્યારે જ ઉપર પસંદ કરેલા ફેરફાર MIS માં લખાશે. પેન્ડિંગમાં MIS બદલાતું નથી.</p></div>`);
   $('cmpDet').innerHTML = H.join('');
   window.scrollTo(0, 0);
 }
@@ -2790,7 +2790,7 @@ $('cmpView').addEventListener('click', e => {
     if (a.dataset.cact === 'done'){
       const ch = cmpChoices(it), nm = cmpApply(it, ch); if (!nm){ toast('MIS રેકોર્ડ મળ્યો નહીં'); return; }
       const it2 = cmpAll().find(x => x.k === it.k) || cmpItem(it.k, nm, it.f);
-      CMPD.st[sk] = {st:'done', note:note.trim(), at:nowStr(), sig:it2.sig, ch}; cmpSave(); toast('✅ ક્લિયર — MIS માં એન્ટ્રી થઈ: ' + it.r.code);
+      CMPD.st[sk] = {st:'done', note:note.trim(), at:nowStr(), sig:it2.sig, ch}; cmpSave(); toast('💾 MIS માં સેવ થયું: ' + it.r.code);
     }
     // યાદી ફરી બનાવો અને પછીના ખેડૂત પર જાઓ
     const cur = it.k; renderCmpListOnly(); const ni = CMPL.findIndex(x => x.k === cur);
@@ -2800,24 +2800,24 @@ $('cmpView').addEventListener('click', e => {
   }
   if (e.target.id === 'cmpBulk'){
     const all = cmpAll().filter(it => it.stt === 'todo' && it.kind === 'diff' && it.newP.length && !it.extraP.length && !it.pd.length && !it.gtD.length && !it.bagD);
-    if (!all.length || !confirm(all.length + ' ખેડૂતમાં ફક્ત નવા પ્લોટ છે (બીજો કોઈ ફરક નથી).\nઆ બધા નવા પ્લોટ 📘 MIS માં ઉમેરી ક્લિયર કરવા છે?')) return;
+    if (!all.length || !confirm(all.length + ' ખેડૂતમાં ફક્ત નવા પ્લોટ છે (બીજો કોઈ ફરક નથી).\nઆ બધા નવા પ્લોટ 📘 MIS માં ઉમેરીને સેવ કરવા છે?')) return;
     all.forEach(it => { const ch = cmpChoices(it), nm = cmpApply(it, ch); if (!nm) return; const it2 = cmpAll().find(x => x.k === it.k) || cmpItem(it.k, nm, it.f);
       CMPD.st[sKey(it.k)] = {st:'done', note:'એકસાથે: નવા પ્લોટ', at:nowStr(), sig:it2.sig, ch}; });
-    cmpSave(); renderCmp(); toast('✅ ' + all.length + ' ખેડૂત ક્લિયર — નવા પ્લોટ MIS માં ઉમેર્યા'); return;
+    cmpSave(); renderCmp(); toast('✅ ' + all.length + ' ખેડૂત MIS માં સેવ થયા — નવા પ્લોટ ઉમેર્યા'); return;
   }
   if (e.target.id === 'cmpCopy'){ if (!CMPL.length){ toast('કોઈ લાઇન નથી'); return; } copyTxt(cmpText(), CMPL.length); return; }
   if (e.target.id === 'cmpWa'){ if (!CMPL.length){ toast('કોઈ લાઇન નથી'); return; } openWa(cmpText()); return; }
   if (e.target.id === 'cmpXl'){
     if (!CMPL.length){ toast('કોઈ લાઇન નથી'); return; }
     const head = ['સ્થિતિ', 'Farmer Code', 'ખેડૂત', 'ગામ', 'જાત', 'Agronomist', 'MIS પ્લોટ', 'Cropin પ્લોટ', 'નવા પ્લોટ (એકર)', 'MIS પ્લોટ મેળ નથી (એકર)', 'MIS એકર', 'Cropin એકર', 'MIS આવેલી બેગ', 'Cropin આવેલી બેગ', 'MIS વાવેલી બેગ', 'Cropin વાવેલી બેગ', 'Give/Take ફરક', 'કારણ', 'નોંધ'];
-    const SL = {todo:'બાકી', pend:'પેન્ડિંગ', done:'ક્લિયર', miss:'ફક્ત MIS', same:'સરખા'};
+    const SL = {todo:'બાકી', pend:'પેન્ડિંગ', done:'MIS માં સેવ', miss:'ફક્ત MIS', same:'સરખા'};
     const body = CMPL.map(it => { const S = CMPD.st[sKey(it.k)] || {}, cm = it.m ? stateCalc(it.m) : null, cf = it.f ? stateCalc(it.f) : null;
       return [it.kind === 'newf' && it.stt === 'todo' ? 'નવો ખેડૂત' : SL[it.stt] || '', it.r.code || '', it.r.name || '', it.r.vill || '', it.r.variety || '', agrOf(it).join(' / '),
         it.m ? livePlots(it.m).length : '', it.f ? livePlots(it.f).length : '', it.kind === 'diff' ? it.newP.map(i => r2(it.fP[i].acre)).join(', ') : it.kind === 'newf' ? livePlots(it.f).map(x => r2(x.acre)).join(', ') : '',
         it.kind === 'diff' ? it.extraP.map(j => r2(it.mP[j].acre)).join(', ') : '', cm ? r2(cm.tA) : '', cf ? r2(cf.tA) : '', cm ? r2(cm.gross) : '', cf ? r2(cf.gross) : '', cm ? r2(cm.sow) : '', cf ? r2(cf.sow) : '',
         it.kind === 'diff' ? it.gtD.map(g => { const o = g.f || g.m; return (o.t === 'give' ? 'આપી ' : 'લીધી ') + (o.oc || o.on) + ': MIS ' + (g.m ? r2(g.m.v) : 0) + ' / Cropin ' + (g.f ? r2(g.f.v) : 0); }).join('; ') : '', (it.why || []).join(' | '), S.note || '']; });
     const blob = makeXlsx([{name:'Sarkhamani', rows:[head].concat(body), widths:[11, 12, 26, 14, 18, 20, 8, 8, 16, 16, 8, 8, 10, 10, 10, 10, 36, 60, 30], head:0, cellStyle:(ri) => ri === 0 ? 1 : 2}]);
-    const name = 'Sarkhamani_' + {todo:'Baki', pend:'Pending', done:'Clear', newf:'Nava_Kheddut', miss:'Faqt_MIS', same:'Sarkha'}[CMPF.chip] + '_' + today().replace(/\//g, '-') + '.xlsx';
+    const name = 'Sarkhamani_' + {todo:'Baki', pend:'Pending', done:'MIS_ma_Save', newf:'Nava_Kheddut', miss:'Faqt_MIS', same:'Sarkha'}[CMPF.chip] + '_' + today().replace(/\//g, '-') + '.xlsx';
     downloadBlob(blob, name); toast('📥 ' + name);
   }
 });
