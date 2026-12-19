@@ -99,7 +99,7 @@ nav.tabs{grid-template-columns:repeat(4,1fr)!important} nav.tabs button{font-siz
 .cpl{border:1.5px solid var(--gb);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:14px} .cpl.n{border-color:#90caf9;background:#f3f8ff} .cpl.o{border-color:#ffcc80;background:#fffaf2}
 .cpt{font-weight:800;font-size:13px;color:#455a64;margin-bottom:3px}
 .alk{border:1.5px solid #ffcc80;background:#fffaf2;border-radius:12px;padding:10px;margin-top:8px} .alk2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:6px 0;border-top:1px dashed #ddd} .alk2 button{width:auto;min-height:34px;margin:0;padding:0 12px;font-size:13px} .card.alwarn{border:2px solid #ffb74d}
-.why{margin-top:8px;background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.45;color:#5d4300;text-align:left;font-weight:600} .why b{color:#8d6e00}
+.why{margin-top:8px;background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.45;color:#5d4300;text-align:left;font-weight:600} .why b{color:#8d6e00} .why .adv{margin-top:6px;padding-top:6px;border-top:1px dashed #e0c060;color:#1b5e20} .why .adv b{color:#1b5e20}
 .fxbox{margin-top:10px;border:2px solid #90caf9;background:#f3f8ff;border-radius:12px;padding:10px} .fxbox>b{color:#1565c0;font-size:15px} .fx{margin-top:10px;font-size:14px} .fx button{margin-top:6px}
 .tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px} .tg button{margin:0;min-height:42px;font-size:14px;font-weight:800;background:#fff;border:1.5px solid #cfd8dc;color:#455a64;border-radius:10px}
 .tg button.on{color:#fff;border-color:transparent} .tg button.on.add,.tg button.on.fld,.tg button.on.del{background:#1565c0} .tg button.on.skip,.tg button.on.mis,.tg button.on.keep{background:#2e7d32}
@@ -534,7 +534,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 41</footer>
+<footer>Developed by <b>NNB</b> · Version 42</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2530,8 +2530,6 @@ const vTxt = r => (String(r.variety || '').trim() || 'જાત ખાલી') +
 function cmpWhy(it, MC, FC, V, L){
   const W = [], c = LN(it.r.code), vp = new Set(V.pending.map(p => p.f));
   if (it.kind === 'same'){
-    if (it.vadv === 'blank') W.push('💡 સલાહ: Cropin માં આ પ્લોટની જાત ખાલી છે — Cropin માં પ્લોટ ખોલીને જાત "' + it.m.variety + '" પસંદ કરો.');
-    if (it.vadv === 'wrong') W.push('💡 સલાહ: Cropin માં ખોટી જાત (' + it.vmap.replace(/^Cropin: | → .*$/g, '') + ') બદલાતી નથી — એ પ્લોટ ડિલીટ કરી "' + it.m.variety + '" જાત સાથે નવો બનાવો.');
     return W;
   }
   if (it.kind === 'newf'){
@@ -2551,8 +2549,6 @@ function cmpWhy(it, MC, FC, V, L){
     return W;
   }
   const fOther = (FC[c] || []).filter(r => r !== it.f && vN(r.variety) !== vN(it.f.variety));
-  if (it.vadv === 'blank') W.push('💡 સલાહ: Cropin માં આ પ્લોટની જાત ખાલી છે — Cropin માં પ્લોટ ખોલીને જાત "' + it.m.variety + '" પસંદ કરો.');
-  if (it.vadv === 'wrong') W.push('💡 સલાહ: Cropin માં ખોટી જાત (' + it.vmap.replace(/^Cropin: | → .*$/g, '') + ') બદલાતી નથી — એ પ્લોટ ડિલીટ કરી "' + it.m.variety + '" જાત સાથે નવો બનાવો.');
   if (it.vmap && it.vadv !== 'blank' && it.vadv !== 'wrong') W.push('🥔 ' + (/ખાલી/.test(it.vmap) ? 'Cropin માં આ પ્લોટની જાત ખાલી (null) હતી — MIS ની ' + it.m.variety + ' સાથે સરખાવ્યો.' : 'જાત જોડાણ: ' + it.vmap));
   if (it.newP.length) W.push('🆕 Cropin માં ' + it.newP.length + ' પ્લોટ વધારે છે જે MIS માં નથી: ' + it.newP.map(i => nf(it.fP[i].acre) + ' એકર').join(', ') + '.');
   if (it.extraP.length) W.push('📘 MIS ના ' + it.extraP.length + ' પ્લોટ (' + it.extraP.map(j => nf(it.mP[j].acre)).join(', ') + ' એકર) નો Cropin માં મેળ નથી' + (fOther.length ? ' — Cropin માં આ ખેડૂતના બીજા પ્લોટ જાત "' + fOther.map(r => r.variety || 'ખાલી').join(', ') + '" માં છે.' : ' — એકર અલગ લખાયું હોય કે Cropin માં પ્લોટ ન બન્યો હોય.'));
@@ -2592,6 +2588,34 @@ function cmpOpenKey(k){
   if (i < 0){ const it2 = cmpAll().find(x => x.k === k); if (it2){ CMPF.chip = it2.kind === 'newf' && it2.stt === 'todo' ? 'newf' : it2.stt; CMPF.q = ''; $('cmpQ').value = ''; CMPF.agr = ''; renderCmp(); i = CMPL.findIndex(x => x.k === k); } }
   if (i >= 0){ CMPI = i; try{ history.replaceState({v:'cmp', k}, ''); }catch(e){} renderCmpDet(); }
 }
+function cmpAdv(it){
+  const A = [], c = LN(it.r.code), R = getRecs();
+  const MC = R.filter(r => r.fileId === CMPD.sel.mis && LN(r.code) === c), FC = R.filter(r => r.fileId === CMPD.sel.fld && LN(r.code) === c);
+  const varTip = mv => 'જાત ચકાસો: 📘 MIS ની જાત ખોટી હોય તો MIS નો હિસાબ ખોલીને જાત સુધારો. 📗 Cropin ની જાત ખોટી હોય તો Cropin માં જાત બદલાતી નથી — એ પ્લોટ ડિલીટ કરીને "' + mv + '" જાત સાથે નવો બનાવો.';
+  if (it.kind === 'newf'){
+    if (MC.length && !vN(it.f.variety)) A.push('Cropin માં પ્લોટ ખોલીને જાત "' + MC[0].variety + '" પસંદ કરો.');
+    else if (MC.length) A.push(varTip(MC[0].variety));
+    else A.push('ખેડૂત સાચો હોય તો "💾 MIS માં સેવ કરો" થી MIS માં ઉમેરો. ખોટો કે ડબલ હોય તો Cropin માં એ પ્લોટ ડિલીટ કરો.');
+    return A;
+  }
+  if (it.kind === 'miss'){
+    const fo = FC.filter(r => vN(r.variety) !== vN(it.m.variety));
+    if (fo.some(r => !vN(r.variety))) A.push('Cropin માં પ્લોટ ખોલીને જાત "' + it.m.variety + '" પસંદ કરો.');
+    else if (fo.length) A.push(varTip(it.m.variety));
+    else A.push('Cropin માં આ ખેડૂતના પ્લોટ બનાવવાના બાકી છે — Agronomist ને જણાવો.');
+    return A;
+  }
+  if (it.vadv === 'blank') A.push('Cropin માં પ્લોટ ખોલીને જાત "' + it.m.variety + '" પસંદ કરો.');
+  if (it.vadv === 'wrong') A.push(varTip(it.m.variety));
+  if (it.kind === 'same') return A;
+  if (it.newP.length) A.push('Cropin નો વધારાનો પ્લોટ સાચો હોય તો MIS માં ઉમેરો. ડબલ કે ખોટો હોય તો Cropin માં એ પ્લોટ ડિલીટ કરો.');
+  if (it.extraP.length) A.push('MIS નો પ્લોટ સાચો હોય તો Cropin માં એ પ્લોટ બનાવવાનો બાકી છે. ખોટો હોય તો MIS માંથી કાઢો.');
+  if (it.pd.length) A.push('પ્લોટનું સાચું એકર/બેગ ચકાસો અને MIS કે Cropin પસંદ કરો.');
+  if (it.gtD.length) A.push('Give/Take કોનું સાચું છે તે ખેડૂત સાથે ચકાસો.');
+  if (it.bagD) A.push('બેગ કોની સાચી છે તે ચકાસો. જરૂર હોય તો હિસાબમાં સુધારો કરો.');
+  if (it.agrDiff) A.push('Cropin માં Agronomist નું નામ બદલાતું નથી — MIS નું નામ સાચું ગણાશે.');
+  return A;
+}
 function cmpStat(it){
   if (it.kind === 'same' || it.kind === 'miss') return it.kind;
   const S = CMPD.st[sKey(it.k)];
@@ -2629,7 +2653,7 @@ function cmpAll(){
   });
   const MC = {}, FC = {};
   R.forEach(r => { const c = LN(r.code); if (r.fileId === CMPD.sel.mis) (MC[c] = MC[c] || []).push(r); else if (r.fileId === CMPD.sel.fld) (FC[c] = FC[c] || []).push(r); });
-  out.forEach(it => { it.why = cmpWhy(it, MC, FC, V, L); });
+  out.forEach(it => { it.why = cmpWhy(it, MC, FC, V, L); it.adv = cmpAdv(it); });
   return out;
 }
 const CCH = [['todo', '⏳ બાકી'], ['pend', '⏸ પેન્ડિંગ'], ['done', '💾 MIS માં સેવ થયા'], ['newf', '➕ નવા ખેડૂત'], ['miss', 'ℹ️ ફક્ત MIS માં'], ['same', '🟰 સરખા']];
@@ -2710,7 +2734,7 @@ function renderCmp(){
   $('cmpList').innerHTML = CMPL.length ? CMPL.slice(0, CMPN).map((it, i) => `<button class="cmpi ${it.stt}" data-ci="${i}">
       <div class="t">${esc(it.r.code)} · ${esc(it.r.name || '')}</div>
       <div class="s">${esc(it.r.vill || '')}${it.r.variety ? ' · <b>' + esc(it.r.variety) + '</b>' : ''}${agrOf(it)[0] ? ' · ' + esc(agrOf(it)[0]) : ''}</div>
-      <div class="bd">${cmpBadges(it)}</div>${it.why && it.why.length ? `<div class="why"><b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}</button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
+      <div class="bd">${cmpBadges(it)}</div>${(it.why && it.why.length) || (it.adv && it.adv.length) ? `<div class="why">${it.why && it.why.length ? `<b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}` : ''}${it.adv && it.adv.length ? `<div class="adv"><b>💡 સલાહ:</b>${it.adv.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}</div>` : ''}</button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
     : '<p class="hint">આ વિભાગમાં કોઈ ખેડૂત નથી.</p>';
   if (CMPI >= 0) renderCmpDet();
 }
@@ -2760,7 +2784,7 @@ function renderCmpDet(){
   const S = CMPD.st[sKey(it.k)] || {}, ch = cmpChoices(it), r = it.r, H = [];
   H.push(`<div class="cmpnav"><button class="out" data-cnav="list">☰ યાદી</button><span>${CMPI + 1} / ${CMPL.length}</span><button class="out" data-cnav="-1"${CMPI ? '' : ' disabled'}>⬅</button><button class="out" data-cnav="1"${CMPI < CMPL.length - 1 ? '' : ' disabled'}>➡</button></div>`);
   H.push(`<div class="card"><div class="fn1">${esc(r.name || '—')}</div><div class="fn2"><b>${esc(r.code)}</b> · ${esc(r.vill || '')} · <b>${esc(r.variety || '')}</b></div>
-    <div class="fn3">${agrOf(it).map(esc).join(' / ')}</div><div class="bd" style="margin-top:6px">${cmpBadges(it)}</div>${cmpFixBox(it)}${it.why && it.why.length ? `<div class="why"><b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}`);
+    <div class="fn3">${agrOf(it).map(esc).join(' / ')}</div><div class="bd" style="margin-top:6px">${cmpBadges(it)}</div>${(it.why && it.why.length) || (it.adv && it.adv.length) ? `<div class="why">${it.why && it.why.length ? `<b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}` : ''}${it.adv && it.adv.length ? `<div class="adv"><b>💡 સલાહ:</b>${it.adv.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}</div>` : ''}`);
   if (it.kind === 'miss'){ H.push('<p class="hint">આ ખેડૂત ફક્ત 📘 MIS માં છે — 📗 Cropin ફાઇલમાં નથી. કંઈ કરવાનું નથી.</p></div>'); $('cmpDet').innerHTML = H.join(''); return; }
   const cm = it.m ? stateCalc(it.m) : null, cf = stateCalc(it.f);
   const row = (l, a, b, d) => `<tr${d ? ' class="df"' : ''}><td>${l}</td><td>${a}</td><td>${b}</td></tr>`;
@@ -2798,7 +2822,7 @@ function renderCmpDet(){
 function cmpText(){
   const lb = (CCH.find(c => c[0] === CMPF.chip) || [, ''])[1];
   return '🔀 *સરખામણી — ' + lb + '* (' + CMPL.length + ')\n📘 ' + ((getFiles().find(f => f.id === CMPD.sel.mis) || {}).name || '') + '\n📗 ' + ((getFiles().find(f => f.id === CMPD.sel.fld) || {}).name || '') + '\n\n' +
-    CMPL.map((it, i) => { const S = CMPD.st[sKey(it.k)] || {}; return (i + 1) + '. ' + it.r.code + ' ' + (it.r.name || '') + ' [' + (it.r.variety || '') + ']\n   ' + (it.why && it.why.length ? it.why.join('\n   ') : cmpBadges(it).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) + (S.note && it.stt !== 'pend' ? '\n   નોંધ: ' + S.note : ''); }).join('\n') + '\n\n_Developed by NNB_';
+    CMPL.map((it, i) => { const S = CMPD.st[sKey(it.k)] || {}; return (i + 1) + '. ' + it.r.code + ' ' + (it.r.name || '') + ' [' + (it.r.variety || '') + ']\n   ' + (it.why && it.why.length ? it.why.join('\n   ') + (it.adv && it.adv.length ? '\n   💡 ' + it.adv.join('\n   💡 ') : '') : cmpBadges(it).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) + (S.note && it.stt !== 'pend' ? '\n   નોંધ: ' + S.note : ''); }).join('\n') + '\n\n_Developed by NNB_';
 }
 $('cmpView').addEventListener('change', e => {
   if (e.target.id === 'cmpMis' || e.target.id === 'cmpFld'){ CMPD.sel[e.target.id === 'cmpMis' ? 'mis' : 'fld'] = e.target.value; cmpSave(); CMPI = -1; renderCmp(); }
@@ -2866,14 +2890,14 @@ $('cmpView').addEventListener('click', e => {
   if (e.target.id === 'cmpWa'){ if (!CMPL.length){ toast('કોઈ લાઇન નથી'); return; } openWa(cmpText()); return; }
   if (e.target.id === 'cmpXl'){
     if (!CMPL.length){ toast('કોઈ લાઇન નથી'); return; }
-    const head = ['સ્થિતિ', 'Farmer Code', 'ખેડૂત', 'ગામ', 'જાત', 'Agronomist', 'MIS પ્લોટ', 'Cropin પ્લોટ', 'નવા પ્લોટ (એકર)', 'MIS પ્લોટ મેળ નથી (એકર)', 'MIS એકર', 'Cropin એકર', 'MIS આવેલી બેગ', 'Cropin આવેલી બેગ', 'MIS વાવેલી બેગ', 'Cropin વાવેલી બેગ', 'Give/Take ફરક', 'કારણ', 'નોંધ'];
+    const head = ['સ્થિતિ', 'Farmer Code', 'ખેડૂત', 'ગામ', 'જાત', 'Agronomist', 'MIS પ્લોટ', 'Cropin પ્લોટ', 'નવા પ્લોટ (એકર)', 'MIS પ્લોટ મેળ નથી (એકર)', 'MIS એકર', 'Cropin એકર', 'MIS આવેલી બેગ', 'Cropin આવેલી બેગ', 'MIS વાવેલી બેગ', 'Cropin વાવેલી બેગ', 'Give/Take ફરક', 'કારણ', 'સલાહ', 'નોંધ'];
     const SL = {todo:'બાકી', pend:'પેન્ડિંગ', done:'MIS માં સેવ', miss:'ફક્ત MIS', same:'સરખા'};
     const body = CMPL.map(it => { const S = CMPD.st[sKey(it.k)] || {}, cm = it.m ? stateCalc(it.m) : null, cf = it.f ? stateCalc(it.f) : null;
       return [it.kind === 'newf' && it.stt === 'todo' ? 'નવો ખેડૂત' : SL[it.stt] || '', it.r.code || '', it.r.name || '', it.r.vill || '', it.r.variety || '', agrOf(it).join(' / '),
         it.m ? livePlots(it.m).length : '', it.f ? livePlots(it.f).length : '', it.kind === 'diff' ? it.newP.map(i => r2(it.fP[i].acre)).join(', ') : it.kind === 'newf' ? livePlots(it.f).map(x => r2(x.acre)).join(', ') : '',
         it.kind === 'diff' ? it.extraP.map(j => r2(it.mP[j].acre)).join(', ') : '', cm ? r2(cm.tA) : '', cf ? r2(cf.tA) : '', cm ? r2(cm.gross) : '', cf ? r2(cf.gross) : '', cm ? r2(cm.sow) : '', cf ? r2(cf.sow) : '',
-        it.kind === 'diff' ? it.gtD.map(g => { const o = g.f || g.m; return (o.t === 'give' ? 'આપી ' : 'લીધી ') + (o.oc || o.on) + ': MIS ' + (g.m ? r2(g.m.v) : 0) + ' / Cropin ' + (g.f ? r2(g.f.v) : 0); }).join('; ') : '', (it.why || []).join(' | '), S.note || '']; });
-    const blob = makeXlsx([{name:'Sarkhamani', rows:[head].concat(body), widths:[11, 12, 26, 14, 18, 20, 8, 8, 16, 16, 8, 8, 10, 10, 10, 10, 36, 60, 30], head:0, cellStyle:(ri) => ri === 0 ? 1 : 2}]);
+        it.kind === 'diff' ? it.gtD.map(g => { const o = g.f || g.m; return (o.t === 'give' ? 'આપી ' : 'લીધી ') + (o.oc || o.on) + ': MIS ' + (g.m ? r2(g.m.v) : 0) + ' / Cropin ' + (g.f ? r2(g.f.v) : 0); }).join('; ') : '', (it.why || []).join(' | '), (it.adv || []).join(' | '), S.note || '']; });
+    const blob = makeXlsx([{name:'Sarkhamani', rows:[head].concat(body), widths:[11, 12, 26, 14, 18, 20, 8, 8, 16, 16, 8, 8, 10, 10, 10, 10, 36, 60, 60, 30], head:0, cellStyle:(ri) => ri === 0 ? 1 : 2}]);
     const name = 'Sarkhamani_' + {todo:'Baki', pend:'Pending', done:'MIS_ma_Save', newf:'Nava_Kheddut', miss:'Faqt_MIS', same:'Sarkha'}[CMPF.chip] + '_' + today().replace(/\//g, '-') + '.xlsx';
     downloadBlob(blob, name); toast('📥 ' + name);
   }
