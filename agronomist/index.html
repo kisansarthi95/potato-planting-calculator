@@ -284,7 +284,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
   </div>
   <div class="conv">1 એકર = <input id="ratio" inputmode="decimal" value="1.75"> વીઘા</div>
   <details class="std" id="stdBox">
-    <summary>⚙️ બેગનું ધોરણ બદલો (હાલ <span id="stdNow">21–28</span> બેગ/એકર)</summary>
+    <summary>⚙️ બેગનું ધોરણ બદલો (હાલ <span id="stdNow">21–30</span> બેગ/એકર)</summary>
     <p class="hint" style="margin:6px 0 0">આ મર્યાદાની અંદર લીલું, બહાર લાલ દેખાશે. ફેરફાર આ ફોનમાં યાદ રહેશે.</p>
     <div class="stdg">
       <div><label>ઓછામાં ઓછી</label><input id="sMin" inputmode="decimal"><div class="stdv" id="sMinV"></div></div>
@@ -292,7 +292,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
       <div><label>વધુમાં વધુ</label><input id="sMax" inputmode="decimal"><div class="stdv" id="sMaxV"></div></div>
     </div>
     <p class="hint" style="margin:6px 0 0">ઉપરના આંકડા બેગ પ્રતિ <b>એકર</b> છે; નીચે વીઘા પ્રમાણે દેખાય છે.</p>
-    <button class="out" id="stdReset" style="min-height:42px;font-size:15px">મૂળ ધોરણ (21 / 25 / 28) પાછું લાવો</button>
+    <button class="out" id="stdReset" style="min-height:42px;font-size:15px">મૂળ ધોરણ (21 / 25 / 30) પાછું લાવો</button>
   </details>
 </div>
 
@@ -385,9 +385,10 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 (function(){
 'use strict';
 const ROLE = 'agronomist';
-const DEF_STD = {min:21, ideal:25, max:28}, SKEY = 'batata_std_v1';
-let MIN = 21, IDEAL = 25, MAX = 28;   // બેગ પ્રતિ એકર (બદલી શકાય)
-function loadStd(){ try{ const o = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (o && o.min > 0 && o.max >= o.min){ MIN = o.min; IDEAL = o.ideal; MAX = o.max; } }catch(e){} }
+const DEF_STD = {min:21, ideal:25, max:30}, SKEY = 'batata_std_v1';
+let MIN = 21, IDEAL = 25, MAX = 30;   // બેગ પ્રતિ એકર (બદલી શકાય)
+function loadStd(){ try{ let o = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (o && o.min === 21 && o.ideal === 25 && o.max === 28){ localStorage.removeItem(SKEY); o = null; }
+  if (o && o.min > 0 && o.max >= o.min){ MIN = o.min; IDEAL = o.ideal; MAX = o.max; } }catch(e){} }
 loadStd();
 let unit, fUnit, plots, bagsL, badL, seq, curId = null, RES = {};
 const newPlot = (o) => Object.assign({id:++seq, v:'', s:'ok', n:'', b:'', u:''}, o || {});
@@ -935,7 +936,7 @@ $('ratio').addEventListener('input', stdHints);
 $('stdReset').addEventListener('click', () => {
   MIN = DEF_STD.min; IDEAL = DEF_STD.ideal; MAX = DEF_STD.max;
   try{ localStorage.removeItem(SKEY); }catch(e){}
-  showStd(); calc(); toast('મૂળ ધોરણ 21 / 25 / 28 પાછું આવ્યું');
+  showStd(); calc(); toast('મૂળ ધોરણ 21 / 25 / 30 પાછું આવ્યું');
 });
 showStd();
 
