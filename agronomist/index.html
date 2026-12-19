@@ -84,6 +84,15 @@ footer b{color:var(--g2)}
 .meline button{background:var(--gl);border:1.5px solid var(--gb);color:var(--g2);font-weight:800;min-height:34px;padding:0 10px;font-size:14px}
 .tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--gb);font-size:14px;font-weight:700}
 .tm select{font:inherit;font-size:14px;min-height:40px;border:1.5px solid #b5d4bf;border-radius:8px;background:#fff}
+.dirty{display:none;background:#fff4e5;border:2px solid #f0a020;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#8a4b00;font-size:15px}
+.dirty .db{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.dirty button{min-height:46px;font-weight:800;font-size:15px;border-radius:10px;margin:0}
+.dirty .y{background:var(--g);color:#fff;border:0} .dirty .n{background:#fff;color:var(--r);border:2px solid var(--r)}
+.askbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:flex;align-items:center;justify-content:center;padding:18px}
+.askbox{background:#fff;border-radius:18px;padding:18px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.askbox h3{margin:0 0 6px;font-size:19px;color:#8a4b00} .askbox p{margin:0 0 14px;font-size:15px;color:#333;line-height:1.4}
+.askbox button{display:block;width:100%;min-height:52px;margin:8px 0 0;font-size:16px;font-weight:800;border-radius:12px}
+.askbox .y{background:var(--g);color:#fff;border:0} .askbox .n{background:#fff;color:var(--r);border:2px solid var(--r)} .askbox .c{background:#f1f1f1;color:#444;border:0}
 .xpc{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0 4px}
 .xpc label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;padding:6px 4px;border-bottom:1px dashed var(--gb)}
 .xpc input{width:20px;height:20px;min-height:0;flex:none}
@@ -329,6 +338,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 <div id="calcView">
 <div class="edit-tag" id="editTag"></div>
+<div class="dirty" id="dirtyBar"><div id="dirtyTxt"></div><div class="db"><button class="y" id="dirtySave">💾 હા, સેવ કરો</button><button class="n" id="dirtyDrop">↩️ ના, ફેરફાર રદ</button></div></div>
 <div class="card">
   <h2>ખેડૂત વિગત</h2>
   <label>Farmer Code *</label>
@@ -344,7 +354,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
   <datalist id="varList"></datalist>
   <div class="two" style="margin-top:8px">
     <div><label>Vendor</label><input id="fvend" class="txt" list="vendList" placeholder="Vendor"></div>
-    <div><label>Mobile No.</label><input id="fmob" class="txt" inputmode="tel" placeholder="મોબાઇલ"></div>
+    <div><label>Mobile No.</label><div style="display:flex;gap:6px;align-items:stretch"><input id="fmob" class="txt" inputmode="tel" placeholder="મોબાઇલ" style="flex:1;min-width:0"><a id="fmobCall" href="#" aria-label="કૉલ" style="display:none;flex:none;width:52px;border-radius:12px;background:#e3f2fd;color:#1565c0;font-size:24px;text-decoration:none;align-items:center;justify-content:center">📞</a></div></div>
   </div>
   <datalist id="vendList"></datalist>
 </div>
@@ -441,7 +451,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 27</footer>
+<footer>Developed by <b>NNB</b> · Version 29</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -740,7 +750,15 @@ $('badList').addEventListener('click', e => {
   const n = newAdj(b.dataset.addt); badL.push(n); renderBad(); calc(); saveDraft();
   const el = document.querySelector('[data-eid="' + n.id + '"][data-f="v"]'); if (el){ el.scrollIntoView({block:'center'}); el.focus(); }
 });
-$('reset').addEventListener('click', () => { if (confirm('નવો હિસાબ શરૂ કરવો છે? (સેવ કરેલા રેકોર્ડ રહેશે)')) { init(); showCalc(); window.scrollTo(0, 0); } });
+$('reset').addEventListener('click', () => askSave(curId ? 'ખુલ્લા રેકોર્ડમાં કરેલા ફેરફાર હજુ સેવ નથી થયા. નવો હિસાબ શરૂ કરતાં પહેલાં સેવ કરવા છે?' : 'લખેલો હિસાબ હજુ સેવ નથી થયો. નવો શરૂ કરતાં પહેલાં સેવ કરવો છે?', () => { init(); showCalc(); window.scrollTo(0, 0); toast('🆕 નવો હિસાબ'); }));
+$('fmob').addEventListener('input', mobCallBtn);
+['fcode', 'fname'].forEach(id => $(id) && $(id).addEventListener('change', () => { const had = $('fmob').value.trim(); fillMob(); if (!had && $('fmob').value.trim()){ mobCallBtn(); saveDraft(); } }));
+$('dirtySave').addEventListener('click', () => { if (validate()) saveRecord(false); });
+$('dirtyDrop').addEventListener('click', () => {
+  if (!confirm(curId ? 'કરેલા ફેરફાર રદ કરી, સેવ કરેલો રેકોર્ડ પાછો લાવવો છે?' : 'આ લખેલો હિસાબ છોડી દેવો છે?')) return;
+  const r = curId && getRecs().find(x => x.id === curId);
+  if (r){ setState(r); saveDraft(); toast('↩️ સેવ કરેલો રેકોર્ડ પાછો આવ્યો'); } else { init(); toast('🗑 છોડી દીધો'); }
+});
 
 /* ---------- reason ---------- */
 let lastKey = null;
@@ -1200,11 +1218,11 @@ function buildExport(src){
   const list = [].concat(...groups.values()).map(r => ({r, c:stateCalc(r)}));
   let maxP = 21; list.forEach(x => { maxP = Math.max(maxP, x.c.plotsA.length); });
   const head = XH.concat(Array.from({length:maxP}, (_, i) => i + 1), ['Last Updated', 'Updated By']);
-  const z = n => n ? r2(n) : '', seen = new Set(), body = [];
+  const z = n => n ? r2(n) : '', seen = new Set(), body = [], MB = mobBook();
   list.forEach(({r, c}) => {
     const k = String(r.code || '').trim().toUpperCase(), first = !seen.has(k); seen.add(k);
     const acre = r2(c.tA || 0);
-    const row = [first ? 1 : '', r.code || '', r.vendor || '', r.name || '', r.vill || '', r.mobile || '', r.variety || '', z(c.gross), r.sub || '',
+    const row = [first ? 1 : '', r.code || '', r.vendor || '', r.name || '', r.vill || '', mobOf(r, MB), r.variety || '', z(c.gross), r.sub || '',
       r2(c.actual), z(c.take), z(c.give), z(c.bad), z(c.ret), z(c.dis + c.remBags), z(c.cul), remarkOf(r),
       r2(c.sow), r2(c.sow * KG_PER_BAG), acre > 0 && c.sow > 0 ? c.sow / acre : '', acre, c.plotsA.length];
     for (let i = 0; i < maxP; i++) row.push(c.plotsA[i] != null ? c.plotsA[i] : '');
@@ -1235,11 +1253,11 @@ function downloadXlsx(){
 function downloadPlotXlsx(){
   if (!shownRecs.length){ toast('આ ફિલ્ટરમાં કોઈ રેકોર્ડ નથી'); return; }
   const head = ['Farmer Code', 'Farmer', 'Village', 'Mobile No.', 'Variety', 'Vendor', 'Agronomist', 'Plot No.', 'Plot Name', 'Planting Date', 'Acre', 'Vigha', 'Plot Sowing Bags', 'Bags / Acre', 'Bags / Vigha', 'Bed', 'Tuber', 'Plot Status', 'Farmer Total Sowing Bags', 'Farmer Bags / Acre', 'File'];
-  const body = [];
+  const body = [], MB = mobBook();
   const R = shownRecs.slice().sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')) || String(a.variety || '').localeCompare(String(b.variety || '')));
   R.forEach(r => {
     const c = stateCalc(r), P = plotRows(r), ratio = numS(r.ratio) || 1.75;
-    const base = [r.code || '', r.name || '', r.vill || '', r.mobile || '', r.variety || '', r.vendor || '', r.sub || ''];
+    const base = [r.code || '', r.name || '', r.vill || '', mobOf(r, MB), r.variety || '', r.vendor || '', r.sub || ''];
     const tail = [r2(c.sow), c.pA == null ? '' : r2(c.pA), r.fileName || 'એપમાં'];
     if (!P.length){ body.push(base.concat(['', '', '', '', '', '', '', '', '', '', ''], tail)); return; }
     P.forEach(x => body.push(base.concat([x.i, x.p.nm || '', (x.p.x && x.p.x.date) || '', r2(x.acre), r2(x.acre * ratio), x.bg ? r2(x.bg) : '',
@@ -1790,7 +1808,7 @@ const XCOLS = [
   ['code', 'Farmer Code', (r, c) => r.code || ''],
   ['name', 'ખેડૂતનું નામ', (r, c) => r.name || ''],
   ['vill', 'ગામ', (r, c) => r.vill || ''],
-  ['mobile', 'મોબાઇલ', (r, c) => r.mobile || ''],
+  ['mobile', 'મોબાઇલ', (r, c) => mobOf(r, XMB)],
   ['variety', 'જાત', (r, c) => r.variety || ''],
   ['vendor', 'Vendor', (r, c) => r.vendor || ''],
   ['sub', 'Agronomist', (r, c) => r.sub || ''],
@@ -1824,7 +1842,9 @@ function renderXp(){
   $('xpCols').innerHTML = XCOLS.map(([k, l]) => `<label><input type="checkbox" data-xc="${k}"${XSEL.includes(k) ? ' checked' : ''}> ${l}</label>`).join('');
   $('xpInfo').textContent = L.length + ' લાઇન · ' + XSEL.length + ' વિગત' + (fileLabel() ? ' · ફાઇલ: ' + fileLabel() : '');
 }
+let XMB = null;
 function xpTable(){
+  XMB = mobBook();
   const cols = XCOLS.filter(([k]) => XSEL.includes(k));
   return [cols.map(c => c[1])].concat(xpList().map(({r, c}) => cols.map(col => col[2](r, c))));
 }
@@ -1913,7 +1933,7 @@ function renderFarm(focusId){
   const list = getRecs().filter(r => String(r.code || '').trim().toUpperCase() === farmCode);
   const box = $('farmBody');
   if (!list.length){ box.innerHTML = '<div class="card hint">આ ખેડૂતનો રેકોર્ડ નથી.</div>'; return; }
-  const r0 = list[0], tel = telOf(list.map(r => r.mobile).find(Boolean));
+  const r0 = list[0], tel = telOf(list.map(r => r.mobile).find(Boolean)) || telOf(mobOf(r0));
   const agrs = [...new Set(list.map(r => String(r.sub || '').trim()).filter(Boolean))];
   const C = list.map(r => ({r, c:stateCalc(r), P:plotRows(r)}));
   const H = [];
@@ -1984,7 +2004,8 @@ function renderFarm(focusId){
 $('farmBody').addEventListener('click', e => {
   const b = e.target.closest('[data-fedit]'); if (!b) return;
   const r = getRecs().find(x => x.id === b.dataset.fedit); if (!r) return;
-  setState(r); saveDraft(); showView('calc'); toast('હિસાબ ખુલ્યો — ફેરફાર કરી "સેવ કરો" દબાવો');
+  if (r.id === curId && isDirty()){ showView('calc'); toast('આ રેકોર્ડ ખુલ્લો જ છે — ફેરફાર સેવ કરવાના બાકી છે'); return; }
+  askSave('હાલ ખુલ્લો હિસાબ સેવ નથી થયો. આ રેકોર્ડ ખોલતાં પહેલાં સેવ કરવો છે?', () => { setState(r); saveDraft(); showView('calc'); toast('હિસાબ ખુલ્યો — ફેરફાર કરી "સેવ કરો" દબાવો'); });
 });
 $('farmBack').addEventListener('click', () => showView(farmBack));
 
@@ -2097,6 +2118,16 @@ if (ROLE !== 'agronomist'){
 /* ---------- Backup / Restore ---------- */
 const BKKEY = 'batata_last_backup';
 const telOf = m => { const d = String(m || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
+/* એક જ Farmer Code નો મોબાઇલ બીજા કોઈ પણ રેકોર્ડ/ફાઇલમાં હોય તો ત્યાંથી લેવો */
+function mobBook(){
+  const m = {}, cn = c => String(c || '').trim().toUpperCase().replace(/\s+/g, '').replace(/\/.*$/, '');
+  getRecs().forEach(r => {
+    const k = cn(r.code), t = telOf(r.mobile); if (k && t && !m[k]) m[k] = t;
+    (r.bad || []).forEach(b => { const k2 = cn(b.oc), t2 = telOf(b.om); if (k2 && t2 && !m[k2]) m[k2] = t2; });
+  });
+  m._cn = cn; return m;
+}
+function mobOf(r, M){ M = M || mobBook(); return telOf(r.mobile) || M[M._cn(r.code)] || String(r.mobile || '').trim(); }
 function bkWarn(){
   const n = getRecs().length, w = $('bkWarn');
   let last = 0; try{ last = +localStorage.getItem(BKKEY) || 0; }catch(e){}
@@ -2195,7 +2226,7 @@ function getRecs(){ try{ return JSON.parse(localStorage.getItem(RKEY) || '[]'); 
 function putRecs(a){ try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
   return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null})), bags:bagsL.map(p => p.v), bad:badL.map(p => ({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || ''})),
-    fUnit, farm:$('farm').value, code:codeVal(), name:$('fname').value.trim(), vill:$('fvill').value.trim(), variety:$('fvar').value.trim(), vendor:$('fvend').value.trim(), mobile:$('fmob').value.trim(), reason:$('reason').value};
+    fUnit, farm:$('farm').value, code:codeVal(), name:$('fname').value.trim(), vill:$('fvill').value.trim(), variety:$('fvar').value.trim(), vendor:$('fvend').value.trim(), mobile:$('fmob').value.trim(), reason:$('reason').value, sub:$('subby').value.trim()};
 }
 function setState(s){
   loading = true;
@@ -2212,10 +2243,35 @@ function setState(s){
   fixNumReason(); renderBags(); renderBad();
   setFUnit(s.fUnit || 'v'); setUnit(s.unit || 'a');
   loading = false;
-  showEditTag();
+  fillMob(); mobCallBtn(); showEditTag(); markClean();
   if (typeof codeHits === 'function') codeHits(false);
 }
-function saveDraft(){ if (loading) return; try{ localStorage.setItem(DKEY, JSON.stringify(getState())); }catch(e){} }
+let baseSig = '';
+function mobCallBtn(){ const t = telOf($('fmob').value), a = $('fmobCall'); if (!a) return; a.style.display = t ? 'flex' : 'none'; if (t) a.href = 'tel:+91' + t; }
+function fillMob(){ if ($('fmob').value.trim()) return; const c = codeVal(); if (!c) return; const M = mobBook(), t = M[M._cn(c)]; if (t) $('fmob').value = t; }
+function stSig(){ const g = getState(); delete g.id; delete g.sub; return JSON.stringify(g); }
+function isDirty(){ return !loading && stSig() !== baseSig; }
+function markClean(){ baseSig = stSig(); showDirty(); }
+function showDirty(){
+  const b = $('dirtyBar'); if (!b) return;
+  const d = isDirty(); b.style.display = d ? 'block' : 'none'; if (!d) return;
+  $('dirtyTxt').textContent = curId ? '⚠️ આ રેકોર્ડમાં ફેરફાર કર્યો છે, પણ હજુ સેવ નથી થયો. સેવ કરવો છે?' : '⚠️ આ નવો હિસાબ હજુ સેવ નથી થયો. સેવ કરવો છે?';
+  $('dirtyDrop').textContent = curId ? '↩️ ના, ફેરફાર રદ' : '🗑 ના, છોડી દો';
+}
+function saveDraft(){ if (loading) return; const g = getState(); g._base = baseSig; try{ localStorage.setItem(DKEY, JSON.stringify(g)); }catch(e){} showDirty(); }
+function askSave(msg, next){
+  if (!isDirty()){ next(); return; }
+  const bg = document.createElement('div'); bg.className = 'askbg';
+  bg.innerHTML = `<div class="askbox"><h3>⚠️ સેવ નથી થયું</h3><p>${msg}</p><button class="y" data-a="y">💾 હા, સેવ કરો</button><button class="n" data-a="n">❌ ના, સેવ કર્યા વગર આગળ</button><button class="c" data-a="c">રદ કરો (અહીં જ રહો)</button></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', e => {
+    const a = e.target.dataset.a || (e.target === bg ? 'c' : ''); if (!a) return;
+    bg.remove();
+    if (a === 'y'){ showView('calc'); if (!validate()) return; saveRecord(false); if (isDirty()) return; next(); }
+    else if (a === 'n') next();
+  });
+}
+window.addEventListener('beforeunload', e => { if (isDirty()){ e.preventDefault(); e.returnValue = ''; } });
 function nowStr(){ const d = new Date(); return today() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function saveRecord(quiet){
   const recs = getRecs(), st = getState();
@@ -2234,7 +2290,7 @@ function saveRecord(quiet){
     if (sf){ rec.fileId = sf.id; rec.fileNew = sf.id; rec.fileName = sf.name; }
     recs.unshift(rec); }
   if (!putRecs(recs)) return;
-  saveDraft(); fillVillages(); showEditTag();
+  markClean(); saveDraft(); fillVillages(); showEditTag();
   if (!quiet) toast((i >= 0 ? 'રેકોર્ડ અપડેટ થયો ✓' : 'રેકોર્ડ સેવ થયો ✓') + (rec.fileName ? '\n📄 ' + rec.fileName : ''));
 }
 function showEditTag(){
@@ -2275,18 +2331,19 @@ function renderRecs(){
   else shown.sort((a, b) => (tsOf(b) - tsOf(a)) || ((a.r.ord || 0) - (b.r.ord || 0)));
   shownRecs = shown.map(x => x.r);
   bkWarn();
-  const list = shown;
+  const list = shown, MB = mobBook();
   $('recList').innerHTML = list.length ? list.map(({r, R}) => {
-    const bad = R.key === 'low' || R.key === 'high';
+    const bad = R.key === 'low' || R.key === 'high', tl = telOf(mobOf(r, MB));
     return `<div class="rec">
       <div class="t">${esc(r.code)} · ${esc(r.name)}</div>
       <div class="s">ગામ: ${esc(r.vill)}${r.variety ? ' · <b>' + esc(r.variety) + '</b>' : ''}</div>
+      ${tl ? `<div class="s">📞 <a href="tel:+91${tl}" style="font-weight:800;color:#1565c0;text-decoration:none">${tl}</a></div>` : ''}
       <div class="s">${r.vendor ? esc(r.vendor) + ' · ' : ''}${esc(r.savedAt)}</div>
       <div class="s">જમીન ${f(R.tA)} એકર · વાવેલી બેગ ${f(R.net)}</div>
       ${(R.bad || R.ret || R.dis || R.cul || R.give || R.take || R.remBags) ? `<div class="s">ફેરફાર: ${[R.bad ? '−' + f(R.bad) + ' રોટેજ' : '', R.ret ? '−' + f(R.ret) + ' રિટર્ન' : '', R.dis ? '−' + f(R.dis) + ' ડિસ્કાર્ડ' : '', R.cul ? '−' + f(R.cul) + ' Cultivation' : '', R.give ? '−' + f(R.give) + ' આપી' : '', R.take ? '+' + f(R.take) + ' લીધી' : '', R.remBags ? '−' + f(R.remBags) + ' દૂર પ્લોટ' : ''].filter(Boolean).join(', ')}</div>` : ''}
       ${R.nPend ? `<div class="s" style="color:#8a5a00">⏳ ${R.nPend} પ્લોટ માપવાનો બાકી</div>` : ''}
       <div class="r ${bad ? 'red' : 'grn'}">${R.key === 'high' ? '⬆️ ' : R.key === 'low' ? '⬇️ ' : ''}${f(R.pA)} બેગ/એકર · ${f(R.pV)} બેગ/વીઘા</div>
-      <div class="b"><button class="op" data-open="${r.id}">👁 જુઓ</button>${telOf(r.mobile) ? `<a class="call" href="tel:+91${telOf(r.mobile)}" aria-label="કૉલ">📞</a><a class="wapp" href="https://wa.me/91${telOf(r.mobile)}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>` : ''}<button class="dl" data-rdel="${r.id}">કાઢો</button></div>
+      <div class="b"><button class="op" data-open="${r.id}">👁 જુઓ</button>${tl ? `<a class="call" href="tel:+91${tl}" aria-label="કૉલ">📞</a><a class="wapp" href="https://wa.me/91${tl}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>` : ''}<button class="dl" data-rdel="${r.id}">કાઢો</button></div>
     </div>`;
   }).join('') : '<div class="card hint" style="text-align:center">' + (all.length ? 'કંઈ મળ્યું નહીં' : 'હજુ કોઈ રેકોર્ડ સેવ નથી') + '</div>';
 }
@@ -2356,8 +2413,8 @@ $('fcode').addEventListener('input', () => codeHits(true));
 $('codeHits').addEventListener('click', e => {
   const b = e.target.closest('[data-hit]'); if (!b) return;
   const r = getRecs().find(x => x.id === b.dataset.hit); if (!r) return;
-  if (!curId && !formEmpty() && !confirm('હાલ લખેલો (સેવ ન થયેલો) હિસાબ બદલાઈ જશે. રેકોર્ડ ખોલવો છે?')) return;
-  setState(r); saveDraft(); window.scrollTo(0, 0); toast('રેકોર્ડ ખુલ્યો');
+  if (r.id === curId) return;
+  askSave('હાલ ખુલ્લો હિસાબ સેવ નથી થયો. બીજો રેકોર્ડ ખોલતાં પહેલાં સેવ કરવો છે?', () => { setState(r); saveDraft(); window.scrollTo(0, 0); toast('રેકોર્ડ ખુલ્યો'); });
 });
 $('recBack').addEventListener('click', showCalc);
 $('recSearch').addEventListener('input', renderRecs);
@@ -2400,7 +2457,7 @@ function init(){
 fillVillages();
 let draft = null;
 try{ draft = JSON.parse(localStorage.getItem(DKEY) || 'null'); }catch(e){}
-if (draft) setState(draft); else init();
+if (draft){ setState(draft); if (typeof draft._base === 'string') baseSig = draft._base; showDirty(); } else init();
 })();
 </script>
 <script>
