@@ -532,7 +532,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 44</footer>
+<footer>Developed by <b>NNB</b> · Version 45</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2521,6 +2521,7 @@ function farmPlots(recs, side, V){
     let v = raw; if (side === 'f' && V && typeof V.map[raw] === 'string') v = V.map[raw];
     out.push({rec:r, j, no:0, acre:x.acre, bg:x.bg, nm:x.p.nm || '', x:x.p.x || null, v, blank});
   }));
+  if (side === 'm') recs.forEach(r => { const L = out.filter(p => p.rec === r); if (L.length === 1 && !L[0].bg){ const c = stateCalc(r); if (c.sow > 0){ L[0].bg = c.sow; L[0].tot = 1; } } });
   return out;
 }
 const sumCalc = recs => { const T = {gross:0, bad:0, ret:0, dis:0, cul:0, take:0, give:0, sow:0, tA:0, np:0}; recs.forEach(r => { const c = stateCalc(r); Object.keys(T).forEach(k => { if (k !== 'np') T[k] += c[k] || 0; }); T.np += livePlots(r).length; }); T.pA = T.tA > 0 && T.sow > 0 ? T.sow / T.tA : null; return T; };
@@ -2732,7 +2733,7 @@ const RMSG = {nomis:'MIS માં નથી', nocrop:'Cropin માં નથ�
 function pCell(p, side){
   if (!p) return '<div class="pc-e">—</div>';
   const v = side === 'f' && p.blank ? '<span class="vnull">null</span>' : esc(p.v || '—');
-  return `<div class="pc-a">${nf(p.acre)} <small>એકર</small></div>${p.bg ? `<div class="pc-b">${n0(p.bg)} બેગ</div>` : (side === 'm' ? '<div class="pc-b muted">⚪ બેગ નથી</div>' : '')}<div class="pc-v">${v}</div>${side === 'f' && (p.nm || (p.x && p.x.date)) ? `<div class="pc-n">${esc(p.nm || '')}${p.x && p.x.date ? ' · 📅 ' + esc(p.x.date) : ''}</div>` : ''}`;
+  return `<div class="pc-a">${nf(p.acre)} <small>એકર</small></div>${p.bg ? `<div class="pc-b">${n0(p.bg)} બેગ${p.tot ? ' <small>(કુલ)</small>' : ''}</div>` : (side === 'm' ? '<div class="pc-b muted">—</div>' : '')}<div class="pc-v">${v}</div>${side === 'f' && (p.nm || (p.x && p.x.date)) ? `<div class="pc-n">${esc(p.nm || '')}${p.x && p.x.date ? ' · 📅 ' + esc(p.x.date) : ''}</div>` : ''}`;
 }
 function renderCmpDet(){
   if (CMPL[CMPI] && history.state && history.state.v === 'cmp' && history.state.k && history.state.k !== CMPL[CMPI].k) try{ history.replaceState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e){}
@@ -2753,6 +2754,7 @@ function renderCmpDet(){
         ${x.st !== 'green' && CMPF.open === x.id && it.kind !== 'newf' ? `<div class="pact">${x.code === 'blank' ? `<div class="hint">💡 Cropin માં આ પ્લોટ ખોલીને જાત "${esc(x.m.v)}" પસંદ કરો. MIS માં કંઈ બદલવાનું નથી.</div>` : ''}
           ${x.code === 'var' ? `<div class="hint">💡 MIS ખોટું હોય તો "📗 Cropin સાચું" — MIS માં આ પ્લોટ ${esc(x.f.v)} માં ખસેડાશે. Cropin ખોટું હોય તો Cropin માં આ પ્લોટ ડિલીટ કરી "${esc(x.m.v)}" સાથે નવો બનાવો.</div>` : ''}
           ${OPTS[x.code] ? tg(it.k, x.id, ch[x.id], OPTS[x.code]) : ''}</div>` : ''}</div>`).join('')}
+      ${it.kind !== 'newf' && (it.mP || []).some(p => !p.bg) ? '<p class="hint" style="margin:6px 0 0">MIS માં પ્લોટ પ્રમાણે બેગ લખાતી નથી — કુલ બેગ નીચે "કુલ સરવાળો" માં સરખાવાય છે.</p>' : ''}
       ${it.kind === 'newf' ? '<p class="hint">"💾 MIS માં સેવ કરો" દબાવશો તો આ ખેડૂત બધા પ્લોટ, બેગ અને Give/Take સાથે MIS માં ઉમેરાશે.</p>' : '<p class="hint" style="margin:6px 0 0">🔴 / 🟡 લાઇન દબાવો — સલાહ અને પસંદગી ખૂલશે.</p>'}</div>`);
   }
   // કુલ સરવાળો
