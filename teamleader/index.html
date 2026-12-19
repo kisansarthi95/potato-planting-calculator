@@ -674,7 +674,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 49</footer>
+<footer>Developed by <b>NNB</b> · Version 50</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3126,6 +3126,27 @@ function renderLdTask(){
     <button class="out" id="ldTaskWa" style="margin-top:8px;color:#128c4a;border-color:#25d366">💬 Agronomist ને WhatsApp</button></div>` : '';
 }
 document.addEventListener('click', e => { if (e.target.id === 'ldTaskWa'){ const L = ($('ldTask') || {})._L || []; if (L.length) openWa(taskText(L)); } });
+
+/* ---------- જાત બદલો → એ જાતનો રેકોર્ડ હોય તો આખો હિસાબ એ જાતનો ખોલો (v50) ---------- */
+setTimeout(() => {
+  const fv = $('fvar'); if (!fv) return; let prevV = fv.value;
+  const vk = v => String(v || '').toUpperCase().replace(/[^A-Z0-9\u0A80-\u0AFF]/g, '');
+  fv.addEventListener('focus', () => { prevV = fv.value; });
+  const go = () => {
+    const nv = fv.value; if (vk(nv) === vk(prevV) || !vk(nv)) return;
+    const c = codeVal(); if (!c) { prevV = nv; return; }
+    const {exact} = findCode(c), r = exact.find(x => x.id !== curId && vk(x.variety) === vk(nv));
+    if (!r){ prevV = nv; if (curId) toast('આ ખેડૂતનો ' + nv + ' નો રેકોર્ડ નથી — "સેવ કરો" દબાવશો તો આ રેકોર્ડની જાત બદલાશે'); return; }
+    const old = prevV; fv.value = old; saveDraft();
+    const R = resOf(stateCalc(r));
+    askSave('હાલ ખુલ્લો હિસાબ (' + (old || 'જાત —') + ') સેવ નથી થયો. ' + nv + ' ખોલતાં પહેલાં સેવ કરવો છે?', () => {
+      setState(r); saveDraft(); prevV = fv.value; window.scrollTo(0, 0);
+      toast('📂 ' + (r.variety || '') + ' નો હિસાબ ખુલ્યો — ' + f(R.tA) + ' એકર · ' + f(R.net) + ' બેગ');
+    });
+  };
+  fv.addEventListener('change', go);
+  fv.addEventListener('input', () => { const o = document.querySelector('#varList option[value="' + String(fv.value).replace(/"/g, '') + '"]'); if (o) go(); });
+}, 0);
 
 function putRecs(a){ try{ syncLinks(a); }catch(e){ console.error(e); } try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
