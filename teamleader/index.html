@@ -525,7 +525,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 39</footer>
+<footer>Developed by <b>NNB</b> · Version 40</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2663,7 +2663,7 @@ function renderCmp(){
   $('cmpList').innerHTML = CMPL.length ? CMPL.slice(0, CMPN).map((it, i) => `<button class="cmpi ${it.stt}" data-ci="${i}">
       <div class="t">${esc(it.r.code)} · ${esc(it.r.name || '')}</div>
       <div class="s">${esc(it.r.vill || '')}${it.r.variety ? ' · <b>' + esc(it.r.variety) + '</b>' : ''}${agrOf(it)[0] ? ' · ' + esc(agrOf(it)[0]) : ''}</div>
-      <div class="bd">${cmpBadges(it)}</div></button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
+      <div class="bd">${cmpBadges(it)}</div>${it.why && it.why.length ? `<div class="why"><b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}</button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
     : '<p class="hint">આ વિભાગમાં કોઈ ખેડૂત નથી.</p>';
   if (CMPI >= 0) renderCmpDet();
 }
@@ -2713,7 +2713,7 @@ function renderCmpDet(){
   const S = CMPD.st[sKey(it.k)] || {}, ch = cmpChoices(it), r = it.r, H = [];
   H.push(`<div class="cmpnav"><button class="out" data-cnav="list">☰ યાદી</button><span>${CMPI + 1} / ${CMPL.length}</span><button class="out" data-cnav="-1"${CMPI ? '' : ' disabled'}>⬅</button><button class="out" data-cnav="1"${CMPI < CMPL.length - 1 ? '' : ' disabled'}>➡</button></div>`);
   H.push(`<div class="card"><div class="fn1">${esc(r.name || '—')}</div><div class="fn2"><b>${esc(r.code)}</b> · ${esc(r.vill || '')} · <b>${esc(r.variety || '')}</b></div>
-    <div class="fn3">${agrOf(it).map(esc).join(' / ')}</div><div class="bd" style="margin-top:6px">${cmpBadges(it)}</div>`);
+    <div class="fn3">${agrOf(it).map(esc).join(' / ')}</div><div class="bd" style="margin-top:6px">${cmpBadges(it)}</div>${it.why && it.why.length ? `<div class="why"><b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}`);
   if (it.kind === 'miss'){ H.push('<p class="hint">આ ખેડૂત ફક્ત 📘 MIS માં છે — 📗 Cropin ફાઇલમાં નથી. કંઈ કરવાનું નથી.</p></div>'); $('cmpDet').innerHTML = H.join(''); return; }
   const cm = it.m ? stateCalc(it.m) : null, cf = stateCalc(it.f);
   const row = (l, a, b, d) => `<tr${d ? ' class="df"' : ''}><td>${l}</td><td>${a}</td><td>${b}</td></tr>`;
