@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<title>બટાકા વાવેતર હિસાબ</title>
+<title>બટાકા હિસાબ — Agronomist</title>
 <style>
 :root{--g:#1b7a3a;--g2:#145c2c;--gl:#e8f5ec;--gb:#cfe8d7;--r:#c62828;--rl:#fdecea;--t:#1d2b22;--m:#55665b}
 *{box-sizing:border-box}
@@ -77,6 +77,13 @@ footer b{color:var(--g2)}
 .rec .b button{flex:1;min-height:42px;font-weight:700;font-size:16px}
 .rec .op{background:var(--g);color:#fff} .rec .dl{background:var(--rl);color:var(--r);flex:0 0 70px!important}
 #recView,#dashView{display:none}
+
+#meView{display:none;position:fixed;inset:0;background:#000a;z-index:80;align-items:center;justify-content:center;padding:16px}
+#meView .card{max-width:420px;width:100%}
+.meline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--g2);margin-bottom:8px}
+.meline button{background:var(--gl);border:1.5px solid var(--gb);color:var(--g2);font-weight:800;min-height:34px;padding:0 10px;font-size:14px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--gb);font-size:14px;font-weight:700}
+.tm select{font:inherit;font-size:14px;min-height:40px;border:1.5px solid #b5d4bf;border-radius:8px;background:#fff}
 .fl{border:1px solid var(--gb);border-radius:10px;padding:8px 10px;margin-top:8px;background:#fff}
 .fl .fn{font-weight:800;font-size:16px;word-break:break-all}
 .fl .fs{font-size:13px;color:var(--m)}
@@ -137,7 +144,7 @@ details.files summary{font-weight:800;color:var(--g2);font-size:16px;padding:6px
 .hc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px}
 .hc i{display:block;width:100%;border-radius:4px 4px 0 0;min-height:2px} .hc i.g{background:var(--g)} .hc i.r{background:var(--r)}
 .hc b{font-size:13px} .hc span{color:var(--m);margin-top:3px;white-space:nowrap}
-.gtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+.gtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px;margin-bottom:8px}
 .gtabs button{min-height:40px;font-size:14px;font-weight:800;background:#fff;border:2px solid var(--gb);color:var(--g2)}
 .gtabs button.on{background:var(--g);border-color:var(--g);color:#fff}
 .gr{padding:8px 0;border-bottom:1px dashed var(--gb)}
@@ -211,6 +218,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
     </details>
   </div>
   <div class="card">
+    <div class="meline" id="meLine"></div>
     <h2>સેવ કરેલા રેકોર્ડ (<span id="recCount">0</span>)</h2>
     <input id="recSearch" class="txt" placeholder="🔍 Code / નામ / ગામ / જાત શોધો">
     <div class="xl">
@@ -345,7 +353,8 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 <div class="card" id="shareCard">
   <h2>કારણ, સેવ અને WhatsApp</h2>
   <label>Agronomist / Submitted By (તમારું નામ) *</label>
-  <input id="subby" class="txt" placeholder="એક વાર લખો, પછી યાદ રહેશે">
+  <input id="subby" class="txt" list="agrList" placeholder="એક વાર લખો, પછી યાદ રહેશે">
+  <datalist id="agrList"></datalist>
   <label style="margin-top:10px" id="reasonLbl">નોંધ (Remarks)</label>
   <div class="status ok" id="reasonAuto" style="display:none;font-size:16px;margin:0 0 8px"></div>
   <textarea id="reason" placeholder="કારણ / નોંધ લખો"></textarea>
@@ -357,17 +366,25 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 21</footer>
+<footer>Developed by <b>NNB</b> · Version 22</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
   <div class="mf"><button class="out" id="mapCancel" style="margin:0">રદ કરો</button><button class="save" id="mapOk" style="margin:0">✓ અપલોડ કરો</button></div>
 </div>
+<div id="meView"><div class="card">
+  <h2>👋 તમારી ઓળખ</h2>
+  <p class="hint">આ નામ Excel ના "Updated By" માં અને ડાઉનલોડ થતી ફાઇલના નામમાં આવશે. ફક્ત આ ફોનમાં સચવાય છે.</p>
+  <label>તમારું નામ *</label><input id="meName" class="txt" placeholder="જેમ કે Darshan Prajapati">
+  <label style="margin-top:8px">મોબાઇલ નંબર</label><input id="meMob" class="txt" inputmode="tel" placeholder="મોબાઇલ (વૈકલ્પિક)">
+  <button class="save" id="meSave">✓ સાચવો</button>
+</div></div>
 <div id="toast"></div>
 <div id="undo"><span id="undoTxt"></span><button id="undoBtn">↩ પાછો લાવો</button></div>
 <script>
 (function(){
 'use strict';
+const ROLE = 'agronomist';
 const DEF_STD = {min:21, ideal:25, max:28}, SKEY = 'batata_std_v1';
 let MIN = 21, IDEAL = 25, MAX = 28;   // બેગ પ્રતિ એકર (બદલી શકાય)
 function loadStd(){ try{ const o = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (o && o.min > 0 && o.max >= o.min){ MIN = o.min; IDEAL = o.ideal; MAX = o.max; } }catch(e){} }
@@ -1091,7 +1108,7 @@ function buildExport(src){
   R.forEach(r => { const k = String(r.code || '').trim().toUpperCase(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
   const list = [].concat(...groups.values()).map(r => ({r, c:stateCalc(r)}));
   let maxP = 21; list.forEach(x => { maxP = Math.max(maxP, x.c.plotsA.length); });
-  const head = XH.concat(Array.from({length:maxP}, (_, i) => i + 1));
+  const head = XH.concat(Array.from({length:maxP}, (_, i) => i + 1), ['Last Updated', 'Updated By']);
   const z = n => n ? r2(n) : '', seen = new Set(), body = [];
   list.forEach(({r, c}) => {
     const k = String(r.code || '').trim().toUpperCase(), first = !seen.has(k); seen.add(k);
@@ -1100,11 +1117,12 @@ function buildExport(src){
       r2(c.actual), z(c.take), z(c.give), z(c.bad), z(c.ret), z(c.dis + c.remBags), z(c.cul), remarkOf(r),
       r2(c.sow), r2(c.sow * KG_PER_BAG), acre > 0 && c.sow > 0 ? c.sow / acre : '', acre, c.plotsA.length];
     for (let i = 0; i < maxP; i++) row.push(c.plotsA[i] != null ? c.plotsA[i] : '');
+    row.push(r.ts ? fmtTs(r.ts) : '', r.updBy || '');
     body.push(row);
   });
   const SUMC = [7, 9, 10, 11, 12, 13, 14, 15, 17, 18, 20, 21];
   const sum = ci => r2(body.reduce((t, row) => t + (typeof row[ci] === 'number' ? row[ci] : 0), 0));
-  const tot = head.map((h, ci) => ci === 0 ? body.filter(rw => rw[0] === 1).length : (SUMC.includes(ci) || ci >= 22) ? sum(ci) : '');
+  const tot = head.map((h, ci) => ci === 0 ? body.filter(rw => rw[0] === 1).length : (SUMC.includes(ci) || (ci >= 22 && ci < 22 + maxP)) ? sum(ci) : '');
   tot[19] = tot[20] > 0 ? tot[17] / tot[20] : '';
   return {rows:[tot, head].concat(body), ncol:head.length, n:body.length};
 }
@@ -1113,12 +1131,12 @@ function downloadXlsx(){
   const filtered = shownRecs.length !== getRecs().length;
   if (!shownRecs.length){ toast('આ ફિલ્ટરમાં કોઈ રેકોર્ડ નથી'); return; }
   const X = buildExport(shownRecs);
-  const widths = [6.7, 12, 22, 32, 16, 13, 18, 7, 16, 8, 7, 7, 8, 8, 8, 10, 18, 9, 11, 8, 7, 7].concat(Array(X.ncol - 22).fill(6));
+  const widths = [6.7, 12, 22, 32, 16, 13, 18, 7, 16, 8, 7, 7, 8, 8, 8, 10, 18, 9, 11, 8, 7, 7].concat(Array(X.ncol - 24).fill(6), [16, 18]);
   const blob = makeXlsx([{name:'Sheet1', rows:X.rows, widths, head:1,
     cellStyle:(ri, ci) => ri === 0 ? (ci === 19 ? 5 : 3) : ri === 1 ? 1 : (ci === 19 ? 4 : 2)}]);
   const tag = {out:'_Dhoran_Bahar', high:'_Vadhare', low:'_Ochhi', ok:'_Maryadama', none:'_Baki'}[recF] || '';
   const fo = recFile ? getFiles().find(x => x.id === recFile) : null;
-  const name = 'Batata_Vavetar_Data' + (fo ? '_' + fo.name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_') : '') + (filtered ? tag || (fo ? '' : '_Filter') : '') + '_' + today().replace(/\//g, '-') + '.xlsx';
+  const name = baseName() + (fo ? '_' + fo.name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_') : '') + (filtered ? tag || (fo ? '' : '_Filter') : '') + '_' + today().replace(/\//g, '-') + '.xlsx';
   downloadBlob(blob, name);
   toast('Excel Download થઈ (' + X.n + ' લાઇન): ' + name);
 }
@@ -1140,7 +1158,9 @@ const MFIELDS = [
   ['dis', 'Discard', ['discard', 'discardbags', 'discarded']],
   ['cul', 'Cultivation', ['cultivation']],
   ['rem', 'Farmer Code/Remark', ['farmercoderemark', 'remark', 'remarks', 'note', 'notes']],
-  ['acre', 'Acre (કુલ)', ['acre', 'acres', 'totalacre', 'area', 'એકર']]
+  ['acre', 'Acre (કુલ)', ['acre', 'acres', 'totalacre', 'area', 'એકર']],
+  ['upd', 'Last Updated', ['lastupdated', 'updatedon', 'lastupdate']],
+  ['updby', 'Updated By', ['updatedby']]
 ];
 const hnorm = v => String(v == null ? '' : v).toLowerCase().replace(/[\s._\-\/()#:,'"*]+/g, '');
 const colL = i => { let s = ''; i++; while (i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
@@ -1240,10 +1260,12 @@ function applyImport(){
     return -1;
   };
   const occ = {};
-  let nNew = 0, nUpd = 0;
+  let nNew = 0, nUpd = 0, nOld = 0;
   const plan = data.map((r, n) => {
     const code = gs(r, C.code), variety = gs(r, C.variety);
     const ei = findExisting(code, variety), old = ei >= 0 ? recs[ei] : null;
+    const fts = has('upd') ? parseTs(g(r, C.upd)) : 0;
+    if (old && fts && old.ts && old.ts > fts + 1500){ nOld++; return {ei, st:null}; }
     const st = old ? JSON.parse(JSON.stringify(old)) : {unit:'a', ratio:'1.75', plots:[{v:'', s:'ok', n:'', b:''}], bags:[''], bad:[], fUnit:'v', farm:'', reason:'', code};
     // લખાણ વિગત: ફાઇલમાં હોય અને ખાલી ન હોય તો જ બદલો
     [['name', 'name'], ['vill', 'vill'], ['mob', 'mobile'], ['vendor', 'vendor'], ['variety', 'variety'], ['agr', 'sub']].forEach(([k, f2]) => { if (has(k) && gs(r, C[k])) st[f2] = gs(r, C[k]); });
@@ -1277,7 +1299,8 @@ function applyImport(){
     const oldHasPlots = (st.plots || []).some(p => numS(p && typeof p === 'object' ? p.v : p) > 0);
     if (!pv.length && has('acre') && numS(g(r, C.acre)) > 0 && !oldHasPlots) pv = [numS(g(r, C.acre))];
     if (pv.length){ st.unit = 'a'; st.plots = pv.map(v => ({v:String(r2(v)), s:'ok', n:'', b:'', u:''})); }
-    st.savedAt = stamp; st.ts = Date.now(); st.ord = old && old.ord != null ? old.ord : base + n; st.src = 'excel';
+    if (has('updby') && gs(r, C.updby)) st.updBy = gs(r, C.updby);
+    st.savedAt = stamp; st.ts = fts || Date.now(); st.ord = old && old.ord != null ? old.ord : base + n; st.src = 'excel';
     st.res = resOf(stateCalc(st));
     if (old) nUpd++; else nNew++;
     return {ei, st};
@@ -1285,8 +1308,9 @@ function applyImport(){
   const fid = 'f' + Date.now().toString(36), fname = MAP.name || 'Excel';
   const agrs = {}; if (has('agr')) data.forEach(r => { const a = gs(r, C.agr); if (a) agrs[a] = (agrs[a] || 0) + 1; });
   const agrTop = Object.entries(agrs).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  if (!confirm('ફાઇલ: ' + fname + '\nExcel માં ' + plan.length + ' ખેડૂત લાઇન મળી.\n' + nNew + ' નવા રેકોર્ડ ઉમેરાશે, ' + nUpd + ' જૂના રેકોર્ડમાં ફાઇલની વિગત ભરાશે.\n(ફાઇલમાં ન હોય તેવી જૂની વિગત એમ જ રહેશે.)\nઆગળ વધવું છે?')) return;
+  if (!confirm('ફાઇલ: ' + fname + '\nExcel માં ' + plan.length + ' ખેડૂત લાઇન મળી.\n' + nNew + ' નવા રેકોર્ડ ઉમેરાશે, ' + nUpd + ' જૂના રેકોર્ડમાં ફાઇલની વિગત ભરાશે.\n' + (nOld ? nOld + ' લાઇન રાખી નથી — તમારી પાસે તેનો વધુ નવો ફેરફાર છે (Last Updated).\n' : '') + '(ફાઇલમાં ન હોય તેવી જૂની વિગત એમ જ રહેશે.)\nઆગળ વધવું છે?')) return;
   plan.forEach(({ei, st}, n) => {
+    if (!st) return;
     st.fileId = fid; st.fileName = fname; if (ei < 0) st.fileNew = fid;
     if (ei >= 0){ st.id = recs[ei].id; st.created = recs[ei].created || recs[ei].savedAt; recs[ei] = st; }
     else {
@@ -1298,7 +1322,7 @@ function applyImport(){
   if (!putRecs(recs)) return;
   const FL = getFiles(); FL.unshift({id:fid, name:fname, at:nowStr(), lines:plan.length, nNew, nUpd, agr:agrTop.slice(0, 3)}); putFiles(FL);
   closeMapper(); fillVillages(); recFile = fid; renderRecs();
-  toast('✓ ' + fname + ': ' + nNew + ' નવા, ' + nUpd + ' અપડેટ — કુલ ' + recs.length + ' રેકોર્ડ');
+  toast('✓ ' + fname + ': ' + nNew + ' નવા, ' + nUpd + ' અપડેટ' + (nOld ? ', ' + nOld + ' જૂના છોડ્યા' : '') + ' — કુલ ' + recs.length + ' રેકોર્ડ');
   setTimeout(nextFile, 400);
 }
 
@@ -1310,13 +1334,13 @@ $('xlDown').addEventListener('click', downloadXlsx);
 
 
 /* ---------- ડેશબોર્ડ ---------- */
-let dashGB = 'variety';
+let dashGB = ROLE === 'manager' ? 'tl' : ROLE === 'teamleader' ? 'sub' : 'variety';
 const DF = {variety:'', vill:'', vendor:'', sub:''};
-const DGB = [['variety', 'જાત'], ['vill', 'ગામ'], ['vendor', 'Vendor'], ['sub', 'Agronomist']];
+const DGB = (ROLE === 'manager' ? [['tl', 'Team Leader']] : []).concat([['variety', 'જાત'], ['vill', 'ગામ'], ['vendor', 'Vendor'], ['sub', 'Agronomist']]);
 const nf = n => (n == null || !isFinite(n)) ? '—' : Number(Number(n).toFixed(2)).toLocaleString('en-IN', {maximumFractionDigits:2});
 const n0 = n => Math.round(n || 0).toLocaleString('en-IN');
 function dashData(){
-  return getRecs().map(r => ({r, c:stateCalc(r)}));
+  return getRecs().map(r => ({r:ROLE === 'manager' ? Object.assign({}, r, {tl:TLof(r.sub) || '(નક્કી નથી)'}) : r, c:stateCalc(r)}));
 }
 function aggr(L){
   const a = {lines:L.length, farmers:new Set(), gross:0, take:0, give:0, actual:0, bad:0, ret:0, dis:0, cul:0, rem:0, sow:0, acre:0, sowA:0, plots:0, high:0, low:0, ok:0, none:0};
@@ -1446,6 +1470,112 @@ $('dashBody').addEventListener('click', e => {
   if (o){ const r = getRecs().find(x => x.id === o.dataset.dopen); if (r){ setState(r); saveDraft(); showView('calc'); toast('રેકોર્ડ ખુલ્યો'); } }
 });
 
+/* ---------- ભૂમિકા: ઓળખ, ટીમ, વહેંચણી ---------- */
+const RPRE = {agronomist:'', teamleader:'tl_', manager:'mg_'}[ROLE];
+const ROLEN = {agronomist:'Agronomist', teamleader:'Team Leader', manager:'Manager'}[ROLE];
+const MEKEY = RPRE + 'batata_me_v1', TEAMKEY = RPRE + 'batata_team_v1';
+const pad2 = n => String(n).padStart(2, '0');
+function fmtTs(ts){ const d = new Date(ts); return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+function parseTs(v){
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number' && isFinite(v) && v > 20000) return Math.round((v - 25569) * 864e5) + new Date().getTimezoneOffset() * 60000;
+  const m = String(v).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+  const t = Date.parse(v); return isNaN(t) ? 0 : t;
+}
+const safeName = t => String(t || '').trim().replace(/[^\w\u0A80-\u0AFF-]+/g, '_').replace(/^_+|_+$/g, '') || 'Data';
+function baseName(){
+  const nm = safeName(ME && ME.name);
+  return ROLE === 'teamleader' ? 'TL_' + nm + '_Team' : ROLE === 'manager' ? 'Manager_' + nm + '_All' : nm;
+}
+
+/* ઓળખ (પહેલી વાર) */
+let ME = null; try{ ME = JSON.parse(localStorage.getItem(MEKEY) || 'null'); }catch(e){}
+function showMe(){
+  $('meName').value = ME ? ME.name : (ROLE === 'agronomist' ? $('subby').value.trim() : '');
+  $('meMob').value = ME ? ME.mobile || '' : '';
+  $('meView').style.display = 'flex'; setTimeout(() => $('meName').focus(), 100);
+}
+function renderMe(){
+  $('meLine').innerHTML = '<span>👤 ' + esc(ME ? ME.name : '—') + ' · ' + ROLEN + '</span><button id="meEdit">બદલો</button>';
+}
+$('meSave').addEventListener('click', () => {
+  const n = $('meName').value.trim(); if (!n){ $('meName').classList.add('bad'); toast('તમારું નામ લખો'); return; }
+  ME = {name:n, mobile:$('meMob').value.trim()};
+  try{ localStorage.setItem(MEKEY, JSON.stringify(ME)); }catch(e){}
+  $('meView').style.display = 'none';
+  if (ROLE === 'agronomist' && !$('subby').value.trim()){ $('subby').value = n; try{ localStorage.setItem(SUBKEY, n); }catch(e){} }
+  renderMe(); toast('✓ નમસ્તે ' + n);
+});
+$('recView').addEventListener('click', e => { if (e.target.id === 'meEdit') showMe(); });
+if (!ME) setTimeout(showMe, 400);
+
+/* Agronomist નામોની યાદી (subby માટે) */
+function agrNames(){ return [...new Set(getRecs().map(r => String(r.sub || '').trim()).filter(Boolean))].sort(); }
+function fillAgrList(){ $('agrList').innerHTML = agrNames().map(a => '<option value="' + esc(a) + '">').join(''); }
+setTimeout(fillAgrList, 0);
+
+/* ટીમ (ફક્ત Manager) */
+let TEAM = {tls:[], map:{}}; try{ TEAM = Object.assign({tls:[], map:{}}, JSON.parse(localStorage.getItem(TEAMKEY) || 'null') || {}); }catch(e){}
+const saveTeam = () => { try{ localStorage.setItem(TEAMKEY, JSON.stringify(TEAM)); }catch(e){} };
+function TLof(agr){ return TEAM.map[String(agr || '').trim()] || ''; }
+function renderTeam(){
+  if (ROLE !== 'manager') return;
+  const A = agrNames();
+  $('tlNames').innerHTML = TEAM.tls.length ? 'Team Leader: ' + TEAM.tls.map(t => '<b>' + esc(t) + '</b> <button class="tldel" data-tldel="' + esc(t) + '" style="background:var(--rl);color:var(--r);border:0;border-radius:6px;padding:0 6px">✕</button>').join(' &nbsp; ') : 'હજુ કોઈ Team Leader ઉમેર્યા નથી.';
+  $('teamList').innerHTML = A.length ? A.map(a => `<div class="tm"><span>${esc(a)}</span><select data-agr="${esc(a)}"><option value="">— Team Leader —</option>${TEAM.tls.map(t => `<option${TLof(a) === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`).join('') : '<p class="hint">Agronomist નાં નામ Excel ની "Agronomist" કૉલમમાંથી આવશે — પહેલાં ફાઇલ અપલોડ કરો.</p>';
+  const unset = A.filter(a => !TLof(a)).length;
+  $('teamBox').querySelector('summary').textContent = '👥 ટીમ: કયો Agronomist કયા Team Leader નીચે' + (unset ? ' (' + unset + ' બાકી)' : ' ✓');
+}
+if (ROLE === 'manager'){
+  $('tlAdd').addEventListener('click', () => {
+    const t = $('tlNew').value.trim(); if (!t) return;
+    if (!TEAM.tls.includes(t)) TEAM.tls.push(t); $('tlNew').value = ''; saveTeam(); renderTeam(); renderSplit();
+  });
+  $('teamCard').addEventListener('change', e => {
+    const a = e.target.dataset.agr; if (a == null) return;
+    if (e.target.value) TEAM.map[a] = e.target.value; else delete TEAM.map[a];
+    saveTeam(); renderTeam(); renderSplit();
+  });
+  $('teamCard').addEventListener('click', e => {
+    const t = e.target.dataset.tldel; if (!t) return;
+    if (!confirm('Team Leader "' + t + '" કાઢવા છે? તેમના Agronomist "નક્કી નથી" માં જશે.')) return;
+    TEAM.tls = TEAM.tls.filter(x => x !== t); Object.keys(TEAM.map).forEach(a => { if (TEAM.map[a] === t) delete TEAM.map[a]; });
+    saveTeam(); renderTeam(); renderSplit();
+  });
+}
+
+/* વહેંચણી માટે ફાઇલો (Team Leader / Manager) */
+function splitKey(r){
+  return ROLE === 'manager' ? (TLof(r.sub) || '(Team Leader નક્કી નથી)') : (String(r.sub || '').trim() || '(Agronomist નથી)');
+}
+function renderSplit(){
+  if (ROLE === 'agronomist') return;
+  const g = new Map();
+  getRecs().forEach(r => { const k = splitKey(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+  $('splitList').innerHTML = g.size ? [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, l]) => {
+    const ag = ROLE === 'manager' ? [...new Set(l.map(r => String(r.sub || '').trim()).filter(Boolean))] : [];
+    return `<div class="fl"><div class="fn">${ROLE === 'manager' ? '👥' : '🧑‍🌾'} ${esc(k)}</div>
+      <div class="fs">${new Set(l.map(r => String(r.code || '').toUpperCase())).size} ખેડૂત · ${l.length} લાઇન${ag.length ? ' · ' + ag.map(esc).join(', ') : ''}</div>
+      <div class="fb"><button data-split="${esc(k)}">📥 ${esc(k.startsWith('(') ? 'આ' : k)} ની Excel ડાઉનલોડ</button></div></div>`;
+  }).join('') : '<p class="hint">હજુ કોઈ રેકોર્ડ નથી.</p>';
+}
+function downloadList(list, name){
+  const X = buildExport(list);
+  const widths = [6.7, 12, 22, 32, 16, 13, 18, 7, 16, 8, 7, 7, 8, 8, 8, 10, 18, 9, 11, 8, 7, 7].concat(Array(X.ncol - 24).fill(6), [16, 18]);
+  const blob = makeXlsx([{name:'Sheet1', rows:X.rows, widths, head:1, cellStyle:(ri, ci) => ri === 0 ? (ci === 19 ? 5 : 3) : ri === 1 ? 1 : (ci === 19 ? 4 : 2)}]);
+  downloadBlob(blob, name); return X.n;
+}
+if (ROLE !== 'agronomist'){
+  $('splitCard').addEventListener('click', e => {
+    const b = e.target.closest('[data-split]'); if (!b) return;
+    const k = b.dataset.split, list = getRecs().filter(r => splitKey(r) === k);
+    const name = safeName(k.replace(/[()]/g, '')) + '_' + today().replace(/\//g, '-') + '.xlsx';
+    const n = downloadList(list, name);
+    toast('📥 ' + name + ' (' + n + ' લાઇન) — હવે WhatsApp થી મોકલો');
+  });
+}
+
 /* ---------- Backup / Restore ---------- */
 const BKKEY = 'batata_last_backup';
 const telOf = m => { const d = String(m || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
@@ -1571,7 +1701,7 @@ function saveDraft(){ if (loading) return; try{ localStorage.setItem(DKEY, JSON.
 function nowStr(){ const d = new Date(); return today() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function saveRecord(quiet){
   const recs = getRecs(), st = getState();
-  const rec = Object.assign(st, {savedAt:nowStr(), ts:Date.now(), sub:$('subby').value.trim(),
+  const rec = Object.assign(st, {savedAt:nowStr(), ts:Date.now(), updBy:(ME && ME.name) || $('subby').value.trim(), sub:$('subby').value.trim(),
     res:{tA:RES.tA, tV:RES.tV, pA:RES.pA, pV:RES.pV, gross:RES.gross, bad:RES.bad, ret:RES.ret, dis:RES.dis, cul:RES.cul, give:RES.give, take:RES.take, remBags:RES.remBags, nPend:RES.nPend, nRem:RES.nRem, net:RES.bags, key:window.__key, std:[MIN, IDEAL, MAX]}});
   let i = curId ? recs.findIndex(r => r.id === curId) : -1;
   if (i < 0){
@@ -1580,7 +1710,7 @@ function saveRecord(quiet){
       if (confirm('આ Farmer Code + Variety નો રેકોર્ડ પહેલેથી છે (' + recs[j].savedAt + ').\nOK = તેને અપડેટ કરો, Cancel = નવો અલગ રેકોર્ડ')){ i = j; curId = recs[j].id; }
     }
   }
-  if (i >= 0){ rec.id = curId; rec.created = recs[i].created || recs[i].savedAt; if (recs[i].ord != null) rec.ord = recs[i].ord; recs[i] = rec; }
+  if (i >= 0){ rec.id = curId; rec.created = recs[i].created || recs[i].savedAt; if (recs[i].ord != null) rec.ord = recs[i].ord; ['fileId', 'fileNew', 'fileName', 'src'].forEach(k => { if (recs[i][k] != null) rec[k] = recs[i][k]; }); recs[i] = rec; }
   else { rec.id = curId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); rec.created = rec.savedAt; recs.unshift(rec); }
   if (!putRecs(recs)) return;
   saveDraft(); fillVillages(); showEditTag();
@@ -1605,7 +1735,7 @@ function renderRecs(){
   const q = $('recSearch').value.trim().toLowerCase(), all = getRecs();
   $('recCount').textContent = all.length;
   const withK = all.map(r => { const c = stateCalc(r); return {r, R:resOf(c)}; });
-  renderFiles();
+  renderFiles(); renderMe(); renderSplit(); renderTeam();
   const fobj = recFile ? getFiles().find(x => x.id === recFile) : null; if (recFile && !fobj) recFile = '';
   $('fileChip').innerHTML = fobj ? `<div class="fchip"><span>📁 ${esc(fobj.name)}</span><button id="fileClr">✕ બધા</button></div>` : '';
   const sq = withK.filter(x => (!recFile || x.r.fileId === recFile || x.r.fileNew === recFile)).filter(x => !q || [x.r.code, x.r.name, x.r.vill, x.r.variety, x.r.vendor].join(' ').toLowerCase().includes(q));
