@@ -14,7 +14,9 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:"Noto Sans Gujarati","Nirmala UI","Shruti",system-ui,sans-serif;background:#f3f9f5;color:var(--t);font-size:18px;line-height:1.45}
 header{background:var(--g);color:#fff;display:flex;align-items:center;gap:8px;padding:12px}
-header h1{font-size:20px;margin:0;flex:1}
+header h1{font-size:18px;margin:0;flex:1;line-height:1.2}
+header .hico{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#ffffff26;border:0;border-radius:10px;font-size:22px;text-decoration:none;color:#fff}
+header{padding:10px}
 main{max-width:600px;margin:0 auto;padding:10px 10px 30px}
 .card{background:#fff;border:1px solid var(--gb);border-radius:12px;padding:14px;margin-bottom:12px}
 h2{font-size:19px;margin:0 0 10px;color:var(--g2)}
@@ -181,7 +183,7 @@ input.sm{min-height:44px;font-size:16px;font-weight:600;margin-bottom:6px}
 .adj.take{border-color:var(--g);background:#f6fbf7}
 .adj .lab{font-size:13px;color:var(--m);margin:2px 0}
 details.std{margin-top:12px;border-top:1px dashed var(--gb);padding-top:8px}
-details.std summary{font-size:16px;font-weight:700;color:var(--g2);cursor:pointer;padding:6px 0}
+details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointer;padding:10px 12px;background:var(--gl);border:1.5px solid var(--gb);border-radius:10px}
 .stdg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
 .stdg label{font-size:13px;text-align:center}
 .stdg input{text-align:center;font-size:20px;min-height:46px;padding:4px}
@@ -197,7 +199,7 @@ details.std summary{font-size:16px;font-weight:700;color:var(--g2);cursor:pointe
 </style>
 </head>
 <body>
-<header><h1>બટાકા વાવેતર હિસાબ</h1><button class="reset" id="reset">+ નવો હિસાબ</button></header>
+<header><a class="hico" id="homeBtn" href="../" aria-label="Home">🏠</a><h1>બટાકા વાવેતર હિસાબ</h1><button class="hico" id="stdBtn" aria-label="ધોરણ">⚙️</button><button class="reset" id="reset">+ નવો</button></header>
 <nav class="tabs"><button data-view="calc" class="on">🧮 હિસાબ</button><button data-view="rec">📋 રેકોર્ડ</button><button data-view="dash">📊 ડેશબોર્ડ</button></nav>
 <main>
 <div id="recView">
@@ -355,7 +357,7 @@ details.std summary{font-size:16px;font-weight:700;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 20</footer>
+<footer>Developed by <b>NNB</b> · Version 21</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -892,6 +894,8 @@ try{ $('subby').value = localStorage.getItem(SUBKEY) || ''; }catch(e){}
 $('subby').addEventListener('input', () => { try{ localStorage.setItem(SUBKEY, $('subby').value.trim()); }catch(e){} });
 
 /* ---------- ધોરણ ---------- */
+$('stdBtn').addEventListener('click', () => { if (typeof showView === 'function') showView('calc'); const b = $('stdBox'); b.open = true; setTimeout(() => b.scrollIntoView({block:'center', behavior:'smooth'}), 60); });
+if (!/^https?:/.test(location.protocol)) $('homeBtn').style.display = 'none';
 function showStd(){
   $('sMin').value = MIN; $('sIdeal').value = IDEAL; $('sMax').value = MAX; stdHints();
 }
