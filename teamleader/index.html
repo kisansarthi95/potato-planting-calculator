@@ -84,6 +84,9 @@ header{background:#1565c0}nav.tabs{background:#0d47a1}
 .meline button{background:var(--gl);border:1.5px solid var(--gb);color:var(--g2);font-weight:800;min-height:34px;padding:0 10px;font-size:14px}
 .tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--gb);font-size:14px;font-weight:700}
 .tm select{font:inherit;font-size:14px;min-height:40px;border:1.5px solid #b5d4bf;border-radius:8px;background:#fff}
+.xpc{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0 4px}
+.xpc label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;padding:6px 4px;border-bottom:1px dashed var(--gb)}
+.xpc input{width:20px;height:20px;min-height:0;flex:none}
 .fsel{font:inherit;font-size:16px;font-weight:800;min-height:50px;border:2px solid var(--g);border-radius:10px;padding:4px 8px;background:var(--gl);color:var(--g2);width:100%;margin-bottom:8px}
 .fsel.on{background:#e3f2fd;border-color:#1565c0;color:#0d47a1}
 .fhead .fn1{font-size:22px;font-weight:800;color:var(--g2);line-height:1.25}
@@ -297,6 +300,16 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
     <div class="dfil"><select id="dfVar"></select><select id="dfVill"></select><select id="dfVend"></select><select id="dfSub"></select></div>
     <div class="xl"><button class="up" id="dfClear">ફિલ્ટર કાઢો</button><button class="dn" id="dashWa" style="background:#25d366">WhatsApp સારાંશ</button></div>
   </div>
+  <div class="card">
+    <details class="files" id="xpBox"><summary>📤 યાદી બનાવો: Excel / કૉપી (ફિલ્ટર પ્રમાણે)</summary>
+      <p class="hint" style="margin:4px 0 0">ઉપરનાં ફિલ્ટર (ફાઇલ, જાત, ગામ, Vendor, Agronomist) પ્રમાણે યાદી બનશે. ધોરણ પ્રમાણે પણ પસંદ કરી શકાય:</p>
+      <div class="rf" id="xpStat"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b style="font-size:15px">કઈ વિગત જોઈએ? (ટિક કરો)</b><button class="out" id="xpAll" style="width:auto;min-height:34px;padding:0 10px;margin:0;font-size:13px">બધી / મૂળ</button></div>
+      <div class="xpc" id="xpCols"></div>
+      <div class="xl"><button class="up" id="xpCopy">📋 કૉપી કરો</button><button class="dn" id="xpXl">📥 Excel ડાઉનલોડ</button></div>
+      <p class="hint" id="xpInfo" style="margin:6px 0 0"></p>
+    </details>
+  </div>
   <div id="dashBody"></div>
 </div>
 <div id="calcView">
@@ -413,7 +426,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 24</footer>
+<footer>Developed by <b>NNB</b> · Version 25</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -1655,6 +1668,7 @@ function renderDash(){
   selOpts('dfVar', uniq('variety'), DF.variety, 'જાત'); selOpts('dfVill', uniq('vill'), DF.vill, 'ગામ');
   selOpts('dfVend', uniq('vendor'), DF.vendor, 'Vendor'); selOpts('dfSub', uniq('sub'), DF.sub, 'Agronomist');
   const L = ALL.filter(({r}) => fileMatch(r) && Object.keys(DF).every(k => !DF[k] || String(r[k] || '').trim() === DF[k]));
+  XPL = L; renderXp();
   const A = aggr(L), box = $('dashBody');
   if (!ALL.length){ box.innerHTML = '<div class="card hint" style="text-align:center">હજુ કોઈ રેકોર્ડ નથી. 📋 રેકોર્ડ માં Excel અપલોડ કરો અથવા હિસાબ સેવ કરો.</div>'; return; }
   if (!L.length){ box.innerHTML = '<div class="card hint" style="text-align:center">આ ફિલ્ટરમાં કોઈ રેકોર્ડ નથી</div>'; return; }
@@ -1727,6 +1741,81 @@ function renderDash(){
   lastDash = {A, G, L};
 }
 let lastDash = null;
+/* ---------- 📤 યાદી બનાવો (પસંદ કરેલી વિગત) ---------- */
+let XPL = [], XPS = 'all';
+const XPKEY = 'tl_batata_xpcols_v1';
+const stLabel = k => ({high:'વધારે', low:'ઓછી', ok:'મર્યાદામાં', none:'અધૂરું'})[k] || '';
+const XCOLS = [
+  ['code', 'Farmer Code', (r, c) => r.code || ''],
+  ['name', 'ખેડૂતનું નામ', (r, c) => r.name || ''],
+  ['vill', 'ગામ', (r, c) => r.vill || ''],
+  ['mobile', 'મોબાઇલ', (r, c) => r.mobile || ''],
+  ['variety', 'જાત', (r, c) => r.variety || ''],
+  ['vendor', 'Vendor', (r, c) => r.vendor || ''],
+  ['sub', 'Agronomist', (r, c) => r.sub || ''],
+  ['plots', 'પ્લોટ', (r, c) => c.plotsA.length],
+  ['acre', 'એકર', (r, c) => r2(c.tA || 0)],
+  ['vigha', 'વીઘા', (r, c) => r2(c.tV || 0)],
+  ['gross', 'આવેલી બેગ', (r, c) => c.gross],
+  ['take', 'લીધી (Take)', (r, c) => c.take || ''],
+  ['give', 'આપી (Give)', (r, c) => c.give || ''],
+  ['bad', 'રોટેજ', (r, c) => c.bad || ''],
+  ['ret', 'રિટર્ન', (r, c) => c.ret || ''],
+  ['dis', 'ડિસ્કાર્ડ', (r, c) => (c.dis + c.remBags) || ''],
+  ['cul', 'Cultivation', (r, c) => c.cul || ''],
+  ['actual', 'Actual Bags', (r, c) => c.actual],
+  ['sow', 'વાવેલી બેગ (Actual Sowing)', (r, c) => r2(c.sow)],
+  ['pA', 'બેગ / એકર', (r, c) => c.pA == null ? '' : r2(c.pA)],
+  ['pV', 'બેગ / વીઘા', (r, c) => c.pV == null ? '' : r2(c.pV)],
+  ['status', 'ધોરણ સ્થિતિ', (r, c) => stLabel(c.key)],
+  ['kg', 'બિયારણ (kg)', (r, c) => r2(c.sow * KG_PER_BAG)],
+  ['rem', 'નોંધ / Remark', (r, c) => r.reason || ''],
+  ['file', 'ફાઇલ', (r, c) => r.fileName || 'એપમાં'],
+  ['upd', 'છેલ્લો ફેરફાર', (r, c) => r.ts ? (typeof fmtTs === 'function' ? fmtTs(r.ts) : new Date(r.ts).toLocaleString()) : '']
+];
+const XDEF = ['code', 'name', 'vill', 'variety', 'acre', 'vigha', 'sow', 'pA', 'pV', 'status'];
+let XSEL = XDEF.slice(); try{ const v = JSON.parse(localStorage.getItem(XPKEY) || 'null'); if (Array.isArray(v) && v.length) XSEL = v; }catch(e){}
+function xpList(){ return XPL.filter(x => XPS === 'all' ? true : XPS === 'out' ? (x.c.key === 'high' || x.c.key === 'low') : x.c.key === XPS); }
+function renderXp(){
+  const L = xpList(), cnt = k => XPL.filter(x => k === 'all' ? true : k === 'out' ? (x.c.key === 'high' || x.c.key === 'low') : x.c.key === k).length;
+  $('xpStat').innerHTML = [['all', 'બધા'], ['out', '🔴 ધોરણ બહાર'], ['high', '⬆️ વધારે'], ['low', '⬇️ ઓછી'], ['ok', '🟢 મર્યાદામાં'], ['none', '⚪ અધૂરા']]
+    .map(([k, l]) => `<button class="${XPS === k ? 'on' : ''}" data-xs="${k}">${l} <span class="n">(${cnt(k)})</span></button>`).join('');
+  $('xpCols').innerHTML = XCOLS.map(([k, l]) => `<label><input type="checkbox" data-xc="${k}"${XSEL.includes(k) ? ' checked' : ''}> ${l}</label>`).join('');
+  $('xpInfo').textContent = L.length + ' લાઇન · ' + XSEL.length + ' વિગત' + (fileLabel() ? ' · ફાઇલ: ' + fileLabel() : '');
+}
+function xpTable(){
+  const cols = XCOLS.filter(([k]) => XSEL.includes(k));
+  return [cols.map(c => c[1])].concat(xpList().map(({r, c}) => cols.map(col => col[2](r, c))));
+}
+$('xpBox').addEventListener('click', e => {
+  const s = e.target.closest('[data-xs]'); if (s){ XPS = s.dataset.xs; renderXp(); }
+});
+$('xpCols').addEventListener('change', e => {
+  const k = e.target.dataset.xc; if (!k) return;
+  XSEL = XCOLS.map(c => c[0]).filter(x => x === k ? e.target.checked : XSEL.includes(x));
+  try{ localStorage.setItem(XPKEY, JSON.stringify(XSEL)); }catch(e2){}
+  renderXp();
+});
+$('xpAll').addEventListener('click', () => { XSEL = XSEL.length === XCOLS.length ? XDEF.slice() : XCOLS.map(c => c[0]); try{ localStorage.setItem(XPKEY, JSON.stringify(XSEL)); }catch(e){} renderXp(); });
+$('xpXl').addEventListener('click', () => {
+  const T = xpTable(); if (T.length < 2){ toast('આ ફિલ્ટરમાં કોઈ લાઇન નથી'); return; }
+  if (!XSEL.length){ toast('ઓછામાં ઓછી એક વિગત ટિક કરો'); return; }
+  const widths = T[0].map(h => Math.min(34, Math.max(9, String(h).length + 3, ...T.slice(1, 60).map(r => String(r[T[0].indexOf(h)] == null ? '' : r[T[0].indexOf(h)]).length + 2))));
+  const blob = makeXlsx([{name:'Yadi', rows:T, widths, head:0, cellStyle:(ri, ci) => ri === 0 ? 1 : 2}]);
+  const tag = (fileLabel() ? safeNameX(fileLabel().replace(/\.[^.]+$/, '')) + '_' : '') + (XPS !== 'all' ? {out:'Dhoran_Bahar', high:'Vadhare', low:'Ochhi', ok:'Maryadama', none:'Adhura'}[XPS] + '_' : '');
+  const name = 'Yadi_' + tag + today().replace(/\//g, '-') + '.xlsx';
+  downloadBlob(blob, name); toast('📥 ' + name + ' (' + (T.length - 1) + ' લાઇન)');
+});
+const safeNameX = t => String(t || '').trim().replace(/[^\w\u0A80-\u0AFF-]+/g, '_').replace(/^_+|_+$/g, '');
+$('xpCopy').addEventListener('click', async () => {
+  const T = xpTable(); if (T.length < 2){ toast('આ ફિલ્ટરમાં કોઈ લાઇન નથી'); return; }
+  const txt = T.map(r => r.map(v => String(v == null ? '' : v).replace(/[\t\n]+/g, ' ')).join('\t')).join('\n');
+  let ok = false;
+  try{ await navigator.clipboard.writeText(txt); ok = true; }catch(e){}
+  if (!ok){ const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ ok = document.execCommand('copy'); }catch(e){} ta.remove(); }
+  toast(ok ? '📋 ' + (T.length - 1) + ' લાઇન કૉપી થઈ — Excel / WhatsApp માં Paste કરો' : 'કૉપી ન થયું — Excel ડાઉનલોડ વાપરો');
+});
+
 function dashText(){
   if (!lastDash) return '';
   const {A, G} = lastDash, T = [];
