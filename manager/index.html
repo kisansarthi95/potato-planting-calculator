@@ -534,7 +534,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 42</footer>
+<footer>Developed by <b>NNB</b> · Version 43</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -1485,10 +1485,13 @@ function applyPlotImport(){
   const recs = getRecs(), who = {}, FID0 = ((getFiles().find(x => x.name === (MAP.name || 'Excel')) || {}).id) || '__none__';
   data.forEach(r => { const K = fvCode(g(r, C.code)); if (!who[K]) who[K] = {name:nullish(g(r, C.name)), vill:nullish(g(r, C.vill))}; });
   recs.forEach(x => { const K = String(x.code || '').toUpperCase(); if (!who[K] || !who[K].name) who[K] = {name:x.name, vill:x.vill}; });
-  // ખેડૂત + જાત પ્રમાણે ભેગું
+  // ખેડૂત + જાત પ્રમાણે ભેગું (Cropin માં જાત ખાલી હોય તો એ ખેડૂતની એકમાત્ર જાત)
+  const VBY = {}; let nVfix = 0;
+  data.forEach(r => { const c = fvCode(g(r, C.code)), v = nullish(g(r, C.variety)).toUpperCase(); if (v) (VBY[c] = VBY[c] || new Set()).add(v); });
   const groups = new Map();
   data.forEach(r => {
-    const code = fvCode(g(r, C.code)), variety = nullish(g(r, C.variety)).toUpperCase();
+    const code = fvCode(g(r, C.code)); let variety = nullish(g(r, C.variety)).toUpperCase();
+    if (!variety && VBY[code] && VBY[code].size === 1){ variety = [...VBY[code]][0]; nVfix++; }
     const k = code + '|' + variety;
     if (!groups.has(k)) groups.set(k, {code, variety, rows:[]});
     groups.get(k).rows.push(r);
@@ -1552,6 +1555,9 @@ function applyPlotImport(){
     if (ei >= 0){ st.id = recs[ei].id; st.created = recs[ei].created || recs[ei].savedAt; recs[ei] = st; }
     else { st.id = 'r' + Date.now().toString(36) + n.toString(36) + Math.random().toString(36).slice(2, 5); st.created = when; recs.push(st); }
   });
+  { // એ જ ફાઇલ ફરી અપલોડ: નવી ફાઇલમાં ન હોય એવા જૂના (હાથે ન સુધારેલા) રેકોર્ડ કાઢો
+    const keep = new Set(plan.map(p => p.st.id)); for (let i = recs.length - 1; i >= 0; i--){ const r = recs[i]; if (r.fileId === fid && !keep.has(r.id) && !r.editTs) recs.splice(i, 1); } }
+  if (nVfix) toast('🥔 ' + nVfix + ' પ્લોટની જાત ખાલી હતી — ખેડૂતની એકમાત્ર જાતમાં ગણ્યા');
   if (!putRecs(recs)) return;
   const FL = getFiles().filter(x => x.id !== fid); FL.unshift({id:fid, name:fname, at:nowStr(), lines:data.length, nNew, nUpd, agr:Object.entries(agrs).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 4)}); putFiles(FL);
   closeMapper(); fillVillages(); recFile = fid; renderRecs();
