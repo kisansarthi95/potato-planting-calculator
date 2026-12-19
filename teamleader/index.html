@@ -98,6 +98,26 @@ header{background:#1565c0}nav.tabs{background:#0d47a1}
 .card.focus{border:2px solid var(--g)}
 .pill{font-size:13px;font-weight:800;padding:3px 10px;border-radius:12px;white-space:nowrap}
 .pill.r{background:var(--rl);color:var(--r)} .pill.o{background:#fff4d6;color:#8a5a00} .pill.g{background:var(--gl);color:var(--g2)} .pill.n{background:#eee;color:#666}
+.pcs{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.pc{border:1.5px solid var(--gb);border-radius:14px;padding:10px 12px;background:#fff}
+.pc.pend{background:#fffaf0;border-color:#f0c36d} .pc.rem{opacity:.55}
+.pc.tot{background:var(--gl);border-color:var(--g2)}
+.pch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pch b{font-size:17px;color:var(--g2)}
+.pdt{font-size:14px;font-weight:800;background:#e8f0fe;color:#1a4fa0;border-radius:20px;padding:3px 10px;white-space:nowrap}
+.pst{font-size:12px;font-weight:800;border-radius:20px;padding:2px 8px;background:#fff3d6;color:#8a5a00}
+.pc.rem .pst{background:#fde2e2;color:var(--r)}
+.pnm{font-size:14px;color:#333;margin-top:6px;line-height:1.35;word-break:break-word}
+.pg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.pg>div{grid-column:span 2;background:#f6f8f7;border-radius:10px;padding:6px 4px;text-align:center}
+.pg>div.r2{grid-column:span 3}
+.pg small{display:block;font-size:12px;color:var(--m);font-weight:700}
+.pg b{display:block;font-size:19px;font-weight:800;color:#222;margin-top:1px}
+.pg>div.bag{background:#e7f4ec} .pg>div.bag b{font-size:24px;color:var(--g2)}
+.pg>div.red{background:#fdecec} .pg>div.red b{color:var(--r)}
+.pg>div.grn{background:#e7f4ec} .pg>div.grn b{color:var(--g2)}
+.pex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pex span{font-size:12px;font-weight:700;background:#f1f1f1;border-radius:8px;padding:3px 8px;color:#444}
 .ptab{margin-top:10px;border:1px solid var(--gb);border-radius:10px;overflow:hidden;font-size:13px}
 .pt{display:grid;grid-template-columns:1.6fr .9fr .9fr .9fr .95fr .95fr;gap:4px;padding:7px 6px;border-top:1px solid var(--gb);align-items:start}
 .pt span{text-align:right} .pt span:first-child{text-align:left}
@@ -426,7 +446,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 25</footer>
+<footer>Developed by <b>NNB</b> · Version 26</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -1907,13 +1927,28 @@ function renderFarm(focusId){
         <div class="kpi ${c.key === 'high' || c.key === 'low' ? 'red' : ''}"><div class="kl">બેગ / વીઘા</div><div class="kv">${nf(c.pV)}</div><div class="ks">1 એકર = ${ratio} વીઘા</div></div>
       </div>
       ${adj ? `<p class="hint" style="margin:8px 0 0">ફેરફાર: ${adj}</p>` : ''}
-      <div class="ptab">
-        <div class="pt h"><span>પ્લોટ</span><span>એકર</span><span>વીઘા</span><span>બેગ</span><span>/એકર</span><span>/વીઘા</span></div>
-        ${P.map(x => `<div class="pt${x.p.s === 'rem' ? ' rem' : x.p.s === 'pend' ? ' pend' : ''}">
-          <span><b>${x.i}</b>${x.p.s === 'pend' ? ' ⏳' : x.p.s === 'rem' ? ' ✖' : ''}${x.p.nm ? `<small>${esc(x.p.nm)}</small>` : ''}${x.p.x && (x.p.x.date || x.p.x.bed || x.p.x.tuber) ? `<small>${[x.p.x.date ? '📅 ' + esc(x.p.x.date) : '', x.p.x.bed ? 'Bed ' + esc(x.p.x.bed) : '', x.p.x.tuber ? 'Tuber ' + esc(x.p.x.tuber) : ''].filter(Boolean).join(' · ')}</small>` : ''}</span>
-          <span>${nf(x.acre)}</span><span>${nf(x.vigha)}</span><span>${x.bg ? n0(x.bg) : '—'}</span>
-          <span class="${stCls(x.rate)}">${nf(x.rate)}</span><span class="${stCls(x.rate)}">${nf(x.rateV)}</span></div>`).join('')}
-        <div class="pt t"><span>કુલ</span><span>${nf(sA)}</span><span>${nf(sA * ratio)}</span><span>${sB ? n0(sB) : '—'}</span><span class="${stCls(sAb ? sB / sAb : null)}">${sAb ? nf(sB / sAb) : '—'}</span><span class="${stCls(sAb ? sB / sAb : null)}">${sAb ? nf(sB / sAb / ratio) : '—'}</span></div>
+      <div class="pcs">
+        ${P.map(x => { const dt = x.p.x && x.p.x.date, sc = stCls(x.rate); return `<div class="pc${x.p.s === 'rem' ? ' rem' : x.p.s === 'pend' ? ' pend' : ''}">
+          <div class="pch"><b>પ્લોટ ${x.i}${x.p.s === 'pend' ? ' <span class="pst">⏳ માપવાનો બાકી</span>' : x.p.s === 'rem' ? ' <span class="pst">✖ કાઢેલો</span>' : ''}</b>${dt ? `<span class="pdt">📅 વાવેતર ${esc(dt)}</span>` : ''}</div>
+          ${x.p.nm ? `<div class="pnm">${esc(x.p.nm)}</div>` : ''}
+          <div class="pg">
+            <div><small>એકર</small><b>${nf(x.acre)}</b></div>
+            <div><small>વીઘા</small><b>${nf(x.vigha)}</b></div>
+            <div class="bag"><small>વાવેલી બેગ</small><b>${x.bg ? n0(x.bg) : '—'}</b></div>
+            <div class="r2 ${sc}"><small>બેગ / એકર</small><b>${nf(x.rate)}</b></div>
+            <div class="r2 ${sc}"><small>બેગ / વીઘા</small><b>${nf(x.rateV)}</b></div>
+          </div>
+          ${x.p.x && (x.p.x.bed || x.p.x.tuber) ? `<div class="pex">${x.p.x.bed ? `<span>🌱 Bed ${esc(x.p.x.bed)}</span>` : ''}${x.p.x.tuber ? `<span>🥔 Tuber ${esc(x.p.x.tuber)}</span>` : ''}</div>` : ''}
+        </div>`; }).join('')}
+        ${P.length > 1 ? (() => { const tr = sAb ? sB / sAb : null, sc = stCls(tr); return `<div class="pc tot">
+          <div class="pch"><b>કુલ (${live.length} પ્લોટ)</b></div>
+          <div class="pg">
+            <div><small>એકર</small><b>${nf(sA)}</b></div>
+            <div><small>વીઘા</small><b>${nf(sA * ratio)}</b></div>
+            <div class="bag"><small>વાવેલી બેગ</small><b>${sB ? n0(sB) : '—'}</b></div>
+            <div class="r2 ${sc}"><small>બેગ / એકર</small><b>${tr == null ? '—' : nf(tr)}</b></div>
+            <div class="r2 ${sc}"><small>બેગ / વીઘા</small><b>${tr == null ? '—' : nf(tr / ratio)}</b></div>
+          </div></div>`; })() : ''}
       </div>
       ${hasPB ? '' : '<p class="hint" style="margin:6px 0 0">પ્લોટ પ્રમાણે બેગ લખેલી નથી — કુલ બેગ પરથી હિસાબ થયો છે. હિસાબમાં દરેક પ્લોટની "વાવેલી બેગ" લખશો તો અહીં પ્લોટ પ્રમાણે દેખાશે.</p>'}
       ${hasPB && Math.abs(sB - c.sow) > 0.5 ? `<p class="phint pend" style="margin-top:6px">⚠️ પ્લોટ પ્રમાણે બેગ (${n0(sB)}) અને વાવેતરમાં ગયેલી કુલ બેગ (${n0(c.sow)}) માં ફરક છે.</p>` : ''}
