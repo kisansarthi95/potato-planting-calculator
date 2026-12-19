@@ -294,6 +294,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
     <div class="xl">
       <button class="up" id="xlUp">📥 Excel અપલોડ</button>
       <button class="dn" id="xlDown">📤 Excel ડાઉનલોડ</button>
+      <button class="dn" id="xlDownP" style="grid-column:1/-1;background:#fff;color:var(--g2);border:2px solid var(--g2)">📤 પ્લોટ પ્રમાણે Excel (દરેક પ્લોટ અલગ લાઇન)</button>
     </div>
     <select id="recFileSel" class="fsel" style="margin-top:10px" aria-label="કઈ ફાઇલ"></select>
     <div class="rf" id="recFilt"></div>
@@ -454,7 +455,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 26</footer>
+<footer>Developed by <b>NNB</b> · Version 27</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -1245,6 +1246,28 @@ function downloadXlsx(){
   toast('Excel Download થઈ (' + X.n + ' લાઇન): ' + name);
 }
 
+function downloadPlotXlsx(){
+  if (!shownRecs.length){ toast('આ ફિલ્ટરમાં કોઈ રેકોર્ડ નથી'); return; }
+  const head = ['Farmer Code', 'Farmer', 'Village', 'Mobile No.', 'Variety', 'Vendor', 'Agronomist', 'Plot No.', 'Plot Name', 'Planting Date', 'Acre', 'Vigha', 'Plot Sowing Bags', 'Bags / Acre', 'Bags / Vigha', 'Bed', 'Tuber', 'Plot Status', 'Farmer Total Sowing Bags', 'Farmer Bags / Acre', 'File'];
+  const body = [];
+  const R = shownRecs.slice().sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')) || String(a.variety || '').localeCompare(String(b.variety || '')));
+  R.forEach(r => {
+    const c = stateCalc(r), P = plotRows(r), ratio = numS(r.ratio) || 1.75;
+    const base = [r.code || '', r.name || '', r.vill || '', r.mobile || '', r.variety || '', r.vendor || '', r.sub || ''];
+    const tail = [r2(c.sow), c.pA == null ? '' : r2(c.pA), r.fileName || 'એપમાં'];
+    if (!P.length){ body.push(base.concat(['', '', '', '', '', '', '', '', '', '', ''], tail)); return; }
+    P.forEach(x => body.push(base.concat([x.i, x.p.nm || '', (x.p.x && x.p.x.date) || '', r2(x.acre), r2(x.acre * ratio), x.bg ? r2(x.bg) : '',
+      x.rate == null ? '' : r2(x.rate), x.rateV == null ? '' : r2(x.rateV), (x.p.x && x.p.x.bed) || '', (x.p.x && x.p.x.tuber) || '',
+      x.p.s === 'rem' ? 'કાઢેલો' : x.p.s === 'pend' ? 'માપવાનો બાકી' : ''], tail)));
+  });
+  const widths = [12, 26, 14, 13, 18, 18, 18, 7, 30, 12, 8, 8, 10, 10, 10, 16, 8, 12, 12, 11, 22];
+  const blob = makeXlsx([{name:'Plots', rows:[head].concat(body), widths, head:0, cellStyle:(ri, ci) => ri === 0 ? 1 : ((ci === 13 || ci === 14) && body[ri - 1][ci] !== '' ? (stCls(body[ri - 1][13]) === 'red' ? 4 : 2) : 2)}]);
+  const fo = recFile && recFile !== '__app' ? getFiles().find(x => x.id === recFile) : null;
+  const name = 'Batata_Plot_Data' + (fo ? '_' + fo.name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_') : '') + '_' + today().replace(/\//g, '-') + '.xlsx';
+  downloadBlob(blob, name); toast('📥 ' + body.length + ' પ્લોટ લાઇન: ' + name);
+}
+$('xlDownP').addEventListener('click', downloadPlotXlsx);
+
 /* ---------- Excel અપલોડ: કૉલમ મેચિંગ ---------- */
 const MFIELDS = [
   ['code', 'Farmer Code *', ['farmercode', 'fcode', 'code', 'farmerid', 'farmerno', 'fvcode', 'farmercodeno', 'ખેડૂતકોડ', 'કોડ']],
@@ -1623,7 +1646,10 @@ $('xlDown').addEventListener('click', downloadXlsx);
 
 /* ---------- ડેશબોર્ડ ---------- */
 let dashGB = ROLE === 'manager' ? 'tl' : ROLE === 'teamleader' ? 'sub' : 'variety';
+const VIEWKEY = 'mg_batata_view_v1';
 const DF = {variety:'', vill:'', vendor:'', sub:''};
+try{ const v = JSON.parse(localStorage.getItem(VIEWKEY) || 'null'); if (v && v.DF) Object.keys(DF).forEach(k => { DF[k] = v.DF[k] || ''; }); }catch(e){}
+function saveViewSel(){ try{ localStorage.setItem(VIEWKEY, JSON.stringify({file:recFile, DF})); }catch(e){} }
 const DGB = (ROLE === 'manager' ? [['tl', 'Team Leader']] : []).concat([['variety', 'જાત'], ['vill', 'ગામ'], ['vendor', 'Vendor'], ['sub', 'Agronomist']]);
 const nf = n => (n == null || !isFinite(n)) ? '—' : Number(Number(n).toFixed(2)).toLocaleString('en-IN', {maximumFractionDigits:2});
 const n0 = n => Math.round(n || 0).toLocaleString('en-IN');
@@ -1690,6 +1716,7 @@ function fileSel(id){
   $(id).style.display = FL.length ? 'block' : 'none';
 }
 function renderDash(){
+  setTimeout(saveViewSel, 0);
   fileSel('dfFile');
   const ALL0 = dashData(), ALL = ALL0.filter(x => fileMatch(x.r));
   const uniq = k => [...new Set(ALL.map(x => String(x.r[k] || '').trim()).filter(Boolean))].sort();
@@ -2139,7 +2166,7 @@ $('bkWarn').addEventListener('click', e => { if (e.target.id === 'bkNow') doBack
 
 /* ---------- અપલોડ કરેલી ફાઇલો ---------- */
 const FKEY = 'mg_batata_files_v1';
-let recFile = '';
+let recFile = (() => { try{ return (JSON.parse(localStorage.getItem('mg_batata_view_v1') || 'null') || {}).file || ''; }catch(e){ return ''; } })();
 function getFiles(){ try{ return JSON.parse(localStorage.getItem(FKEY) || '[]'); }catch(e){ return []; } }
 function putFiles(a){ try{ localStorage.setItem(FKEY, JSON.stringify(a)); }catch(e){} }
 function fileRecs(id){ const R = getRecs(); return {made:R.filter(r => r.fileNew === id), upd:R.filter(r => r.fileId === id && r.fileNew !== id)}; }
@@ -2216,10 +2243,13 @@ function saveRecord(quiet){
     }
   }
   if (i >= 0){ rec.id = curId; rec.created = recs[i].created || recs[i].savedAt; if (recs[i].ord != null) rec.ord = recs[i].ord; ['fileId', 'fileNew', 'fileName', 'src'].forEach(k => { if (recs[i][k] != null) rec[k] = recs[i][k]; }); recs[i] = rec; }
-  else { rec.id = curId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); rec.created = rec.savedAt; recs.unshift(rec); }
+  else { rec.id = curId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); rec.created = rec.savedAt;
+    const sf = recFile && recFile !== '__app' ? getFiles().find(x => x.id === recFile) : null;
+    if (sf){ rec.fileId = sf.id; rec.fileNew = sf.id; rec.fileName = sf.name; }
+    recs.unshift(rec); }
   if (!putRecs(recs)) return;
   saveDraft(); fillVillages(); showEditTag();
-  if (!quiet) toast(i >= 0 ? 'રેકોર્ડ અપડેટ થયો ✓' : 'રેકોર્ડ સેવ થયો ✓');
+  if (!quiet) toast((i >= 0 ? 'રેકોર્ડ અપડેટ થયો ✓' : 'રેકોર્ડ સેવ થયો ✓') + (rec.fileName ? '\n📄 ' + rec.fileName : ''));
 }
 function showEditTag(){
   const t = $('editTag'), r = curId && getRecs().find(x => x.id === curId);
@@ -2237,6 +2267,7 @@ let recF = 'all', shownRecs = [];
 const RF = [['all', 'બધા'], ['out', '🔴 ધોરણ બહાર'], ['high', '⬆️ વધારે'], ['low', '⬇️ ઓછી'], ['ok', '🟢 મર્યાદામાં'], ['none', '⚪ જમીન/બેગ નથી']];
 const rfMatch = (k, f) => f === 'all' || (f === 'out' ? (k === 'low' || k === 'high') : k === f);
 function renderRecs(){
+  setTimeout(saveViewSel, 0);
   const q = $('recSearch').value.trim().toLowerCase(), all = getRecs();
   $('recCount').textContent = all.length;
   const withK = all.map(r => { const c = stateCalc(r); return {r, R:resOf(c)}; });
