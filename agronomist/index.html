@@ -76,7 +76,7 @@ footer b{color:var(--g2)}
 .rec .b{display:flex;gap:8px;margin-top:8px}
 .rec .b button{flex:1;min-height:42px;font-weight:700;font-size:16px}
 .rec .op{background:var(--g);color:#fff} .rec .dl{background:var(--rl);color:var(--r);flex:0 0 70px!important}
-#recView,#dashView{display:none}
+#recView,#dashView,#farmView{display:none}
 
 #meView{display:none;position:fixed;inset:0;background:#000a;z-index:80;align-items:center;justify-content:center;padding:16px}
 #meView .card{max-width:420px;width:100%}
@@ -84,6 +84,29 @@ footer b{color:var(--g2)}
 .meline button{background:var(--gl);border:1.5px solid var(--gb);color:var(--g2);font-weight:800;min-height:34px;padding:0 10px;font-size:14px}
 .tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--gb);font-size:14px;font-weight:700}
 .tm select{font:inherit;font-size:14px;min-height:40px;border:1.5px solid #b5d4bf;border-radius:8px;background:#fff}
+.fhead .fn1{font-size:22px;font-weight:800;color:var(--g2);line-height:1.25}
+.fhead .fn2{font-size:16px;margin-top:2px}
+.fhead .fn3{font-size:14px;color:var(--m);margin-top:2px}
+.fb2{display:flex;gap:8px;margin-top:10px}
+.fb2 a{flex:1;text-align:center;text-decoration:none;font-weight:800;border-radius:10px;padding:10px 6px;font-size:15px}
+.fb2 a.call{background:#e3f2fd;color:#1565c0} .fb2 a.wapp{background:#dcf8c6;color:#14532d}
+.card.focus{border:2px solid var(--g)}
+.pill{font-size:13px;font-weight:800;padding:3px 10px;border-radius:12px;white-space:nowrap}
+.pill.r{background:var(--rl);color:var(--r)} .pill.o{background:#fff4d6;color:#8a5a00} .pill.g{background:var(--gl);color:var(--g2)} .pill.n{background:#eee;color:#666}
+.ptab{margin-top:10px;border:1px solid var(--gb);border-radius:10px;overflow:hidden;font-size:13px}
+.pt{display:grid;grid-template-columns:1.6fr .9fr .9fr .9fr .95fr .95fr;gap:4px;padding:7px 6px;border-top:1px solid var(--gb);align-items:start}
+.pt span{text-align:right} .pt span:first-child{text-align:left}
+.pt small{display:block;font-size:11px;color:var(--m);font-weight:400;word-break:break-word}
+.pt.h{background:var(--gl);font-weight:800;border-top:0;color:var(--g2)}
+.pt.t{background:#f6fbf7;font-weight:800}
+.pt.rem{opacity:.55;text-decoration:line-through} .pt.pend{background:#fffaf0}
+.pt .red{color:var(--r);font-weight:800} .pt .grn{color:var(--g2);font-weight:800}
+.pbg{margin-top:-2px} .pbg input{min-height:44px}
+.pbg .pr{font-size:12px;font-weight:800;width:auto;min-width:60px;text-align:left;line-height:1.2}
+.pbg .pr.red{color:var(--r)} .pbg .pr.grn{color:var(--g2)}
+.pnm{font-size:12px;color:var(--m);margin:-2px 0 6px 4px;word-break:break-word}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:700;margin:10px 0;line-height:1.35}
+.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
 .fl{border:1px solid var(--gb);border-radius:10px;padding:8px 10px;margin-top:8px;background:#fff}
 .fl .fn{font-weight:800;font-size:16px;word-break:break-all}
 .fl .fs{font-size:13px;color:var(--m)}
@@ -246,6 +269,10 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
   <div id="recList"></div>
   <button class="out" id="recBack">← હિસાબ પર પાછા</button>
 </div>
+<div id="farmView">
+  <button class="out" id="farmBack" style="margin:0 0 10px">← પાછા</button>
+  <div id="farmBody"></div>
+</div>
 <div id="dashView">
   <div class="card">
     <h2>📊 ડેશબોર્ડ <small id="dashMeta" style="font-size:13px;color:var(--m);font-weight:400"></small></h2>
@@ -292,6 +319,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
       <div><label>વધુમાં વધુ</label><input id="sMax" inputmode="decimal"><div class="stdv" id="sMaxV"></div></div>
     </div>
     <p class="hint" style="margin:6px 0 0">ઉપરના આંકડા બેગ પ્રતિ <b>એકર</b> છે; નીચે વીઘા પ્રમાણે દેખાય છે.</p>
+    <label class="chk"><input type="checkbox" id="rotDed"> <span>રોટેજ (ખરાબ) બેગ "વાવેતરમાં ગયેલી બેગ" માંથી બાદ કરવી<br><small style="font-weight:400;color:var(--m)">ટિક કાઢો તો રોટેજ બેગ નોંધાશે, પણ Actual Sowing માંથી બાદ નહીં થાય. રિટર્ન / ડિસ્કાર્ડ હંમેશાં બાદ થાય છે.</small></span></label>
     <button class="out" id="stdReset" style="min-height:42px;font-size:15px">મૂળ ધોરણ (21 / 25 / 30) પાછું લાવો</button>
   </details>
 </div>
@@ -316,6 +344,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
   <div id="badList"></div>
   <div id="adjSum" style="margin-top:6px"></div>
   <div class="row big"><span>વાવેતરમાં ગયેલી બેગ</span><span class="v" id="tNet">0</span></div>
+  <div id="plotBagNote"></div>
 </div>
 
 <div class="card">
@@ -366,7 +395,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 22</footer>
+<footer>Developed by <b>NNB</b> · Version 23</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -385,19 +414,20 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 (function(){
 'use strict';
 const ROLE = 'agronomist';
-const DEF_STD = {min:21, ideal:25, max:30}, SKEY = 'batata_std_v1';
+const DEF_STD = {min:21, ideal:25, max:30}, SKEY = 'batata_std_v1', RDKEY = 'batata_rotded_v1';
+let ROT_DED = true; try{ ROT_DED = localStorage.getItem(RDKEY) !== '0'; }catch(e){}
 let MIN = 21, IDEAL = 25, MAX = 30;   // બેગ પ્રતિ એકર (બદલી શકાય)
 function loadStd(){ try{ let o = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (o && o.min === 21 && o.ideal === 25 && o.max === 28){ localStorage.removeItem(SKEY); o = null; }
   if (o && o.min > 0 && o.max >= o.min){ MIN = o.min; IDEAL = o.ideal; MAX = o.max; } }catch(e){} }
 loadStd();
 let unit, fUnit, plots, bagsL, badL, seq, curId = null, RES = {};
-const newPlot = (o) => Object.assign({id:++seq, v:'', s:'ok', n:'', b:'', u:''}, o || {});
+const newPlot = (o) => Object.assign({id:++seq, v:'', s:'ok', n:'', b:'', u:'', nm:'', bg:'', x:null}, o || {});
 const GUNTHA_PER_ACRE = 40;
 const UN = {a:'એકર', v:'વીઘા', g:'ગુંઠા'};
 // કોઈ પણ માપને મુખ્ય માપ (ઉપર પસંદ કરેલું) માં ફેરવો
 function toAcre(n, u, ratio){ return u === 'v' ? n / ratio : u === 'g' ? n / GUNTHA_PER_ACRE : n; }
 function toMain(n, u, ratio, mainU){ const a = toAcre(n, u || mainU, ratio); return mainU === 'v' ? a * ratio : a; }
-const newAdj = (t, o) => Object.assign({id:++seq, t:t || 'bad', r:'', v:'', oc:'', on:'', ov:''}, o || {});
+const newAdj = (t, o) => Object.assign({id:++seq, t:t || 'bad', r:'', v:'', oc:'', on:'', ov:'', om:''}, o || {});
 const $ = id => document.getElementById(id);
 
 function num(el){
@@ -421,6 +451,8 @@ function renderPlots(){
       <button class="del" data-del="${p.id}" aria-label="કાઢો">✕</button>
     </div>
     <div class="conv2" data-cv="${p.id}"></div>
+    ${p.nm ? `<div class="pnm">📍 ${esc(p.nm)}${p.x && p.x.date ? ' · 📅 ' + esc(p.x.date) : ''}</div>` : ''}
+    ${p.s !== 'rem' ? `<div class="plot pbg"><span class="nm nm2">વાવેલી બેગ</span><input inputmode="decimal" data-pid="${p.id}" data-pf="bg" value="${esc(p.bg)}" placeholder="(વૈકલ્પિક)"><span class="u pr" data-pr="${p.id}"></span></div>` : ''}
     <div class="pst">${Object.keys(PST).map(k => `<button class="${k}${p.s === k ? ' on' : ''}" data-ps="${k}" data-pid="${p.id}">${PST[k]}</button>`).join('')}</div>
     ${p.s === 'pend' ? '<p class="phint pend">અંદાજિત જમીન લખો — કુલમાં ગણાશે, પણ હિસાબ અંદાજિત ગણાશે.</p>' : ''}
     ${p.s === 'rem' ? `<p class="phint rem">આ પ્લોટની જમીન કુલમાંથી બાદ થશે. આ પ્લોટની બેગ લખો — તે પણ બાદ થશે.</p>
@@ -468,8 +500,9 @@ function renderBad(){
         <button class="del" data-xdel="${p.id}" aria-label="કાઢો">✕</button>
       </div>
       ${ISGT(p.t) ? `<div class="lab">${p.t === 'give' ? 'કયા ખેડૂતને આપી?' : 'કયા ખેડૂત પાસેથી લીધી?'} *</div>
-        <input class="sm" inputmode="numeric" data-eid="${p.id}" data-f="oc" value="${esc(p.oc)}" placeholder="Farmer Code">
+        <input class="sm" data-eid="${p.id}" data-f="oc" value="${esc(p.oc)}" placeholder="Farmer Code (હોય તો)">
         <input class="sm" data-eid="${p.id}" data-f="on" value="${esc(p.on)}" placeholder="ખેડૂતનું નામ">
+        <input class="sm" inputmode="tel" data-eid="${p.id}" data-f="om" value="${esc(p.om)}" placeholder="મોબાઇલ (વૈકલ્પિક — કોડ ન હોય તો ઉપયોગી)">
         <input class="sm" list="villList" data-eid="${p.id}" data-f="ov" value="${esc(p.ov)}" placeholder="ગામ">` : ''}
       ${!ISGT(p.t) ? `<div class="lab">${p.t === 'bad' ? 'કારણ *' : 'કારણ (વૈકલ્પિક)'}</div>
       <input class="sm" data-eid="${p.id}" data-f="r" value="${esc(p.r)}" placeholder="${APH[p.t]}">` : ''}
@@ -495,12 +528,17 @@ function calc(){
   const ratio = num($('ratio'));
   const okRatio = ratio > 0;
   $('ratio').classList.toggle('bad', !okRatio);
-  let land = 0, landP = 0, landR = 0, nPend = 0, nRem = 0, remBags = 0;
+  let land = 0, landP = 0, landR = 0, nPend = 0, nRem = 0, remBags = 0, plotBg = 0;
   document.querySelectorAll('#plots input[data-id]').forEach(el => {
     const p = plots.find(x => x.id == el.dataset.id), raw = num(el), pu = (p && p.u) || unit;
     const n = okRatio ? toMain(raw, pu, ratio, unit) : raw;
     const cv = document.querySelector('[data-cv="' + el.dataset.id + '"]');
     if (cv) cv.textContent = (pu !== unit && raw > 0 && okRatio) ? '= ' + f(n) + ' ' + uName() + (unit === 'a' ? '' : ' (' + f(toAcre(raw, pu, ratio)) + ' એકર)') : (pu === 'g' && raw > 0 && okRatio ? '= ' + f(toAcre(raw, pu, ratio)) + ' એકર' : '');
+    const prEl = document.querySelector('[data-pr="' + el.dataset.id + '"]');
+    if (prEl && p){ const ac = okRatio ? toAcre(raw, pu, ratio) : 0, bg = numS(p.bg), rt = bg && ac ? bg / ac : null;
+      prEl.textContent = rt == null ? '' : f(rt) + '/એકર ' + f(rt / ratio) + '/વીઘા';
+      prEl.className = 'u pr ' + (rt == null ? '' : (Number(rt.toFixed(2)) < MIN || Number(rt.toFixed(2)) > MAX ? 'red' : 'grn'));
+      if (p.s !== 'rem') plotBg += bg; }
     if (p && p.s === 'rem'){ landR += n; nRem++; }
     else { land += n; if (p && p.s === 'pend'){ landP += n; nPend++; } }
   });
@@ -516,10 +554,10 @@ function calc(){
   const AS = {bad:0, ret:0, dis:0, cul:0, give:0, take:0};
   document.querySelectorAll('#badList input[data-f="v"]').forEach(el => { const p = badL.find(x => x.id == el.dataset.eid); if (p) AS[p.t] += num(el); });
   const bad = AS.bad, ret = AS.ret, dis = AS.dis, cul = AS.cul, give = AS.give, take = AS.take;
-  const rawNet = gross - bad - ret - dis - cul - give + take - remBags;
+  const rawNet = gross - (ROT_DED ? bad : 0) - ret - dis - cul - give + take - remBags;
   const overBad = rawNet < 0;
   const sr = [];
-  if (bad) sr.push(`<div class="sumrow"><span>➖ ખરાબ / રોટેજ</span><b class="m">− ${f(bad)}</b></div>`);
+  if (bad) sr.push(ROT_DED ? `<div class="sumrow"><span>➖ ખરાબ / રોટેજ</span><b class="m">− ${f(bad)}</b></div>` : `<div class="sumrow"><span>ખરાબ / રોટેજ <small>(સેટિંગ: બાદ નથી)</small></span><b>(${f(bad)})</b></div>`);
   if (ret) sr.push(`<div class="sumrow"><span>➖ રિટર્ન (Return)</span><b class="m">− ${f(ret)}</b></div>`);
   if (dis) sr.push(`<div class="sumrow"><span>➖ ડિસ્કાર્ડ (Discard)</span><b class="m">− ${f(dis)}</b></div>`);
   if (cul) sr.push(`<div class="sumrow"><span>➖ Cultivation</span><b class="m">− ${f(cul)}</b></div>`);
@@ -530,6 +568,7 @@ function calc(){
   let bags = Math.max(0, rawNet);
   $('tNet').textContent = f(bags);
   $('tNet').classList.toggle('red', overBad);
+  $('plotBagNote').innerHTML = plotBg ? `<div class="sumrow"><span>પ્લોટ પ્રમાણે લખેલી વાવેલી બેગ</span><b>${f(plotBg)}</b></div>` + (Math.abs(plotBg - Math.max(0, rawNet)) > 0.5 ? `<p class="phint pend">⚠️ પ્લોટ પ્રમાણેની બેગ (${f(plotBg)}) અને વાવેતરમાં ગયેલી બેગ (${f(Math.max(0, rawNet))}) માં ફરક છે.</p>` : '') : '';
   if (overBad) bags = 0;
 
   let tA = null, tV = null;
@@ -696,10 +735,10 @@ function boxInfo(id){
 function collect(){
   const vals = sel => Array.from(document.querySelectorAll(sel)).map(el => el.value.trim());
   const ratioN = num($('ratio')) || 1.75;
-  const pl = plots.map((p, i) => { const pu = p.u || unit, v = String(p.v).trim(); return {n:'પ્લોટ ' + (i + 1), v, s:p.s, nt:String(p.n || '').trim(), b:String(p.b || '').trim(), un:UN[pu], conv:pu !== unit && v ? ' (= ' + f(toMain(numS(v), pu, ratioN, unit)) + ' ' + uName() + ')' : ''}; }).filter(x => (x.v !== '' && Number(x.v) !== 0) || x.s !== 'ok');
+  const pl = plots.map((p, i) => { const pu = p.u || unit, v = String(p.v).trim(); return {n:'પ્લોટ ' + (i + 1), v, s:p.s, nt:String(p.n || '').trim(), b:String(p.b || '').trim(), bg:String(p.bg || '').trim(), un:UN[pu], conv:pu !== unit && v ? ' (= ' + f(toMain(numS(v), pu, ratioN, unit)) + ' ' + uName() + ')' : ''}; }).filter(x => (x.v !== '' && Number(x.v) !== 0) || x.s !== 'ok');
   const bg = vals('#bagList input').map((v, i) => ({n:ordGu(i), v})).filter(x => x.v !== '' && Number(x.v) !== 0);
   const tr = v => String(v || '').trim();
-  const bd = badL.filter(x => tr(x.v) !== '' && Number(x.v) !== 0).map(x => ({t:x.t, r:tr(x.r), v:tr(x.v), oc:tr(x.oc), on:tr(x.on), ov:tr(x.ov)}));
+  const bd = badL.filter(x => tr(x.v) !== '' && Number(x.v) !== 0).map(x => ({t:x.t, r:tr(x.r), v:tr(x.v), oc:tr(x.oc), on:tr(x.on), ov:tr(x.ov), om:tr(x.om)}));
   return {name:$('fname').value.trim(), code:codeVal(), vill:$('fvill').value.trim(), variety:$('fvar').value.trim(), vendor:$('fvend').value.trim(), bd, sub:$('subby').value.trim(), reason:finalReason(), key:window.__key,
     pl, bg, st:boxInfo('status'), fst:boxInfo('fst'), fcmp:boxInfo('fcmp'), fUnitName:fUnit === 'v' ? 'વીઘા' : 'એકર', date:today()};
 }
@@ -719,8 +758,7 @@ function validate(){
     if (!has){ if (ISGT(a.t) && (tr(a.oc) || tr(a.on))) return flag(document.querySelector('[data-eid="' + a.id + '"][data-f="v"]'), 'કેટલી બેગ આપી/લીધી તે લખો'); continue; }
     if (ISGT(a.t)){
       const lab = a.t === 'give' ? 'જે ખેડૂતને બેગ આપી' : 'જે ખેડૂત પાસેથી બેગ લીધી';
-      for (const [k, m] of [['oc','Farmer Code'],['on','નામ'],['ov','ગામ']])
-        if (!tr(a[k])) return flag(document.querySelector('[data-eid="' + a.id + '"][data-f="' + k + '"]'), lab + ' તેનું ' + m + ' લખો');
+      if (!tr(a.oc) && !tr(a.on)) return flag(document.querySelector('[data-eid="' + a.id + '"][data-f="on"]'), lab + ' તેનું નામ અથવા Farmer Code લખો');
     }
     if (a.t === 'bad' && !tr(a.r)) return flag(document.querySelector('[data-eid="' + a.id + '"][data-f="r"]'), 'બેગમાં ફેરફારનું કારણ લખો');
   }
@@ -747,7 +785,7 @@ function shareText(){
   d.pl.forEach(x => {
     if (x.s === 'pend') L.push(`${x.n}: ${x.v} ${x.un}${x.conv} ⏳ માપવાનો બાકી (અંદાજ)`);
     else if (x.s === 'rem') L.push(`${x.n}: ${x.v || 0} ${x.un}${x.conv} ✖ દૂર કર્યો (${x.b || 0} બેગ બાદ)`);
-    else L.push(`${x.n}: ${x.v} ${x.un}${x.conv}`);
+    else L.push(`${x.n}: ${x.v} ${x.un}${x.conv}${x.bg ? ' — ' + x.bg + ' બેગ' : ''}`);
     if (x.s !== 'ok' && x.nt) L.push(`   નોંધ: ${x.nt}`);
   });
   L.push(`કુલ જમીન (હિસાબમાં): *${f(RES.tA)} એકર* (${f(RES.tV)} વીઘા)`);
@@ -762,9 +800,10 @@ function shareText(){
     L.push('*➕➖ બેગમાં ફેરફાર*');
     d.bd.forEach(x => {
       L.push(`${ATY[x.t]}: *${x.t === 'take' ? '+' : '−'} ${x.v} બેગ*`);
-      if (ISGT(x.t)) L.push(`   ખેડૂત: ${x.oc} · ${x.on} · ${x.ov}`);
+      if (ISGT(x.t)) L.push('   ખેડૂત: ' + [x.oc, x.on, x.ov, x.om ? '📞 ' + x.om : ''].filter(Boolean).join(' · '));
       if (!ISGT(x.t) && x.r) L.push(`   કારણ: ${x.r}`);
     });
+    if (RES.bad && !ROT_DED) L.push('ℹ️ રોટેજ બેગ વાવેતરમાંથી બાદ કરી નથી');
     if (RES.remBags) L.push(`➖ દૂર કરેલ પ્લોટની બેગ: *− ${f(RES.remBags)} બેગ*`);
     L.push('');
     L.push(`વાવેતરમાં ગયેલી બેગ: *${f(RES.bags)}*`);
@@ -824,7 +863,7 @@ function makeImage(){
   d.pl.forEach(p => {
     if (p.s === 'pend') row(p.n + '  ⏳ બાકી (અંદાજ)', p.v + ' ' + p.un + p.conv, {c:'#8a5a00'});
     else if (p.s === 'rem') row(p.n + '  ✖ દૂર (' + (p.b || 0) + ' બેગ બાદ)', (p.v || 0) + ' ' + p.un + p.conv, {c:'#c62828'});
-    else row(p.n, p.v + ' ' + p.un + p.conv);
+    else row(p.n + (p.bg ? ' (' + p.bg + ' બેગ)' : ''), p.v + ' ' + p.un + p.conv);
     if (p.s !== 'ok' && p.nt) sub('નોંધ: ' + p.nt);
   });
   row('કુલ જમીન (હિસાબમાં)', f(RES.tA) + ' એકર (' + f(RES.tV) + ' વીઘા)', {vsz:36});
@@ -837,7 +876,7 @@ function makeImage(){
     d.bd.forEach(b => {
       const plus = b.t === 'take';
       row(ATY[b.t], (plus ? '+ ' : '− ') + b.v + ' બેગ', {c:plus ? '#145c2c' : '#c62828'});
-      if (ISGT(b.t)) sub('ખેડૂત: ' + b.oc + ' · ' + b.on + ' · ' + b.ov);
+      if (ISGT(b.t)) sub('ખેડૂત: ' + [b.oc, b.on, b.ov, b.om ? '📞 ' + b.om : ''].filter(Boolean).join(' · '));
       if (!ISGT(b.t) && b.r) sub('કારણ: ' + b.r);
     });
     if (RES.remBags) row('➖ દૂર કરેલ પ્લોટની બેગ', '− ' + f(RES.remBags) + ' બેગ', {c:'#c62828'});
@@ -914,7 +953,12 @@ $('subby').addEventListener('input', () => { try{ localStorage.setItem(SUBKEY, $
 /* ---------- ધોરણ ---------- */
 $('stdBtn').addEventListener('click', () => { if (typeof showView === 'function') showView('calc'); const b = $('stdBox'); b.open = true; setTimeout(() => b.scrollIntoView({block:'center', behavior:'smooth'}), 60); });
 if (!/^https?:/.test(location.protocol)) $('homeBtn').style.display = 'none';
+$('rotDed').addEventListener('change', e => {
+  ROT_DED = e.target.checked; try{ localStorage.setItem(RDKEY, ROT_DED ? '1' : '0'); }catch(e){}
+  calc(); toast(ROT_DED ? 'રોટેજ બેગ હવે વાવેતરમાંથી બાદ થશે' : 'રોટેજ બેગ હવે વાવેતરમાંથી બાદ નહીં થાય');
+});
 function showStd(){
+  $('rotDed').checked = ROT_DED;
   $('sMin').value = MIN; $('sIdeal').value = IDEAL; $('sMax').value = MAX; stdHints();
 }
 function stdHints(){
@@ -1084,7 +1128,7 @@ function stateCalc(s){
   const A = {bad:0, ret:0, dis:0, cul:0, give:0, take:0};
   (s.bad || []).forEach(b => { const t = b.t || 'bad'; if (t in A) A[t] += numS(b.v); });
   const actual = gross + A.take - A.give;
-  const net = actual - A.bad - A.ret - A.dis - A.cul - remBags;
+  const net = actual - (ROT_DED ? A.bad : 0) - A.ret - A.dis - A.cul - remBags;
   const tA = toA(land), tV = unit === 'v' ? land : land * ratio, sow = Math.max(0, net);
   const pA = tA > 0 && sow > 0 ? sow / tA : null, pV = tV > 0 && sow > 0 ? sow / tV : null;
   const rp = pA == null ? null : Number(pA.toFixed(2));
@@ -1167,6 +1211,179 @@ const hnorm = v => String(v == null ? '' : v).toLowerCase().replace(/[\s._\-\/()
 const colL = i => { let s = ''; i++; while (i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
 let MAP = null;   // {rows, hi, C, pFrom, pTo}
 
+/* ---------- Excel: બધી Sheet વાંચો ---------- */
+async function readBook(file){
+  const z = await unzip(await file.arrayBuffer());
+  const P = t => new DOMParser().parseFromString(t, 'application/xml');
+  const all = (doc, tag) => Array.from(doc.getElementsByTagNameNS('*', tag));
+  const ss = z['xl/sharedStrings.xml'] ? all(P(await unzipText(z['xl/sharedStrings.xml'])), 'si').map(si => all(si, 't').map(t => t.textContent).join('')) : [];
+  let list = [];
+  try{
+    const wb = P(await unzipText(z['xl/workbook.xml']));
+    const rels = P(await unzipText(z['xl/_rels/workbook.xml.rels']));
+    all(wb, 'sheet').forEach(sh => {
+      const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      const rel = all(rels, 'Relationship').find(r => r.getAttribute('Id') === rid);
+      if (!rel) return;
+      let t = rel.getAttribute('Target').replace(/^\//, ''); if (!t.startsWith('xl/')) t = 'xl/' + t;
+      if (z[t]) list.push({name:sh.getAttribute('name') || t, path:t});
+    });
+  }catch(e){}
+  if (!list.length) list = Object.keys(z).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort().map((k, i) => ({name:'Sheet' + (i + 1), path:k}));
+  const out = [];
+  for (const s of list){
+    const sh = P(await unzipText(z[s.path])), rows = [];
+    all(sh, 'row').forEach(r => {
+      const ri = parseInt(r.getAttribute('r'), 10) - 1, arr = [];
+      all(r, 'c').forEach((c, k) => {
+        const ref = c.getAttribute('r') || '', letters = (ref.match(/^[A-Z]+/) || [''])[0];
+        let ci = k; if (letters){ ci = 0; for (const ch of letters) ci = ci * 26 + ch.charCodeAt(0) - 64; ci--; }
+        const t = c.getAttribute('t'), vEl = all(c, 'v')[0];
+        let val = '';
+        if (t === 's') val = ss[parseInt(vEl ? vEl.textContent : '0', 10)] || '';
+        else if (t === 'inlineStr') val = all(c, 't').map(x => x.textContent).join('');
+        else if (vEl) val = t === 'str' || t === 'b' || t === 'e' ? vEl.textContent : (isNaN(+vEl.textContent) ? vEl.textContent : +vEl.textContent);
+        arr[ci] = val;
+      });
+      rows[isNaN(ri) ? rows.length : ri] = arr;
+    });
+    out.push({name:s.name, rows:rows.filter(Boolean).map(r => r || [])});
+  }
+  return out;
+}
+
+/* ---------- Cropin: એક લાઇન = એક પ્લોટ ---------- */
+const PFIELDS = [
+  ['code', 'Farmer Code *', ['farmercode', 'fcode', 'code']],
+  ['name', 'ખેડૂતનું નામ', ['farmername', 'farmer', 'name']],
+  ['vill', 'ગામ', ['village', 'villagename']],
+  ['mob', 'Mobile No.', ['mobileno', 'mobile', 'mobilenumber', 'farmermobile']],
+  ['vendor', 'Vendor (Contractor)', ['contractor', 'vendor', 'vendorname']],
+  ['variety', 'Variety (જાત)', ['variety', 'varietyname']],
+  ['agr', 'Agronomist (Data Captured By)', ['datacapturedby', 'datacollectedby', 'fieldstaffs', 'fieldstaff', 'agronomist']],
+  ['pname', 'પ્લોટનું નામ', ['croppableareaname', 'plotname']],
+  ['area', 'પ્લોટ એકર *', ['croppableareaauditarea', 'areaaudit', 'croppableareaauditedarea', 'area', 'acre']],
+  ['date', 'વાવેતર તારીખ', ['sowingpruningdate', 'plantingdate', 'croppableareasowingdate', 'sowingdate']],
+  ['tot', 'Total Bags (આવેલી)', ['totalbagsoffarmer', 'totalbags', 'bags']],
+  ['act', 'Actual Sowing Bag (પ્લોટ)', ['actualsowingbag', 'actualsowingbags']],
+  ['left', 'વાવેતર પછી બાકી બેગ → Return', ['noofbagsleftafterplanting', 'bagsleft']],
+  ['rot', 'Rotten Bags', ['rottenbags', 'rottage', 'rotten']],
+  ['oth', 'Other Bag → Discard', ['otherbag']],
+  ['othx', 'Other (કારણ)', ['otherspecify']],
+  ['take', 'Total Take Bag', ['totaltakebag', 'takebags']],
+  ['give', 'Total Given Bag', ['totalgivenbag', 'givebags']],
+  ['tkc', 'Take: Farmer Code', ['takefarmercodeifibffarmer', 'ifibffarmerfarmercode']],
+  ['tkn', 'Take: નામ', ['iftakeotherfarmername']],
+  ['tkm', 'Take: મોબાઇલ', ['iftakefarmermobilenumber']],
+  ['tkv', 'Take: ગામ', ['iftakefarmervillagename']],
+  ['gvc', 'Give: Farmer Code', ['givefarmercodeifibffarmer']],
+  ['gvn', 'Give: નામ', ['ifgiveotherfarmername']],
+  ['gvm', 'Give: મોબાઇલ', ['ifgivefarmermobilenumber']],
+  ['gvv', 'Give: ગામ', ['ifgivefarmervillagename']],
+  ['bed', 'Bed Size', ['bedsize']],
+  ['depth', 'Seed depth', ['seeddepthinch', 'seeddepth']],
+  ['tuber', 'Average Tuber Count', ['averagetubercount']],
+  ['crop', 'Crop type', ['croptype']],
+  ['rem', 'Remark', ['remark', 'remarks']]
+];
+const PLOT_SIG = ['croppableareaname', 'actualsowingbag', 'totalbagsoffarmer', 'croppableareaauditarea', 'areaaudit'];
+function detectMode(rows, hi){ const H = (rows[hi] || []).map(hnorm); return H.some(h => PLOT_SIG.includes(h)) ? 'plot' : 'row'; }
+function fieldsOf(mode){ return mode === 'plot' ? PFIELDS : MFIELDS; }
+function sheetScore(rows){
+  if (!rows.length) return -1;
+  const hi = guessHeader(rows), mode = detectMode(rows, hi), g = guessMap(rows, hi, mode);
+  return Object.values(g.C).filter(i => i >= 0).length * 1000 + rows.length;
+}
+const nullish = v => { const s = String(v == null ? '' : v).trim(); return /^(null|na|n\/a|-|none|nil)$/i.test(s) ? '' : s; };
+const cleanName = v => nullish(v).replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+const fvCode = v => { const s = nullish(v).replace(/\s+/g, '').toUpperCase(); return /^\d{5,}$/.test(s) ? 'FV' + s : s; };
+function fmtD(v){
+  if (v == null || v === '') return '';
+  if (typeof v === 'number' && v > 20000){ const d = new Date(Math.round((v - 25569) * 864e5)); return pad2d(d.getUTCDate()) + '/' + pad2d(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); }
+  return nullish(v);
+}
+const pad2d = n => String(n).padStart(2, '0');
+
+function applyPlotImport(){
+  const {rows, hi, C} = MAP;
+  const has = k => C[k] >= 0;
+  const g = (r, i) => (i < 0 || r[i] == null) ? '' : r[i];
+  const gs = (r, i) => String(g(r, i)).trim();
+  if (!has('area')){ toast('પ્લોટ એકર ની કૉલમ પસંદ કરો'); return; }
+  const data = rows.slice(hi + 1).filter(r => gs(r, C.code));
+  if (!data.length){ toast('ફાઇલમાં કોઈ ખેડૂત મળ્યો નહીં'); return; }
+  const recs = getRecs(), who = {};
+  data.forEach(r => { const K = fvCode(g(r, C.code)); if (!who[K]) who[K] = {name:nullish(g(r, C.name)), vill:nullish(g(r, C.vill))}; });
+  recs.forEach(x => { const K = String(x.code || '').toUpperCase(); if (!who[K] || !who[K].name) who[K] = {name:x.name, vill:x.vill}; });
+  // ખેડૂત + જાત પ્રમાણે ભેગું
+  const groups = new Map();
+  data.forEach(r => {
+    const code = fvCode(g(r, C.code)), variety = nullish(g(r, C.variety)).toUpperCase();
+    const k = code + '|' + variety;
+    if (!groups.has(k)) groups.set(k, {code, variety, rows:[]});
+    groups.get(k).rows.push(r);
+  });
+  const occ = {}, plan = [];
+  let nNew = 0, nUpd = 0;
+  const pickFirst = (rs, k) => { for (const r of rs){ const v = k === 'agr' ? cleanName(g(r, C[k])) : nullish(g(r, C[k])); if (v) return v; } return ''; };
+  for (const grp of groups.values()){
+    const rs = grp.rows;
+    let ei = recs.findIndex(x => recKey(x) === recKey({code:grp.code, variety:grp.variety}));
+    if (ei < 0 && !grp.variety){
+      const same = recs.map((x, j) => [x, j]).filter(([x]) => String(x.code || '').toUpperCase() === grp.code);
+      const nth = occ[grp.code] = (occ[grp.code] || 0) + 1; if (same.length >= nth) ei = same[nth - 1][1];
+    }
+    const old = ei >= 0 ? recs[ei] : null;
+    const st = old ? JSON.parse(JSON.stringify(old)) : {unit:'a', ratio:'1.75', fUnit:'v', farm:'', reason:'', code:grp.code};
+    [['name', 'name'], ['vill', 'vill'], ['mob', 'mobile'], ['vendor', 'vendor'], ['agr', 'sub']].forEach(([k, f2]) => { if (has(k)){ const v = pickFirst(rs, k); if (v) st[f2] = v; } });
+    if (grp.variety) st.variety = grp.variety;
+    st.code = old ? old.code : grp.code;
+    // પ્લોટ: દરેક લાઇન એક પ્લોટ
+    st.unit = 'a';
+    st.plots = rs.map(r => ({v:String(r2(numS(g(r, C.area)))), s:'ok', n:'', b:'', u:'', nm:nullish(g(r, C.pname)),
+      bg:has('act') && nullish(g(r, C.act)) !== '' ? String(numS(g(r, C.act))) : '',
+      x:{date:fmtD(g(r, C.date)), bed:nullish(g(r, C.bed)), depth:nullish(g(r, C.depth)), tuber:numS(g(r, C.tuber)) ? String(r2(numS(g(r, C.tuber)))) : '', crop:nullish(g(r, C.crop))}}));
+    // બેગ અને ફેરફાર
+    const sum = k => rs.reduce((t, r) => t + (has(k) ? numS(g(r, C[k])) : 0), 0);
+    const tot = sum('tot');
+    if (has('tot')) st.bags = [tot ? String(tot) : ''];
+    const adjs = [], oldA = (old && old.bad) || [];
+    const keepR = t => { const p = oldA.find(a => a.t === t); return p ? p.r || '' : ''; };
+    if (sum('rot')) adjs.push({t:'bad', v:String(sum('rot')), r:keepR('bad') || 'Rotten Bags (Cropin)', oc:'', on:'', ov:'', om:''});
+    if (sum('left')) adjs.push({t:'ret', v:String(sum('left')), r:keepR('ret') || 'વાવેતર પછી બાકી બેગ', oc:'', on:'', ov:'', om:''});
+    if (sum('oth')) adjs.push({t:'dis', v:String(sum('oth')), r:[...new Set(rs.map(r => nullish(g(r, C.othx))).filter(Boolean))].join(', ') || keepR('dis') || 'Other', oc:'', on:'', ov:'', om:''});
+    rs.forEach(r => {
+      [['take', 'tkc', 'tkn', 'tkm', 'tkv'], ['give', 'gvc', 'gvn', 'gvm', 'gvv']].forEach(([t, kc, kn, km, kv]) => {
+        const v = has(t) ? numS(g(r, C[t])) : 0; if (!v) return;
+        const oc = has(kc) ? fvCode(g(r, C[kc])) : '', w = who[oc] || {};
+        adjs.push({t, v:String(v), r:'', oc, on:(has(kn) && nullish(g(r, C[kn]))) || w.name || '', om:has(km) ? nullish(g(r, C[km])) : '', ov:(has(kv) && nullish(g(r, C[kv]))) || w.vill || ''});
+      });
+    });
+    const typesInFile = ['rot', 'left', 'oth', 'take', 'give'].filter(has).map(k => ({rot:'bad', left:'ret', oth:'dis', take:'take', give:'give'}[k]));
+    oldA.forEach(a => { if (!typesInFile.includes(a.t)) adjs.push(a); });
+    st.bad = adjs;
+    if (has('rem')){ const rm = [...new Set(rs.map(r => nullish(g(r, C.rem))).filter(Boolean))].join(' / '); if (rm) st.reason = rm; }
+    plan.push({ei, st});
+    if (old) nUpd++; else nNew++;
+  }
+  const fid = 'f' + Date.now().toString(36), fname = MAP.name || 'Excel';
+  const agrs = {}; if (has('agr')) data.forEach(r => { const a = cleanName(g(r, C.agr)); if (a) agrs[a] = (agrs[a] || 0) + 1; });
+  if (!confirm('ફાઇલ: ' + fname + ' (Cropin — દરેક લાઇન એક પ્લોટ)\n' + data.length + ' પ્લોટ → ' + plan.length + ' ખેડૂત+જાત રેકોર્ડ.\n' + nNew + ' નવા ઉમેરાશે, ' + nUpd + ' જૂના રેકોર્ડમાં પ્લોટ અને બેગ ફાઇલ પ્રમાણે થશે.\nઆગળ વધવું છે?')) return;
+  const when = nowStr() + ' (Cropin)', base = Date.now() * 1000;
+  plan.forEach(({ei, st}, n) => {
+    st.fileName = fname; st.fileId = fid; if (ei < 0) st.fileNew = fid;
+    st.src = 'excel'; st.savedAt = when; st.ts = Date.now(); if (st.ord == null) st.ord = base + n;
+    st.res = resOf(stateCalc(st));
+    if (ei >= 0){ st.id = recs[ei].id; st.created = recs[ei].created || recs[ei].savedAt; recs[ei] = st; }
+    else { st.id = 'r' + Date.now().toString(36) + n.toString(36) + Math.random().toString(36).slice(2, 5); st.created = when; recs.push(st); }
+  });
+  if (!putRecs(recs)) return;
+  const FL = getFiles(); FL.unshift({id:fid, name:fname, at:nowStr(), lines:data.length, nNew, nUpd, agr:Object.entries(agrs).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 4)}); putFiles(FL);
+  closeMapper(); fillVillages(); recFile = fid; renderRecs();
+  toast('✓ ' + fname + ': ' + data.length + ' પ્લોટ → ' + nNew + ' નવા, ' + nUpd + ' અપડેટ');
+  setTimeout(nextFile, 400);
+}
+
 function guessHeader(rows){
   const fc = rows.findIndex(r => r && r.some(v => hnorm(v) === 'farmercode'));
   if (fc >= 0) return fc;
@@ -1174,12 +1391,13 @@ function guessHeader(rows){
   rows.slice(0, 15).forEach((r, i) => { const n = (r || []).filter(v => typeof v === 'string' && v.trim() && isNaN(+v)).length; if (n > bs){ bs = n; best = i; } });
   return best;
 }
-function guessMap(rows, hi){
+function guessMap(rows, hi, mode){
+  mode = mode || 'row';
   const H = (rows[hi] || []).map(hnorm), C = {}, used = new Set();
-  MFIELDS.forEach(([k, , syn]) => { const i = H.findIndex((h, j) => h && !used.has(j) && syn.includes(h)); C[k] = i; if (i >= 0) used.add(i); });
+  fieldsOf(mode).forEach(([k, , syn]) => { let i = -1; for (const sy of syn){ i = H.findIndex((h, j) => h === sy && !used.has(j)); if (i >= 0) break; } C[k] = i; if (i >= 0) used.add(i); });
   const after = Math.max(C.acre, C.code, H.findIndex(h => h === 'totalplot'));
   const nums = []; (rows[hi] || []).forEach((v, i) => { if (i > after && /^\d+$/.test(String(v == null ? '' : v).trim())) nums.push(i); });
-  return {C, pFrom:nums.length ? nums[0] : -1, pTo:nums.length ? nums[nums.length - 1] : -1};
+  return mode === 'plot' ? {C, pFrom:-1, pTo:-1} : {C, pFrom:nums.length ? nums[0] : -1, pTo:nums.length ? nums[nums.length - 1] : -1};
 }
 function mapOpts(hi, sel){
   const hdr = MAP.rows[hi] || [], first = MAP.rows[hi + 1] || [], n = Math.max(hdr.length, ...MAP.rows.slice(hi, hi + 6).map(r => (r || []).length));
@@ -1194,33 +1412,41 @@ function renderMapper(){
   const {rows, hi, C} = MAP;
   const hdrOpts = rows.slice(0, 15).map((r, i) => `<option value="${i}"${i === hi ? ' selected' : ''}>${esc((r || []).filter(v => v !== '' && v != null).slice(0, 4).join(' | ').slice(0, 50))}</option>`).join('');
   const nData = rows.slice(hi + 1).filter(r => r && C.code >= 0 && String(r[C.code] == null ? '' : r[C.code]).trim()).length;
+  const plotM = MAP.mode === 'plot';
+  const nFarm = plotM && C.code >= 0 ? new Set(rows.slice(hi + 1).map(r => String((r || [])[C.code] == null ? '' : r[C.code]).trim()).filter(Boolean)).size : 0;
   $('mapBody').innerHTML = `
-    <label>હેડર (કૉલમનાં નામ) કઈ લાઇનમાં છે?</label>
+    ${MAP.sheets && MAP.sheets.length > 1 ? `<label>કઈ Sheet વાપરવી છે?</label><select class="msel" id="mSheet">${MAP.sheets.map((s, i) => `<option value="${i}"${i === MAP.si ? ' selected' : ''}>${esc(s.name)} (${s.rows.length} લાઇન)</option>`).join('')}</select>` : ''}
+    <label style="margin-top:8px">ફાઇલનો પ્રકાર</label>
+    <select class="msel" id="mMode"><option value="row"${plotM ? '' : ' selected'}>એક લાઇન = એક ખેડૂત + જાત (આપણું ફોર્મેટ)</option><option value="plot"${plotM ? ' selected' : ''}>એક લાઇન = એક પ્લોટ (Cropin એપ)</option></select>
+    ${plotM ? '<p class="hint" style="margin:6px 0 0">Cropin ફાઇલ ઓળખાઈ: એક જ ખેડૂત + જાતના બધા પ્લોટ એક રેકોર્ડમાં ભેગા થશે, દરેક પ્લોટની બેગ સાથે.</p>' : ''}
+    <label style="margin-top:8px">હેડર (કૉલમનાં નામ) કઈ લાઇનમાં છે?</label>
     <select class="msel" id="mHi">${hdrOpts}</select>
     <p class="hint" style="margin:8px 0">દરેક વિગત માટે ફાઇલની કૉલમ પસંદ કરો. જે વિગત ફાઇલમાં ન હોય તે "ફાઇલમાં નથી" રાખો — એપમાં પહેલાંથી હોય તો એ ભૂંસાશે નહીં.</p>
-    ${MFIELDS.map(([k, l]) => `<div class="mrow${k === 'code' ? ' req' : ''}"><span>${l}</span><select class="msel" data-mk="${k}">${mapOpts(hi, C[k])}</select></div>`).join('')}
-    <div class="mrow"><span>પ્લોટ કૉલમ: પહેલી</span><select class="msel" data-mk="pFrom">${mapOpts(hi, MAP.pFrom)}</select></div>
+    ${fieldsOf(MAP.mode).map(([k, l]) => `<div class="mrow${k === 'code' || k === 'area' && plotM ? ' req' : ''}"><span>${l}</span><select class="msel" data-mk="${k}">${mapOpts(hi, C[k])}</select></div>`).join('')}
+    ${plotM ? '' : `<div class="mrow"><span>પ્લોટ કૉલમ: પહેલી</span><select class="msel" data-mk="pFrom">${mapOpts(hi, MAP.pFrom)}</select></div>
     <div class="mrow"><span>પ્લોટ કૉલમ: છેલ્લી</span><select class="msel" data-mk="pTo">${mapOpts(hi, MAP.pTo)}</select></div>
-    <p class="hint" style="margin:4px 0 10px">પ્લોટ (એકર) એક કૉલમમાં હોય તો પહેલી અને છેલ્લી બંનેમાં એ જ કૉલમ. પ્લોટ ન હોય પણ "Acre" હોય તો એક પ્લોટ તરીકે આવશે.</p>
+    <p class="hint" style="margin:4px 0 10px">પ્લોટ (એકર) એક કૉલમમાં હોય તો પહેલી અને છેલ્લી બંનેમાં એ જ કૉલમ. પ્લોટ ન હોય પણ "Acre" હોય તો એક પ્લોટ તરીકે આવશે.</p>`}
     <div class="mprev" id="mPrev"></div>
-    <div class="status ${C.code < 0 ? 'bad2' : 'ok'}" style="font-size:16px">${C.code < 0 ? 'Farmer Code ની કૉલમ પસંદ કરો' : nData + ' ખેડૂત લાઇન મળી'}</div>`;
+    <div class="status ${C.code < 0 ? 'bad2' : 'ok'}" style="font-size:16px">${C.code < 0 ? 'Farmer Code ની કૉલમ પસંદ કરો' : plotM ? nData + ' પ્લોટ લાઇન · ' + nFarm + ' ખેડૂત' : nData + ' ખેડૂત લાઇન મળી'}</div>`;
   renderMapPreview();
 }
 function renderMapPreview(){
   const {rows, hi, C} = MAP; if (C.code < 0){ $('mPrev').innerHTML = ''; return; }
   const data = rows.slice(hi + 1).filter(r => r && String(r[C.code] == null ? '' : r[C.code]).trim()).slice(0, 3);
-  const keys = MFIELDS.filter(([k]) => C[k] >= 0);
+  const keys = fieldsOf(MAP.mode).filter(([k]) => C[k] >= 0).slice(0, 14);
   $('mPrev').innerHTML = '<b>પહેલી ' + data.length + ' લાઇનનું Preview:</b>' + data.map(r => '<div class="mp">' + keys.map(([k, l]) => `<div><span>${l.replace(' *', '')}</span><b>${esc(String(r[C[k]] == null ? '' : r[C[k]]))}</b></div>`).join('') +
     (MAP.pFrom >= 0 ? `<div><span>પ્લોટ</span><b>${esc(r.slice(MAP.pFrom, (MAP.pTo >= MAP.pFrom ? MAP.pTo : MAP.pFrom) + 1).filter(v => numS(v) > 0).join(', ') || '—')}</b></div>` : '') + '</div>').join('');
 }
 async function importFile(file){
-  let rows;
-  try{ rows = /\.csv$/i.test(file.name) ? readCsv(await file.text()) : await readXlsx(file); }
+  let rows, sheets;
+  try{ sheets = /\.csv$/i.test(file.name) ? [{name:file.name, rows:readCsv(await file.text())}] : await readBook(file); rows = sheets[0] ? sheets[0].rows : []; }
   catch(e){ toast(e && e.message === 'nodecomp' ? 'આ બ્રાઉઝર Excel વાંચી શકતું નથી — ફાઇલ Chrome માં ખોલો' : 'ફાઇલ વાંચી શકાઈ નહીં (.xlsx કે .csv જોઈએ)'); return; }
   rows = rows.map(r => r || []);
   if (!rows.length){ toast('ફાઇલ ખાલી છે'); return; }
-  const hi = guessHeader(rows), g = guessMap(rows, hi);
-  MAP = Object.assign({rows, hi, name:file.name}, g);
+  let si = 0, best = -1; sheets.forEach((sh, i) => { const sc = sheetScore(sh.rows.map(r => r || [])); if (sc > best){ best = sc; si = i; } });
+  rows = sheets[si].rows.map(r => r || []);
+  const hi = guessHeader(rows), mode = detectMode(rows, hi), g = guessMap(rows, hi, mode);
+  MAP = Object.assign({rows, hi, name:file.name, sheets, si, mode}, g);
   $('mapTitle').textContent = file.name + (fileQ.length ? '  (હજુ ' + fileQ.length + ' ફાઇલ બાકી)' : '');
   renderMapper();
   $('mapView').style.display = 'block'; document.body.style.overflow = 'hidden'; $('mapView').scrollTop = 0;
@@ -1228,13 +1454,15 @@ async function importFile(file){
 function closeMapper(){ $('mapView').style.display = 'none'; document.body.style.overflow = ''; MAP = null; }
 $('mapBody').addEventListener('change', e => {
   if (!MAP) return;
-  if (e.target.id === 'mHi'){ const hi = +e.target.value; Object.assign(MAP, {hi}, guessMap(MAP.rows, hi)); renderMapper(); return; }
+  if (e.target.id === 'mSheet'){ const si = +e.target.value, rows = MAP.sheets[si].rows.map(r => r || []), hi = guessHeader(rows), mode = detectMode(rows, hi); Object.assign(MAP, {si, rows, hi, mode}, guessMap(rows, hi, mode)); renderMapper(); return; }
+  if (e.target.id === 'mMode'){ MAP.mode = e.target.value; Object.assign(MAP, guessMap(MAP.rows, MAP.hi, MAP.mode)); renderMapper(); return; }
+  if (e.target.id === 'mHi'){ const hi = +e.target.value; Object.assign(MAP, {hi}, guessMap(MAP.rows, hi, MAP.mode)); renderMapper(); return; }
   const k = e.target.dataset.mk; if (!k) return;
   if (k === 'pFrom' || k === 'pTo') MAP[k] = +e.target.value; else MAP.C[k] = +e.target.value;
   if (k === 'code') renderMapper(); else renderMapPreview();
 });
 $('mapCancel').addEventListener('click', () => { closeMapper(); setTimeout(nextFile, 50); });
-$('mapOk').addEventListener('click', () => { if (!MAP) return; if (MAP.C.code < 0){ toast('Farmer Code ની કૉલમ પસંદ કરો'); return; } applyImport(); });
+$('mapOk').addEventListener('click', () => { if (!MAP) return; if (MAP.C.code < 0){ toast('Farmer Code ની કૉલમ પસંદ કરો'); return; } if (MAP.mode === 'plot') applyPlotImport(); else applyImport(); });
 
 function applyImport(){
   const {rows, hi, C} = MAP;
@@ -1468,8 +1696,88 @@ $('dashBody').addEventListener('click', e => {
   const go = e.target.closest('[data-goto]');
   if (go){ recF = go.dataset.goto; $('recSearch').value = ''; showView('rec'); return; }
   const o = e.target.closest('[data-dopen]');
-  if (o){ const r = getRecs().find(x => x.id === o.dataset.dopen); if (r){ setState(r); saveDraft(); showView('calc'); toast('રેકોર્ડ ખુલ્યો'); } }
+  if (o) showFarmer(o.dataset.dopen, 'dash');
 });
+
+/* ---------- ખેડૂતનું પાનું (View) ---------- */
+let farmCode = '', farmBack = 'rec';
+function showFarmer(id, back){
+  const r = getRecs().find(x => x.id === id); if (!r) return;
+  farmCode = String(r.code || '').trim().toUpperCase(); farmBack = back || 'rec';
+  showView('farm'); renderFarm(id);
+}
+const stCls = v => v == null ? '' : (Number(v.toFixed(2)) < MIN || Number(v.toFixed(2)) > MAX) ? 'red' : 'grn';
+function plotRows(r){
+  const ratio = numS(r.ratio) || 1.75, unit = r.unit || 'a';
+  return (r.plots || []).map((p0, i) => {
+    const p = (p0 && typeof p0 === 'object') ? p0 : {v:p0, s:'ok'};
+    const acre = toAcre(numS(p.v), p.u || unit, ratio), bg = numS(p.bg);
+    return {i:i + 1, p, acre, vigha:acre * ratio, bg, rate:bg && acre ? bg / acre : null, rateV:bg && acre ? bg / acre / ratio : null};
+  });
+}
+function renderFarm(focusId){
+  const list = getRecs().filter(r => String(r.code || '').trim().toUpperCase() === farmCode);
+  const box = $('farmBody');
+  if (!list.length){ box.innerHTML = '<div class="card hint">આ ખેડૂતનો રેકોર્ડ નથી.</div>'; return; }
+  const r0 = list[0], tel = telOf(list.map(r => r.mobile).find(Boolean));
+  const agrs = [...new Set(list.map(r => String(r.sub || '').trim()).filter(Boolean))];
+  const C = list.map(r => ({r, c:stateCalc(r), P:plotRows(r)}));
+  const H = [];
+  H.push(`<div class="card fhead">
+    <div class="fn1">${esc(r0.name || '—')}</div>
+    <div class="fn2"><b>${esc(r0.code)}</b> · ${esc(r0.vill || '')}</div>
+    ${list.map(r => r.vendor).find(Boolean) ? `<div class="fn3">Vendor: ${esc(list.map(r => r.vendor).find(Boolean))}</div>` : ''}
+    ${agrs.length ? `<div class="fn3">Agronomist: ${agrs.map(esc).join(', ')}</div>` : ''}
+    ${tel ? `<div class="fb2"><a class="call" href="tel:+91${tel}">📞 ${tel}</a><a class="wapp" href="https://wa.me/91${tel}" target="_blank" rel="noopener">💬 WhatsApp</a></div>` : ''}
+  </div>`);
+  if (C.length > 1){
+    const tA = C.reduce((t, x) => t + (x.c.tA || 0), 0), sow = C.reduce((t, x) => t + x.c.sow, 0), gr = C.reduce((t, x) => t + x.c.gross, 0);
+    const sowA = C.reduce((t, x) => t + (x.c.tA > 0 ? x.c.sow : 0), 0), avg = tA > 0 ? sowA / tA : null;
+    H.push(`<div class="card"><h2>ખેડૂતનો કુલ સરવાળો (${C.length} જાત)</h2><div class="kpis">
+      <div class="kpi"><div class="kl">કુલ જમીન</div><div class="kv">${nf(tA)}</div><div class="ks">એકર · ${nf(tA * 1.75)} વીઘા</div></div>
+      <div class="kpi"><div class="kl">વાવેતરમાં ગયેલી બેગ</div><div class="kv">${n0(sow)}</div><div class="ks">આવેલી ${n0(gr)}</div></div>
+      <div class="kpi wide ${avgCls(avg)}"><div class="kl">સરેરાશ બેગ / એકર</div><div class="kv">${nf(avg)}</div><div class="ks">${avg != null ? nf(avg / 1.75) + ' બેગ / વીઘા · ' : ''}ધોરણ ${MIN}–${MAX}</div></div>
+    </div></div>`);
+  }
+  C.forEach(({r, c, P}) => {
+    const ratio = numS(r.ratio) || 1.75, hasPB = P.some(x => x.bg > 0 && x.p.s !== 'rem');
+    const pill = c.key === 'high' ? '<span class="pill r">⬆️ વધારે</span>' : c.key === 'low' ? '<span class="pill o">⬇️ ઓછી</span>' : c.key === 'ok' ? '<span class="pill g">🟢 મર્યાદામાં</span>' : '<span class="pill n">⚪ અધૂરું</span>';
+    const adj = [c.take ? '+' + n0(c.take) + ' લીધી' : '', c.give ? '−' + n0(c.give) + ' આપી' : '', c.bad ? (ROT_DED ? '−' : '') + n0(c.bad) + ' રોટેજ' + (ROT_DED ? '' : ' (બાદ નથી)') : '', c.ret ? '−' + n0(c.ret) + ' રિટર્ન' : '', (c.dis + c.remBags) ? '−' + n0(c.dis + c.remBags) + ' ડિસ્કાર્ડ' : '', c.cul ? '−' + n0(c.cul) + ' Cultivation' : ''].filter(Boolean).join(', ');
+    const live = P.filter(x => x.p.s !== 'rem');
+    const sA = live.reduce((t, x) => t + x.acre, 0), sB = live.reduce((t, x) => t + x.bg, 0), sAb = live.filter(x => x.bg > 0).reduce((t, x) => t + x.acre, 0);
+    H.push(`<div class="card${r.id === focusId ? ' focus' : ''}">
+      <h2 style="display:flex;justify-content:space-between;gap:8px;align-items:center">🥔 ${esc(r.variety || 'જાત —')} ${pill}</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="kl">જમીન</div><div class="kv">${nf(c.tA)}</div><div class="ks">એકર · ${nf(c.tV)} વીઘા · ${live.length} પ્લોટ</div></div>
+        <div class="kpi"><div class="kl">વાવેતરમાં ગયેલી બેગ</div><div class="kv">${n0(c.sow)}</div><div class="ks">આવેલી ${n0(c.gross)}${c.take || c.give ? ' · Actual ' + n0(c.actual) : ''}</div></div>
+        <div class="kpi ${c.key === 'high' || c.key === 'low' ? 'red' : ''}"><div class="kl">બેગ / એકર</div><div class="kv">${nf(c.pA)}</div><div class="ks">ધોરણ ${MIN}–${MAX}</div></div>
+        <div class="kpi ${c.key === 'high' || c.key === 'low' ? 'red' : ''}"><div class="kl">બેગ / વીઘા</div><div class="kv">${nf(c.pV)}</div><div class="ks">1 એકર = ${ratio} વીઘા</div></div>
+      </div>
+      ${adj ? `<p class="hint" style="margin:8px 0 0">ફેરફાર: ${adj}</p>` : ''}
+      <div class="ptab">
+        <div class="pt h"><span>પ્લોટ</span><span>એકર</span><span>વીઘા</span><span>બેગ</span><span>/એકર</span><span>/વીઘા</span></div>
+        ${P.map(x => `<div class="pt${x.p.s === 'rem' ? ' rem' : x.p.s === 'pend' ? ' pend' : ''}">
+          <span><b>${x.i}</b>${x.p.s === 'pend' ? ' ⏳' : x.p.s === 'rem' ? ' ✖' : ''}${x.p.nm ? `<small>${esc(x.p.nm)}</small>` : ''}${x.p.x && (x.p.x.date || x.p.x.bed || x.p.x.tuber) ? `<small>${[x.p.x.date ? '📅 ' + esc(x.p.x.date) : '', x.p.x.bed ? 'Bed ' + esc(x.p.x.bed) : '', x.p.x.tuber ? 'Tuber ' + esc(x.p.x.tuber) : ''].filter(Boolean).join(' · ')}</small>` : ''}</span>
+          <span>${nf(x.acre)}</span><span>${nf(x.vigha)}</span><span>${x.bg ? n0(x.bg) : '—'}</span>
+          <span class="${stCls(x.rate)}">${nf(x.rate)}</span><span class="${stCls(x.rate)}">${nf(x.rateV)}</span></div>`).join('')}
+        <div class="pt t"><span>કુલ</span><span>${nf(sA)}</span><span>${nf(sA * ratio)}</span><span>${sB ? n0(sB) : '—'}</span><span class="${stCls(sAb ? sB / sAb : null)}">${sAb ? nf(sB / sAb) : '—'}</span><span class="${stCls(sAb ? sB / sAb : null)}">${sAb ? nf(sB / sAb / ratio) : '—'}</span></div>
+      </div>
+      ${hasPB ? '' : '<p class="hint" style="margin:6px 0 0">પ્લોટ પ્રમાણે બેગ લખેલી નથી — કુલ બેગ પરથી હિસાબ થયો છે. હિસાબમાં દરેક પ્લોટની "વાવેલી બેગ" લખશો તો અહીં પ્લોટ પ્રમાણે દેખાશે.</p>'}
+      ${hasPB && Math.abs(sB - c.sow) > 0.5 ? `<p class="phint pend" style="margin-top:6px">⚠️ પ્લોટ પ્રમાણે બેગ (${n0(sB)}) અને વાવેતરમાં ગયેલી કુલ બેગ (${n0(c.sow)}) માં ફરક છે.</p>` : ''}
+      ${r.reason ? `<p class="hint" style="margin:6px 0 0">નોંધ: ${esc(r.reason)}</p>` : ''}
+      <p class="hint" style="margin:6px 0 0">${esc(r.savedAt || '')}${r.updBy ? ' · ' + esc(r.updBy) : ''}</p>
+      <button class="save" data-fedit="${r.id}">🧮 હિસાબ ખોલો / સુધારો</button>
+    </div>`);
+  });
+  box.innerHTML = H.join('');
+  const fc = box.querySelector('.focus'); if (fc && C.length > 1) setTimeout(() => fc.scrollIntoView({block:'start', behavior:'smooth'}), 80);
+}
+$('farmBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-fedit]'); if (!b) return;
+  const r = getRecs().find(x => x.id === b.dataset.fedit); if (!r) return;
+  setState(r); saveDraft(); showView('calc'); toast('હિસાબ ખુલ્યો — ફેરફાર કરી "સેવ કરો" દબાવો');
+});
+$('farmBack').addEventListener('click', () => showView(farmBack));
 
 /* ---------- ભૂમિકા: ઓળખ, ટીમ, વહેંચણી ---------- */
 const RPRE = {agronomist:'', teamleader:'tl_', manager:'mg_'}[ROLE];
@@ -1677,15 +1985,15 @@ const recKey = r => String(r.code || '').trim().toUpperCase() + '|' + String(r.v
 function getRecs(){ try{ return JSON.parse(localStorage.getItem(RKEY) || '[]'); }catch(e){ return []; } }
 function putRecs(a){ try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
-  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || ''})), bags:bagsL.map(p => p.v), bad:badL.map(p => ({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov})),
+  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null})), bags:bagsL.map(p => p.v), bad:badL.map(p => ({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || ''})),
     fUnit, farm:$('farm').value, code:codeVal(), name:$('fname').value.trim(), vill:$('fvill').value.trim(), variety:$('fvar').value.trim(), vendor:$('fvend').value.trim(), mobile:$('fmob').value.trim(), reason:$('reason').value};
 }
 function setState(s){
   loading = true;
   seq = 0; curId = s.id || null;
-  plots = (s.plots && s.plots.length ? s.plots : ['']).map(v => newPlot(typeof v === 'object' && v ? {v:v.v || '', s:v.s || 'ok', n:v.n || '', b:v.b || '', u:v.u || ''} : {v:v || ''}));
+  plots = (s.plots && s.plots.length ? s.plots : ['']).map(v => newPlot(typeof v === 'object' && v ? {v:v.v || '', s:v.s || 'ok', n:v.n || '', b:v.b || '', u:v.u || '', nm:v.nm || '', bg:v.bg || '', x:v.x || null} : {v:v || ''}));
   bagsL = (s.bags && s.bags.length ? s.bags : ['']).map(v => ({id:++seq, v}));
-  badL = (s.bad || []).map(b => newAdj(b.t || 'bad', {r:b.r || '', v:b.v || '', oc:b.oc || '', on:b.on || '', ov:b.ov || ''}));
+  badL = (s.bad || []).map(b => newAdj(b.t || 'bad', {r:b.r || '', v:b.v || '', oc:b.oc || '', on:b.on || '', ov:b.ov || '', om:b.om || ''}));
   $('ratio').value = s.ratio || '1.75'; $('farm').value = s.farm || '';
   setCodeField(s.code); $('fname').value = s.name || ''; $('fvill').value = s.vill || ''; $('reason').value = s.reason || '';
   $('fvar').value = s.variety || ''; $('fvend').value = s.vendor || ''; $('fmob').value = s.mobile || '';
@@ -1764,12 +2072,12 @@ function renderRecs(){
       ${(R.bad || R.ret || R.dis || R.cul || R.give || R.take || R.remBags) ? `<div class="s">ફેરફાર: ${[R.bad ? '−' + f(R.bad) + ' રોટેજ' : '', R.ret ? '−' + f(R.ret) + ' રિટર્ન' : '', R.dis ? '−' + f(R.dis) + ' ડિસ્કાર્ડ' : '', R.cul ? '−' + f(R.cul) + ' Cultivation' : '', R.give ? '−' + f(R.give) + ' આપી' : '', R.take ? '+' + f(R.take) + ' લીધી' : '', R.remBags ? '−' + f(R.remBags) + ' દૂર પ્લોટ' : ''].filter(Boolean).join(', ')}</div>` : ''}
       ${R.nPend ? `<div class="s" style="color:#8a5a00">⏳ ${R.nPend} પ્લોટ માપવાનો બાકી</div>` : ''}
       <div class="r ${bad ? 'red' : 'grn'}">${R.key === 'high' ? '⬆️ ' : R.key === 'low' ? '⬇️ ' : ''}${f(R.pA)} બેગ/એકર · ${f(R.pV)} બેગ/વીઘા</div>
-      <div class="b"><button class="op" data-open="${r.id}">ખોલો</button>${telOf(r.mobile) ? `<a class="call" href="tel:+91${telOf(r.mobile)}" aria-label="કૉલ">📞</a><a class="wapp" href="https://wa.me/91${telOf(r.mobile)}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>` : ''}<button class="dl" data-rdel="${r.id}">કાઢો</button></div>
+      <div class="b"><button class="op" data-open="${r.id}">👁 જુઓ</button>${telOf(r.mobile) ? `<a class="call" href="tel:+91${telOf(r.mobile)}" aria-label="કૉલ">📞</a><a class="wapp" href="https://wa.me/91${telOf(r.mobile)}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>` : ''}<button class="dl" data-rdel="${r.id}">કાઢો</button></div>
     </div>`;
   }).join('') : '<div class="card hint" style="text-align:center">' + (all.length ? 'કંઈ મળ્યું નહીં' : 'હજુ કોઈ રેકોર્ડ સેવ નથી') + '</div>';
 }
 function showView(v){
-  ['calc', 'rec', 'dash'].forEach(k => { $(k + 'View').style.display = k === v ? 'block' : 'none'; });
+  ['calc', 'rec', 'dash', 'farm'].forEach(k => { $(k + 'View').style.display = k === v ? 'block' : 'none'; });
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   if (v === 'rec') renderRecs();
   if (v === 'dash') renderDash();
@@ -1843,7 +2151,7 @@ $('recSort').addEventListener('change', renderRecs);
 $('recFilt').addEventListener('click', e => { const b = e.target.closest('[data-rf]'); if (b){ recF = b.dataset.rf; renderRecs(); } });
 $('recList').addEventListener('click', e => {
   const o = e.target.closest('[data-open]');
-  if (o){ const r = getRecs().find(x => x.id === o.dataset.open); if (r){ setState(r); saveDraft(); showCalc(); window.scrollTo(0, 0); toast('રેકોર્ડ ખુલ્યો'); } return; }
+  if (o){ showFarmer(o.dataset.open, 'rec'); return; }
   const d = e.target.closest('[data-rdel]');
   if (d){
     const r = getRecs().find(x => x.id === d.dataset.rdel);
