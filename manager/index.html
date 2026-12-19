@@ -692,7 +692,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 52</footer>
+<footer>Developed by <b>NNB</b> · Version 53</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3381,7 +3381,7 @@ function codeHits(auto){
   const line = r => { const R = resOf(stateCalc(r)); return `<button class="hit" data-hit="${r.id}">📂 ${esc(r.code)} · ${esc(r.name || '')}<br><small style="font-weight:600">${esc(r.variety || 'જાત —')} · ${esc(r.vill || '')} · ${f(R.tA)} એકર · ${f(R.net)} બેગ</small></button>`; };
   const vline = (r, on) => { const R = resOf(stateCalc(r)); return `<${on ? 'div' : 'button'} class="hit ${on ? 'vcur' : 'vhit'}"${on ? '' : ` data-hit="${r.id}"`}>${on ? '<i class="vtick">✔</i>' : ''}<span>${esc(r.variety || 'જાત —')}</span><small>${f(R.tA)} એકર · <b>${f(R.net)} બેગ</b></small></${on ? 'div' : 'button'}>`; };
   const cur = curId ? exact.find(r => r.id === curId) : null;
-  box.innerHTML = (ex.length ? (cur ? '<div class="lab" style="margin-top:6px">આ ખેડૂતની જાત (' + (ex.length + 1) + ') — ✔ વાળી જાતનો હિસાબ નીચે ખુલ્લો છે, બીજી દબાવીને બદલો:</div><div class="vhits">' + vline(cur, true) + ex.map(r => vline(r, false)).join('') + '</div>' : '<div class="lab" style="margin-top:6px">આ ખેડૂતના રેકોર્ડ (' + ex.length + ' જાત) — દબાવીને ખોલો:</div>' + ex.map(line).join('')) : '') +
+  box.innerHTML = (ex.length ? (cur ? '<div class="lab" style="margin-top:6px">આ ખેડૂતની જાત (' + (ex.length + 1) + ') — ✔ વાળી જાતનો હિસાબ નીચે ખુલ્લો છે, બીજી દબાવીને બદલો:</div><div class="vhits">' + exact.slice().sort((x, y) => String(x.variety || '').localeCompare(String(y.variety || '')) || String(x.id).localeCompare(String(y.id))).map(r => vline(r, r.id === curId)).join('') + '</div>' : '<div class="lab" style="margin-top:6px">આ ખેડૂતના રેકોર્ડ (' + ex.length + ' જાત) — દબાવીને ખોલો:</div>' + ex.map(line).join('')) : '') +
     (part.length ? '<div class="lab" style="margin-top:6px">મળતા કોડ:</div>' + part.map(line).join('') : '');
 }
 $('fcode').addEventListener('input', () => codeHits(true));
