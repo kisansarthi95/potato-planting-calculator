@@ -90,7 +90,18 @@ header{background:#6a1b9a}nav.tabs{background:#4a148c}
 .ldr .lf{font-weight:800;font-size:14px;word-break:break-word} .ldr .lb{font-weight:800;color:var(--g2);font-size:15px;margin:2px 0}
 .ldr .lw{font-size:13px;color:#555;margin-top:3px} .ldr .lo{width:auto;min-height:34px;padding:0 12px;margin:6px 0 0;font-size:13px;background:#fff;border:1.5px solid var(--g2);color:var(--g2);border-radius:8px}
 .ldm{margin-top:10px} .hist{margin-top:10px;border:1px dashed var(--gb);border-radius:10px;padding:6px 10px}
-.hist summary{font-weight:800;font-size:14px;color:var(--g2)} .hist .hi{font-size:13px;margin-top:8px;border-top:1px solid #eee;padding-top:6px} .hist .ht{font-weight:800;color:#555}
+.hxbox{margin-top:12px}
+.hxtog{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin:0;padding:0 14px;background:#f5f7fa;border:1.5px solid #d5dde6;border-radius:12px;font-size:16px;font-weight:800;color:#33475b}
+.hxtog .hxn{background:#33475b;color:#fff;border-radius:20px;padding:1px 9px;font-size:13px;margin-left:6px}
+.hxlist{display:none;margin-top:8px} .hxbox.open .hxlist{display:block} .hxbox.open .hxar{transform:rotate(180deg)}
+.hxcard{border:1.5px solid #e1e6ec;border-radius:12px;margin-top:8px;overflow:hidden;background:#fff}
+.hxhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#f5f7fa;border-bottom:1px solid #e1e6ec}
+.hxsrc{font-weight:800;font-size:14px;color:#33475b;word-break:break-word;flex:1;min-width:0} .hxat{font-size:13px;font-weight:700;color:#6b7c8d;white-space:nowrap}
+.hxtab{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.hxtab th{font-size:12px;color:#6b7c8d;text-align:left;padding:6px 10px 2px;font-weight:700}
+.hxtab td{padding:6px 10px;border-top:1px solid #f0f2f5;vertical-align:top;word-break:break-word}
+.hxtab td.k{font-weight:800;color:#33475b;width:30%} .hxtab td.o{color:#9a3b3b;text-decoration:line-through;text-decoration-color:rgba(154,59,59,.4)} .hxtab td.n{color:#1b6b34;font-weight:800}
+.hxtab td.o.e,.hxtab td.n.e{text-decoration:none;color:#aaa;font-weight:400}
 .adj.auto input{pointer-events:none;background:#f3f3f3} .adj.auto .del{display:none} .autonote{font-size:12px;font-weight:700;color:#1565c0;margin:2px 0 4px}
 .dirty{display:none;background:#fff4e5;border:2px solid #f0a020;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#8a4b00;font-size:15px}
 .dirty .db{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -481,7 +492,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 31</footer>
+<footer>Developed by <b>NNB</b> · Version 32</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -1619,7 +1630,7 @@ function applyImport(){
     if (old && fts && old.ts && old.ts > fts + 1500){ nOld++; return {ei, st:null}; }
     const st = old ? JSON.parse(JSON.stringify(old)) : {unit:'a', ratio:'1.75', plots:[{v:'', s:'ok', n:'', b:''}], bags:[''], bad:[], fUnit:'v', farm:'', reason:'', code};
     // લખાણ વિગત: ફાઇલમાં હોય અને ખાલી ન હોય તો જ બદલો
-    [['name', 'name'], ['vill', 'vill'], ['mob', 'mobile'], ['vendor', 'vendor'], ['variety', 'variety'], ['agr', 'sub']].forEach(([k, f2]) => { if (has(k) && gs(r, C[k])) st[f2] = gs(r, C[k]); });
+    [['name', 'name'], ['vill', 'vill'], ['mob', 'mobile'], ['vendor', 'vendor'], ['variety', 'variety'], ['agr', 'sub']].forEach(([k, f2]) => { const v = has(k) ? gs(r, C[k]) : ''; if (v && !/^\(?\s*blank\s*\)?$|^null$|^n\/?a$|^-+$|^0$/i.test(v)) st[f2] = v; });
     st.code = old ? old.code : code;
     const name = st.name || '', vill = st.vill || '';
     // બેગ અને ફેરફાર
@@ -2045,6 +2056,7 @@ function renderFarm(focusId){
   const fc = box.querySelector('.focus'); if (fc && C.length > 1) setTimeout(() => fc.scrollIntoView({block:'start', behavior:'smooth'}), 80);
 }
 $('farmBody').addEventListener('click', e => {
+  const hx = e.target.closest('[data-hxtog]'); if (hx){ hx.parentElement.classList.toggle('open'); return; }
   const b = e.target.closest('[data-fedit]'); if (!b) return;
   const r = getRecs().find(x => x.id === b.dataset.fedit); if (!r) return;
   if (r.id === curId && isDirty()){ showView('calc'); toast('આ રેકોર્ડ ખુલ્લો જ છે — ફેરફાર સેવ કરવાના બાકી છે'); return; }
@@ -2170,7 +2182,7 @@ function mobBook(){
   });
   m._cn = cn; return m;
 }
-function mobOf(r, M){ M = M || mobBook(); return telOf(r.mobile) || M[M._cn(r.code)] || String(r.mobile || '').trim(); }
+function mobOf(r, M){ M = M || mobBook(); const raw = String(r.mobile || '').trim(); return telOf(r.mobile) || M[M._cn(r.code)] || (/blank|null|^n\/?a$|^-+$|^0$/i.test(raw) ? '' : raw); }
 function bkWarn(){
   const n = getRecs().length, w = $('bkWarn');
   let last = 0; try{ last = +localStorage.getItem(BKKEY) || 0; }catch(e){}
@@ -2273,7 +2285,7 @@ function diffSum(o, n){
   if (!o) return ['નવો રેકોર્ડ ઉમેર્યો'];
   const ch = [];
   [['name', 'નામ'], ['vill', 'ગામ'], ['mobile', 'મોબાઇલ'], ['vendor', 'Vendor'], ['sub', 'Agronomist'], ['variety', 'જાત']].forEach(([k, l]) => {
-    const a = String(o[k] || '').trim(), b = String(n[k] || '').trim(); if (a !== b) ch.push(l + ': ' + (a || '—') + ' → ' + (b || '—'));
+    const a = String(o[k] || '').trim(), b = String(n[k] || '').trim(); if (a.toUpperCase() !== b.toUpperCase()) ch.push(l + ': ' + (a || '—') + ' → ' + (b || '—'));
   });
   const A = stateCalc(o), B = stateCalc(n); A.np = A.plotsA.length; B.np = B.plotsA.length;
   [['np', 'પ્લોટ'], ['tA', 'એકર'], ['gross', 'આવેલી બેગ'], ['take', 'લીધી'], ['give', 'આપી'], ['bad', 'રોટેજ'], ['ret', 'રિટર્ન'], ['dis', 'ડિસ્કાર્ડ'], ['cul', 'Cultivation'], ['sow', 'વાવેલી બેગ']].forEach(([k, l]) => {
@@ -2399,7 +2411,11 @@ function farmExtra(r){
   const mine = LINKS.filter(l => l.X ? l.X.id === r.id : (l.G.id === r.id || l.R.id === r.id));
   const H = [];
   if (mine.length) H.push(`<div class="ldm"><b>🔁 લેવડ-દેવડ</b>${mine.map(l => { const I = ldInfo(l); return `<div class="ldr ${l.kind}"><div class="lf">${esc(I.from)}</div><div class="lb">➡️ ${n0(I.bags)} બેગ ➡️</div><div class="lf">${esc(I.to)}</div><div class="lw">${I.why}</div></div>`; }).join('')}</div>`);
-  if (r.hist && r.hist.length) H.push(`<details class="hist"><summary>🕘 ફેરફાર (History) — ${r.hist.length}</summary>${r.hist.map(h => `<div class="hi"><div class="ht">${esc(h.at)} · ${esc(h.src)}</div>${h.ch.map(c => `<div>• ${esc(c)}</div>`).join('')}</div>`).join('')}</details>`);
+  const HS = (r.hist || []).map(h => ({h, ch:h.ch.map(c => { const m = String(c).match(/^([^:]+):\s*(.*?)\s*→\s*(.*)$/); return m ? [m[1], m[2], m[3]] : [c, '', '']; })
+    .map(([k, a, b]) => [k, /^\(?\s*blank\s*\)?$/i.test(a) ? '—' : a, /^\(?\s*blank\s*\)?$/i.test(b) ? '—' : b]).filter(([k, a, b]) => (a !== b || !b) && !(a === '—' && b === '—')).filter(([k, a, b]) => !b || String(a).trim().toUpperCase() !== String(b).trim().toUpperCase())})).filter(x => x.ch.length);
+  if (HS.length) H.push(`<div class="hxbox"><button class="hxtog" data-hxtog>🕘 ફેરફાર (History) <span><span class="hxn">${HS.length}</span> <span class="hxar" style="display:inline-block">▾</span></span></button><div class="hxlist">${HS.map(({h, ch}) => `<div class="hxcard">
+      <div class="hxhead"><span class="hxsrc">${esc(h.src)}</span><span class="hxat">🕑 ${esc(h.at)}</span></div>
+      <table class="hxtab">${ch.some(([k, a, b]) => a !== '' || b !== '') ? '<tr><th>વિગત</th><th>પહેલાં</th><th>હવે</th></tr>' : ''}${ch.map(([k, a, b]) => b === '' && a === '' ? `<tr><td class="k" colspan="3">✨ ${esc(k)}</td></tr>` : `<tr><td class="k">${esc(k)}</td><td class="o${a === '—' ? ' e' : ''}">${esc(a)}</td><td class="n${b === '—' ? ' e' : ''}">${esc(b)}</td></tr>`).join('')}</table></div>`).join('')}</div></div>`);
   return H.join('');
 }
 
