@@ -85,6 +85,18 @@ header{background:#1565c0}nav.tabs{background:#0d47a1}
 .tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--gb);font-size:14px;font-weight:700}
 .tm select{font:inherit;font-size:14px;min-height:40px;border:1.5px solid #b5d4bf;border-radius:8px;background:#fff}
 #cmpView{display:none}
+.ptg{display:grid;grid-template-columns:22px 1fr 1fr 26px;gap:6px;align-items:start;padding:8px 6px;border-top:1px solid #eee;font-size:14px}
+.ptg.ph{font-size:12px;font-weight:800;color:#555;border-top:0;padding-top:0}
+.ptg.red{background:#fff1f0} .ptg.yel{background:#fffbe6} .ptg.red,.ptg.yel{cursor:pointer}
+.ptg .pno{font-weight:800;color:#555} .ptg .psig{font-size:18px;text-align:center}
+.pc-a{font-weight:800;font-size:15px} .pc-a small{font-weight:600;color:#777;font-size:11px} .pc-b{font-size:13px;color:#333} .pc-b.muted{color:#999;font-size:12px}
+.pc-v{font-size:12px;font-weight:700;color:#455a64;word-break:break-word} .pc-n{font-size:11px;color:#777;word-break:break-word} .pc-e{color:#bbb;font-weight:800}
+.vnull{background:#fff3cd;color:#8a5a00;border-radius:6px;padding:0 5px}
+.ptg .pmsg{grid-column:1/-1;font-size:13px;font-weight:800;color:#b71c1c} .ptg.yel .pmsg{color:#8a5a00}
+.ptap{font-weight:700;color:#1565c0;margin-left:4px} .ptg .pact{grid-column:1/-1}
+.cb.r{background:#ffebee;color:#c62828} .plan{font-size:14px;font-weight:700;padding:3px 0}
+.pl-box.hl{outline:3px solid #ffb300;border-radius:12px;background:#fff8e1}
+.pvr .pvi{flex:1;min-width:0} .pvi.vnull{border-color:#f0a020;background:#fff8e1}
 nav.tabs{grid-template-columns:repeat(4,1fr)!important} nav.tabs button{font-size:14px!important;padding:2px 1px!important;line-height:1.15;white-space:normal}
 .cpbar{height:12px;background:#eef2ee;border-radius:8px;overflow:hidden;margin-top:6px} .cpbar i{display:block;height:100%;background:var(--g)}
 .cmpi{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--gb);border-left-width:6px;border-radius:12px;padding:10px 12px;margin:8px 0 0;min-height:0;color:#222}
@@ -526,7 +538,7 @@ details.std summary{font-size:16px;font-weight:800;color:var(--g2);cursor:pointe
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 43</footer>
+<footer>Developed by <b>NNB</b> · Version 44</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -571,10 +583,10 @@ function num(el){
 const f = n => (n == null || !isFinite(n)) ? '—' : Number(n.toFixed(2)).toLocaleString('en-IN', {maximumFractionDigits:2});
 const uName = () => unit === 'v' ? 'વીઘા' : 'એકર';
 
-const PST = {ok:'✔ માપેલો', pend:'⏳ માપવાનો બાકી', rem:'✖ દૂર કરવાનો'};
+const PST = {ok:'✔ માપેલો', pend:'⏳ માપવાનો બાકી', rem:'🗑 પ્લોટ ડિલીટ કરવો'};
 function renderPlots(){
   $('plots').innerHTML = plots.map((p, i) => `
-    <div class="pl-box ${p.s}">
+    <div class="pl-box ${p.s}${typeof HLJ !== 'undefined' && HLJ === i ? ' hl' : ''}">
     <div class="plot">
       <span class="nm">પ્લોટ ${i + 1}</span>
       <input inputmode="decimal" data-id="${p.id}" value="${esc(p.v)}" placeholder="${p.s === 'pend' ? 'અંદાજ' : '0'}">
@@ -583,6 +595,7 @@ function renderPlots(){
     </div>
     <div class="conv2" data-cv="${p.id}"></div>
     ${p.nm ? `<div class="pnm">📍 ${esc(p.nm)}${p.x && p.x.date ? ' · 📅 ' + esc(p.x.date) : ''}</div>` : ''}
+    <div class="plot pvr"><span class="nm nm2">🥔 જાત</span><input class="pvi${!p.pv && p.vn ? ' vnull' : ''}" list="varList" data-pid="${p.id}" data-pf="pv" value="${esc(p.pv || '')}" placeholder="${p.vn ? 'Cropin માં ખાલી (null) — જાત લખો' : esc(($('fvar') && $('fvar').value) || 'રેકોર્ડની જાત')}"></div>
     ${p.s !== 'rem' ? `<div class="plot pbg"><span class="nm nm2">વાવેલી બેગ</span><input inputmode="decimal" data-pid="${p.id}" data-pf="bg" value="${esc(p.bg)}" placeholder="(વૈકલ્પિક)"><span class="u pr" data-pr="${p.id}"></span></div>` : ''}
     <div class="pst">${Object.keys(PST).map(k => `<button class="${k}${p.s === k ? ' on' : ''}" data-ps="${k}" data-pid="${p.id}">${PST[k]}</button>`).join('')}</div>
     ${p.s === 'pend' ? '<p class="phint pend">અંદાજિત જમીન લખો — કુલમાં ગણાશે, પણ હિસાબ અંદાજિત ગણાશે.</p>' : ''}
@@ -1082,7 +1095,7 @@ $('shareImg').addEventListener('click', async () => {
   openWa(txt);
 });
 $('shareTxt').addEventListener('click', () => { if (validate()){ saveRecord(true); openWa(shareText()); } });
-$('saveBtn').addEventListener('click', () => { if (validate()) saveRecord(false); });
+$('saveBtn').addEventListener('click', () => { if (validate()){ saveRecord(false); movePlotsPv(); } });
 $('dlImg').addEventListener('click', async () => { if (!validate()) return; saveRecord(true); downloadBlob(await blobOf(makeImage()), fileName()); toast('ફોટો Download થયો'); });
 $('reason').addEventListener('input', () => $('reason').classList.remove('bad'));
 ['fname','fcode','fvill','fvar','fvend','fmob','subby','reason','farm','ratio'].forEach(id => $(id).addEventListener('input', () => { $(id).classList.remove('bad'); saveDraft(); }));
@@ -1338,7 +1351,7 @@ function downloadPlotXlsx(){
     if (!P.length){ body.push(base.concat(['', '', '', '', '', '', '', '', '', '', ''], tail)); return; }
     P.forEach(x => body.push(base.concat([x.i, x.p.nm || '', (x.p.x && x.p.x.date) || '', r2(x.acre), r2(x.acre * ratio), x.bg ? r2(x.bg) : '',
       x.rate == null ? '' : r2(x.rate), x.rateV == null ? '' : r2(x.rateV), (x.p.x && x.p.x.bed) || '', (x.p.x && x.p.x.tuber) || '',
-      x.p.s === 'rem' ? 'કાઢેલો' : x.p.s === 'pend' ? 'માપવાનો બાકી' : ''], tail)));
+      x.p.s === 'rem' ? 'ડિલીટ કરવાનો' : x.p.s === 'pend' ? 'માપવાનો બાકી' : ''], tail)));
   });
   const widths = [12, 26, 14, 13, 18, 18, 18, 7, 30, 12, 8, 8, 10, 10, 10, 16, 8, 12, 12, 11, 22];
   const blob = makeXlsx([{name:'Plots', rows:[head].concat(body), widths, head:0, cellStyle:(ri, ci) => ri === 0 ? 1 : ((ci === 13 || ci === 14) && body[ri - 1][ci] !== '' ? (stCls(body[ri - 1][13]) === 'red' ? 4 : 2) : 2)}]);
@@ -1505,7 +1518,7 @@ function applyPlotImport(){
     st.code = old ? old.code : grp.code;
     // પ્લોટ: દરેક લાઇન એક પ્લોટ
     st.unit = 'a';
-    st.plots = rs.map(r => ({v:String(r2(numS(g(r, C.area)))), s:'ok', n:'', b:'', u:'', nm:nullish(g(r, C.pname)),
+    st.plots = rs.map(r => ({v:String(r2(numS(g(r, C.area)))), s:'ok', n:'', b:'', u:'', vn:has('variety') && !nullish(g(r, C.variety)) ? '1' : '', nm:nullish(g(r, C.pname)),
       bg:has('act') && nullish(g(r, C.act)) !== '' ? String(numS(g(r, C.act))) : '',
       x:{date:fmtD(g(r, C.date)), bed:nullish(g(r, C.bed)), depth:nullish(g(r, C.depth)), tuber:numS(g(r, C.tuber)) ? String(r2(numS(g(r, C.tuber)))) : '', crop:nullish(g(r, C.crop))}}));
     // બેગ અને ફેરફાર
@@ -2065,7 +2078,7 @@ function renderFarm(focusId){
       ${adj ? `<p class="hint" style="margin:8px 0 0">ફેરફાર: ${adj}</p>` : ''}
       <div class="pcs">
         ${P.map(x => { const dt = x.p.x && x.p.x.date, sc = stCls(x.rate); return `<div class="pc${x.p.s === 'rem' ? ' rem' : x.p.s === 'pend' ? ' pend' : ''}">
-          <div class="pch"><b>પ્લોટ ${x.i}${x.p.s === 'pend' ? ' <span class="pst">⏳ માપવાનો બાકી</span>' : x.p.s === 'rem' ? ' <span class="pst">✖ કાઢેલો</span>' : ''}</b>${dt ? `<span class="pdt">📅 વાવેતર ${esc(dt)}</span>` : ''}</div>
+          <div class="pch"><b>પ્લોટ ${x.i}${x.p.s === 'pend' ? ' <span class="pst">⏳ માપવાનો બાકી</span>' : x.p.s === 'rem' ? ' <span class="pst">🗑 ડિલીટ કરવાનો</span>' : ''}</b>${dt ? `<span class="pdt">📅 વાવેતર ${esc(dt)}</span>` : ''}</div>
           ${x.p.nm ? `<div class="pnm">${esc(x.p.nm)}</div>` : ''}
           <div class="pg">
             <div><small>એકર</small><b>${nf(x.acre)}</b></div>
@@ -2503,116 +2516,51 @@ function varLinks(){
 const sKey = k => CMPD.sel.mis + '>' + CMPD.sel.fld + '>' + k;
 const BAGF = [['gross', 'આવેલી બેગ'], ['bad', 'રોટેજ'], ['ret', 'રિટર્ન'], ['dis', 'ડિસ્કાર્ડ'], ['cul', 'Cultivation']];
 const gtKey = a => a.t + ':' + (LN(a.oc) || ('N:' + String(a.on || '').trim().toUpperCase()));
-function gtSums(r){ const m = {}; (r.bad || []).forEach(a => { if ((a.t !== 'give' && a.t !== 'take') || a.au) return; const k = gtKey(a); const o = m[k] = m[k] || {t:a.t, oc:a.oc || '', on:a.on || '', ov:a.ov || '', v:0}; o.v += numS(a.v); if (!o.on && a.on) o.on = a.on; }); return m; }
+function gtSums(list){ const m = {}; (list || []).forEach(r => (r.bad || []).forEach(a => { if ((a.t !== 'give' && a.t !== 'take') || a.au) return; const k = gtKey(a); const o = m[k] = m[k] || {t:a.t, oc:a.oc || '', on:a.on || '', ov:a.ov || '', v:0, rid:r.id}; o.v += numS(a.v); if (!o.on && a.on) o.on = a.on; })); return m; }
 const livePlots = r => plotRows(r).filter(x => x.p.s !== 'rem' && x.acre > 0);
-function cmpItem(k, m, f){
-  if (!m) return {k, kind:'newf', f, sig:'N' + JSON.stringify([livePlots(f).map(x => [r2(x.acre), x.bg]), gtSums(f), BAGF.map(([b]) => r2(stateCalc(f)[b] || 0))])};
-  if (!f) return {k, kind:'miss', m, sig:'M'};
-  const mP = livePlots(m), fP = livePlots(f), used = new Set(), pairs = [];
-  fP.map((x, i) => ({x, i})).sort((a, b) => b.x.acre - a.x.acre).forEach(({x, i}) => {
+/* ખેડૂતના બધા પ્લોટ (બધી જાત) — દરેક પ્લોટની પોતાની જાત */
+function farmPlots(recs, side, V){
+  const out = [];
+  recs.forEach(r => plotRows(r).forEach((x, j) => {
+    if (x.p.s === 'rem' || !(x.acre > 0)) return;
+    const raw = String(x.p.pv || r.variety || '').trim(), blank = side === 'f' && ((x.p.vn && !x.p.pv) || !vN(raw));
+    let v = raw; if (side === 'f' && V && typeof V.map[raw] === 'string') v = V.map[raw];
+    out.push({rec:r, j, no:0, acre:x.acre, bg:x.bg, nm:x.p.nm || '', x:x.p.x || null, v, blank});
+  }));
+  return out;
+}
+const sumCalc = recs => { const T = {gross:0, bad:0, ret:0, dis:0, cul:0, take:0, give:0, sow:0, tA:0, np:0}; recs.forEach(r => { const c = stateCalc(r); Object.keys(T).forEach(k => { if (k !== 'np') T[k] += c[k] || 0; }); T.np += livePlots(r).length; }); T.pA = T.tA > 0 && T.sow > 0 ? T.sow / T.tA : null; return T; };
+function cmpItem(k, Ms, Fs, V){
+  const r0 = Ms[0] || Fs[0], base = {k, Ms, Fs, r:r0};
+  if (!Ms.length){ const fP = farmPlots(Fs, 'f', V); fP.forEach((p, i) => p.no = i + 1); return Object.assign(base, {kind:'newf', fP, rows:fP.map((f, i) => ({id:'f' + i, f, m:null, st:'red', code:'nomis'})), cf:sumCalc(Fs), sig:'N' + JSON.stringify(fP.map(p => [r2(p.acre), p.bg, p.v]))}); }
+  if (!Fs.length) return Object.assign(base, {kind:'miss', rows:[], cm:sumCalc(Ms), sig:'M'});
+  const mP = farmPlots(Ms, 'm'), fP = farmPlots(Fs, 'f', V), used = new Set(), match = {};
+  fP.map((p, i) => ({p, i})).sort((a, b) => b.p.acre - a.p.acre).forEach(({p, i}) => {
     let best = -1, bd = 1e9;
-    mP.forEach((y, j) => { if (used.has(j)) return; const d = Math.abs(y.acre - x.acre); if (d <= PTOL + 1e-9 && d < bd){ bd = d; best = j; } });
-    if (best >= 0){ used.add(best); pairs.push({mi:best, fi:i}); }
+    mP.forEach((q, j) => { if (used.has(j)) return; const d = Math.abs(q.acre - p.acre); if (d > PTOL + 1e-9) return; const sc = d + (vN(q.v) === vN(p.v) || p.blank ? 0 : 0.05); if (sc < bd){ bd = sc; best = j; } });
+    if (best >= 0){ used.add(best); match[i] = best; }
   });
-  const newP = fP.map((x, i) => i).filter(i => !pairs.some(p => p.fi === i));
-  const extraP = mP.map((x, j) => j).filter(j => !used.has(j));
-  const pd = pairs.filter(p => { const a = mP[p.mi], b = fP[p.fi]; return Math.abs(a.acre - b.acre) > 0.001 || (a.bg > 0 && b.bg > 0 && Math.abs(a.bg - b.bg) > 0.001); });
-  const gm = gtSums(m), gf = gtSums(f), gtD = [...new Set(Object.keys(gm).concat(Object.keys(gf)))].filter(x => Math.abs(((gm[x] || {}).v || 0) - ((gf[x] || {}).v || 0)) > 0.001)
-    .map(x => ({gk:x, m:gm[x] || null, f:gf[x] || null}));
-  const cm = stateCalc(m), cf = stateCalc(f), bagD = BAGF.some(([b]) => Math.abs((cm[b] || 0) - (cf[b] || 0)) > 0.001);
-  const needs = newP.length || extraP.length || pd.length || gtD.length || bagD;
-  const sig = JSON.stringify([mP.map(x => [r2(x.acre), x.bg]), fP.map(x => [r2(x.acre), x.bg]), gm, gf, BAGF.map(([b]) => [r2(cm[b] || 0), r2(cf[b] || 0)])]);
-  return {k, kind:needs ? 'diff' : 'same', m, f, mP, fP, pairs, newP, extraP, pd, gtD, bagD, cm, cf, sig};
-}
-const vTxt = r => (String(r.variety || '').trim() || 'જાત ખાલી') + ' (' + nf(stateCalc(r).tA) + ' એકર, ' + livePlots(r).length + ' પ્લોટ)';
-function cmpWhy(it, MC, FC, V, L){
-  const W = [], c = LN(it.r.code), vp = new Set(V.pending.map(p => p.f));
-  if (it.kind === 'same'){
-    return W;
-  }
-  if (it.kind === 'newf'){
-    const other = (MC[c] || []);
-    if (other.length && !vN(it.f.variety)){ W.push('🥔 Cropin માં આ પ્લોટ (' + nf(stateCalc(it.f).tA) + ' એકર) ની જાત ખાલી (null) છે. MIS માં આ ખેડૂત: ' + other.map(vTxt).join(', ') + '. Cropin માં જાત ભરો.'); return W; }
-    if (other.length) W.push('⚠️ આ કોડ MIS માં છે, પણ જાત અલગ છે — MIS: ' + other.map(vTxt).join(', ') + ' · Cropin: ' + vTxt(it.f) + '. બેમાંથી એક ફાઇલમાં જાત ખોટી લખાઈ હોય તો સરખી કરો.');
-    else W.push('આ ખેડૂત MIS માં ટાઇપ થયો નથી (કોડ ' + it.r.code + ' MIS માં ક્યાંય નથી).');
-    if (!vN(it.f.variety)) W.push('🥔 Cropin માં આ પ્લોટની જાત ખાલી (null) છે.');
-    return W;
-  }
-  if (it.kind === 'miss'){
-    const fo = (FC[c] || []).filter(r => r !== it.f);
-    const pend = fo.filter(r => vp.has(String(r.variety || '').trim()));
-    if (pend.length) W.push('⏳ Cropin માં છે, પણ જાત "' + pend.map(r => r.variety).join(', ') + '" ની જોડી કન્ફર્મ બાકી છે (ઉપર 🥔 જાત જોડાણ).');
-    else if (fo.length) W.push('⚠️ આ કોડ Cropin માં છે, પણ જાત અલગ છે — Cropin: ' + fo.map(vTxt).join(', ') + ' · MIS: ' + vTxt(it.m) + '.');
-    else W.push('Cropin માં આ ખેડૂત નથી — છોકરાએ Cropin માં ભર્યો નથી, અથવા કોડ અલગ લખાયો છે.');
-    return W;
-  }
-  const fOther = (FC[c] || []).filter(r => r !== it.f && vN(r.variety) !== vN(it.f.variety));
-  if (it.vmap && it.vadv !== 'blank' && it.vadv !== 'wrong') W.push('🥔 ' + (/ખાલી/.test(it.vmap) ? 'Cropin માં આ પ્લોટની જાત ખાલી (null) હતી — MIS ની ' + it.m.variety + ' સાથે સરખાવ્યો.' : 'જાત જોડાણ: ' + it.vmap));
-  if (it.newP.length) W.push('🆕 Cropin માં ' + it.newP.length + ' પ્લોટ વધારે છે જે MIS માં નથી: ' + it.newP.map(i => nf(it.fP[i].acre) + ' એકર').join(', ') + '.');
-  if (it.extraP.length) W.push('📘 MIS ના ' + it.extraP.length + ' પ્લોટ (' + it.extraP.map(j => nf(it.mP[j].acre)).join(', ') + ' એકર) નો Cropin માં મેળ નથી' + (fOther.length ? ' — Cropin માં આ ખેડૂતના બીજા પ્લોટ જાત "' + fOther.map(r => r.variety || 'ખાલી').join(', ') + '" માં છે.' : ' — એકર અલગ લખાયું હોય કે Cropin માં પ્લોટ ન બન્યો હોય.'));
-  it.pd.forEach(p => { const a = it.mP[p.mi], b = it.fP[p.fi]; W.push('📐 પ્લોટમાં ફરક — MIS: ' + nf(a.acre) + ' એકર' + (a.bg ? ', ' + n0(a.bg) + ' બેગ' : '') + ' · Cropin: ' + nf(b.acre) + ' એકર' + (b.bg ? ', ' + n0(b.bg) + ' બેગ' : '') + '.'); });
-  it.gtD.forEach(g => { const o = g.f || g.m; W.push('🔁 ' + (o.t === 'give' ? 'આપી → ' : 'લીધી ← ') + (o.oc || o.on || '') + ': MIS ' + (g.m ? n0(g.m.v) : 0) + ' બેગ · Cropin ' + (g.f ? n0(g.f.v) : 0) + ' બેગ.'); });
-  if (it.bagD) W.push('🎒 બેગમાં ફરક — ' + BAGF.filter(([b]) => Math.abs((it.cm[b] || 0) - (it.cf[b] || 0)) > 0.001).map(([b, l]) => l + ': MIS ' + n0(it.cm[b] || 0) + ' · Cropin ' + n0(it.cf[b] || 0)).join(' · ') + '.');
-  if (it.agrDiff) W.push('👤 Agronomist અલગ — MIS: ' + it.agr + ' · Cropin: ' + it.agrDiff + '.');
-  return W;
-}
-function cmpFixBox(it){
-  const R = getRecs(), c = LN(it.r.code), B = [];
-  if (it.kind === 'newf'){
-    const other = R.filter(r => r.fileId === CMPD.sel.mis && LN(r.code) === c), fv = String(it.f.variety || '').trim();
-    other.forEach(m => {
-      if (vN(fv)) B.push(`<div class="fx"><b>જો 📘 MIS ની જાત ખોટી હોય:</b><button class="save" data-vfix="${m.id}|${esc(fv)}">📘 MIS માં જાત બદલો: ${esc(m.variety || 'ખાલી')} → ${esc(fv)}</button></div>`);
-      B.push(`<div class="fx"><b>જો 📘 MIS ની જાત (${esc(m.variety)}) સાચી હોય:</b><div class="hint">${vN(fv) ? '💡 Cropin માં ખોટી જાત બદલાતી નથી — એ પ્લોટ ડિલીટ કરી "' + esc(m.variety) + '" જાત સાથે નવો બનાવવો.' : '💡 Cropin માં પ્લોટ ખોલીને જાત "' + esc(m.variety) + '" પસંદ કરો.'}</div>
-        <button class="out" data-vpair="${esc(it.f.code)}|${esc(fv)}|${esc(m.variety)}">✔ MIS સાચું — સરખામણી ${esc(m.variety)} સાથે કરો</button>
-        <button class="out" data-vwa="${it.f.id}|${esc(m.variety)}|${vN(fv) ? 'wrong' : 'blank'}" style="margin-top:6px;color:#128c4a;border-color:#25d366">💬 Agronomist ને સલાહ WhatsApp કરો</button></div>`);
-    });
-  } else if (it.kind === 'miss'){
-    const fo = R.filter(r => r.fileId === CMPD.sel.fld && LN(r.code) === c);
-    fo.forEach(f => {
-      const fv = String(f.variety || '').trim(); if (vN(fv) === vN(it.m.variety)) return;
-      if (vN(fv)) B.push(`<div class="fx"><b>જો 📘 MIS ની જાત ખોટી હોય:</b><button class="save" data-vfix="${it.m.id}|${esc(fv)}">📘 MIS માં જાત બદલો: ${esc(it.m.variety || 'ખાલી')} → ${esc(fv)}</button></div>`);
-      B.push(`<div class="fx"><b>જો 📘 MIS ની જાત (${esc(it.m.variety)}) સાચી હોય:</b><div class="hint">${vN(fv) ? '💡 Cropin માં ખોટી જાત (' + esc(fv) + ') બદલાતી નથી — એ પ્લોટ ડિલીટ કરી "' + esc(it.m.variety) + '" જાત સાથે નવો બનાવવો.' : '💡 Cropin માં પ્લોટ ખોલીને જાત "' + esc(it.m.variety) + '" પસંદ કરો.'}</div>
-        <button class="out" data-vpair="${esc(f.code)}|${esc(fv)}|${esc(it.m.variety)}">✔ MIS સાચું — સરખામણી ${esc(it.m.variety)} સાથે કરો</button>
-        <button class="out" data-vwa="${f.id}|${esc(it.m.variety)}|${vN(fv) ? 'wrong' : 'blank'}" style="margin-top:6px;color:#128c4a;border-color:#25d366">💬 Agronomist ને સલાહ WhatsApp કરો</button></div>`);
-    });
-  } else if (it.vadv && it.f){
-    B.push(`<div class="fx"><button class="out" data-vwa="${it.f.id}|${esc(it.m.variety)}|${it.vadv}" style="color:#128c4a;border-color:#25d366">💬 Agronomist ને સલાહ WhatsApp કરો</button>
-      <button class="out" data-vunpair="${esc(it.f.code)}|${esc(String(it.f.variety || '').trim())}" style="margin-top:6px">↩️ જાત જોડાણ રદ કરો</button></div>`);
-  }
-  return B.length ? `<div class="fxbox"><b>💡 સલાહ / સુધારો (જાત)</b>${B.join('')}</div>` : '';
-}
-function cmpOpenKey(k){
-  CMPI = -1; renderCmp(); let i = CMPL.findIndex(x => x.k === k);
-  if (i < 0){ const it2 = cmpAll().find(x => x.k === k); if (it2){ CMPF.chip = it2.kind === 'newf' && it2.stt === 'todo' ? 'newf' : it2.stt; CMPF.q = ''; $('cmpQ').value = ''; CMPF.agr = ''; renderCmp(); i = CMPL.findIndex(x => x.k === k); } }
-  if (i >= 0){ CMPI = i; try{ history.replaceState({v:'cmp', k}, ''); }catch(e){} renderCmpDet(); }
-}
-function cmpAdv(it){
-  const A = [], c = LN(it.r.code), R = getRecs();
-  const MC = R.filter(r => r.fileId === CMPD.sel.mis && LN(r.code) === c), FC = R.filter(r => r.fileId === CMPD.sel.fld && LN(r.code) === c);
-  const varTip = mv => 'જાત ચકાસો: 📘 MIS ની જાત ખોટી હોય તો MIS નો હિસાબ ખોલીને જાત સુધારો. 📗 Cropin ની જાત ખોટી હોય તો Cropin માં જાત બદલાતી નથી — એ પ્લોટ ડિલીટ કરીને "' + mv + '" જાત સાથે નવો બનાવો.';
-  if (it.kind === 'newf'){
-    if (MC.length && !vN(it.f.variety)) A.push('Cropin માં પ્લોટ ખોલીને જાત "' + MC[0].variety + '" પસંદ કરો.');
-    else if (MC.length) A.push(varTip(MC[0].variety));
-    else A.push('ખેડૂત સાચો હોય તો "💾 MIS માં સેવ કરો" થી MIS માં ઉમેરો. ખોટો કે ડબલ હોય તો Cropin માં એ પ્લોટ ડિલીટ કરો.');
-    return A;
-  }
-  if (it.kind === 'miss'){
-    const fo = FC.filter(r => vN(r.variety) !== vN(it.m.variety));
-    if (fo.some(r => !vN(r.variety))) A.push('Cropin માં પ્લોટ ખોલીને જાત "' + it.m.variety + '" પસંદ કરો.');
-    else if (fo.length) A.push(varTip(it.m.variety));
-    else A.push('Cropin માં આ ખેડૂતના પ્લોટ બનાવવાના બાકી છે — Agronomist ને જણાવો.');
-    return A;
-  }
-  if (it.vadv === 'blank') A.push('Cropin માં પ્લોટ ખોલીને જાત "' + it.m.variety + '" પસંદ કરો.');
-  if (it.vadv === 'wrong') A.push(varTip(it.m.variety));
-  if (it.kind === 'same') return A;
-  if (it.newP.length) A.push('Cropin નો વધારાનો પ્લોટ સાચો હોય તો MIS માં ઉમેરો. ડબલ કે ખોટો હોય તો Cropin માં એ પ્લોટ ડિલીટ કરો.');
-  if (it.extraP.length) A.push('MIS નો પ્લોટ સાચો હોય તો Cropin માં એ પ્લોટ બનાવવાનો બાકી છે. ખોટો હોય તો MIS માંથી કાઢો.');
-  if (it.pd.length) A.push('પ્લોટનું સાચું એકર/બેગ ચકાસો અને MIS કે Cropin પસંદ કરો.');
-  if (it.gtD.length) A.push('Give/Take કોનું સાચું છે તે ખેડૂત સાથે ચકાસો.');
-  if (it.bagD) A.push('બેગ કોની સાચી છે તે ચકાસો. જરૂર હોય તો હિસાબમાં સુધારો કરો.');
-  if (it.agrDiff) A.push('Cropin માં Agronomist નું નામ બદલાતું નથી — MIS નું નામ સાચું ગણાશે.');
-  return A;
+  const rows = [];
+  fP.forEach((f, i) => {
+    const m = match[i] != null ? mP[match[i]] : null; let st = 'green', code = 'ok';
+    if (!m){ st = 'red'; code = 'nomis'; }
+    else if (Math.abs(m.acre - f.acre) > 0.001){ st = 'red'; code = 'acre'; }
+    else if (f.blank){ st = 'yel'; code = 'blank'; }
+    else if (vN(f.v) !== vN(m.v)){ st = 'red'; code = 'var'; }
+    else if (m.bg > 0 && f.bg > 0 && Math.abs(m.bg - f.bg) > 0.001){ st = 'red'; code = 'bg'; }
+    rows.push({id:'f' + i, f, m, st, code, mi:match[i]});
+  });
+  mP.forEach((m, j) => { if (!used.has(j)) rows.push({id:'m' + j, f:null, m, st:'red', code:'nocrop', mi:j}); });
+  // MIS ના ક્રમ પ્રમાણે ગોઠવો, પછી ફક્ત Cropin વાળા
+  rows.sort((a, b) => (a.mi == null ? 999 : a.mi) - (b.mi == null ? 999 : b.mi));
+  rows.forEach((r, i) => { r.no = i + 1; });
+  const matched = rows.filter(r => r.m && r.f), varR = rows.filter(r => r.code === 'var');
+  const varCase = varR.length ? (varR.length === matched.length ? 'all' : 'some') : '';
+  const cm = sumCalc(Ms), cf = sumCalc(Fs), bagD = BAGF.some(([b]) => Math.abs((cm[b] || 0) - (cf[b] || 0)) > 0.001);
+  const gm = gtSums(Ms), gf = gtSums(Fs), gtD = [...new Set(Object.keys(gm).concat(Object.keys(gf)))].filter(x => Math.abs(((gm[x] || {}).v || 0) - ((gf[x] || {}).v || 0)) > 0.001).map(x => ({gk:x, m:gm[x] || null, f:gf[x] || null}));
+  const needs = rows.some(r => r.st !== 'green') || bagD || gtD.length;
+  const sig = JSON.stringify([rows.map(r => [r.code, r.f && r2(r.f.acre), r.m && r2(r.m.acre), r.f && r.f.v, r.m && r.m.v]), gm, gf, BAGF.map(([b]) => [r2(cm[b] || 0), r2(cf[b] || 0)])]);
+  return Object.assign(base, {kind:needs ? 'diff' : 'same', mP, fP, rows, varCase, cm, cf, bagD, gtD, sig});
 }
 function cmpStat(it){
   if (it.kind === 'same' || it.kind === 'miss') return it.kind;
@@ -2622,96 +2570,144 @@ function cmpStat(it){
   return 'todo';
 }
 function cmpAll(){
-  const R = getRecs(), M = {}, F = {};
-  const V = varLinks(), vp = new Set(V.pending.map(p => p.f)), F0 = [];
-  R.forEach(r => { if (r.fileId === CMPD.sel.mis){ const k = cKey(r.code, r.variety); if (!M[k]) M[k] = r; } else if (r.fileId === CMPD.sel.fld) F0.push(r); });
-  const noVar = [];
-  F0.forEach(r => {
-    const ov = String(r.variety || '').trim();
-    const VO = (CMPD.vpair[amapKey()] || {})[LN(r.code) + '|' + vN(ov)];
-    if (VO){ const k = cKey(r.code, VO); if (!F[k]){ F[k] = r; r._vmap = (vN(ov) ? 'Cropin: ' + ov : 'Cropin: જાત ખાલી') + ' → MIS: ' + VO; r._vadv = vN(ov) ? 'wrong' : 'blank'; } return; }
-    if (!vN(ov)){ noVar.push(r); return; }
-    if (vp.has(ov)) return;                                   // જાતની જોડી કન્ફર્મ બાકી
-    const mv = V.map[ov] === undefined ? ov : V.map[ov];
-    const k = cKey(r.code, mv || ov); if (!F[k]){ F[k] = r; if (mv && vN(mv) !== vN(ov)) r._vmap = ov + ' → ' + mv; }
-  });
-  noVar.forEach(r => {   // Cropin માં જાત ખાલી: એ ખેડૂતની MIS માં એક જ બાકી જાત હોય તો એની સાથે
-    const c = LN(r.code), cand = Object.keys(M).filter(k => k.split('|')[0] === c && !F[k]);
-    if (cand.length === 1){ F[cand[0]] = r; r._vmap = 'જાત ખાલી → ' + M[cand[0]].variety; r._vadv = 'blank'; } else { const k = cKey(r.code, ''); if (!F[k]) F[k] = r; }
-  });
-  const L = agrLinks(), out = [];
-  [...new Set(Object.keys(M).concat(Object.keys(F)))].forEach(k => {
-    const m = M[k], f = F[k], fs = f ? String(f.sub || '').trim() : '';
-    if (!m && fs && typeof L.map[fs] !== 'string') return;   // બીજા Agronomist નો / જોડી કન્ફર્મ બાકી
-    const it = cmpItem(k, m, f); it.stt = cmpStat(it); it.r = m || f;
-    it.agr = m ? String(m.sub || '').trim() : (L.map[fs] || fs);
-    if (m && f && fs && aN(L.map[fs] || fs) !== aN(m.sub)) it.agrDiff = fs;
-    if (m && f && f._vmap){ it.vmap = f._vmap; it.vadv = f._vadv; }
+  const R = getRecs(), V = varLinks(), L = agrLinks(), M = {}, F = {};
+  R.forEach(r => { const c = LN(r.code); if (!c) return; if (r.fileId === CMPD.sel.mis) (M[c] = M[c] || []).push(r); else if (r.fileId === CMPD.sel.fld) (F[c] = F[c] || []).push(r); });
+  const out = [];
+  [...new Set(Object.keys(M).concat(Object.keys(F)))].forEach(c => {
+    const Ms = M[c] || [], Fs = F[c] || [], fs = Fs.length ? String(Fs[0].sub || '').trim() : '';
+    if (!Ms.length && fs && typeof L.map[fs] !== 'string') return;   // બીજા Agronomist નો / જોડી કન્ફર્મ બાકી
+    const it = cmpItem(c, Ms, Fs, V); it.stt = cmpStat(it);
+    it.agr = Ms.length ? String(Ms[0].sub || '').trim() : (L.map[fs] || fs);
+    if (Ms.length && fs && aN(L.map[fs] || fs) !== aN(Ms[0].sub)) it.agrDiff = fs;
+    it.vars = [...new Set(Ms.map(r => r.variety).concat(Fs.map(r => r.variety)).filter(v => vN(v)))];
+    it.why = cmpWhy(it); it.adv = cmpAdv(it);
     out.push(it);
   });
-  const MC = {}, FC = {};
-  R.forEach(r => { const c = LN(r.code); if (r.fileId === CMPD.sel.mis) (MC[c] = MC[c] || []).push(r); else if (r.fileId === CMPD.sel.fld) (FC[c] = FC[c] || []).push(r); });
-  out.forEach(it => { it.why = cmpWhy(it, MC, FC, V, L); it.adv = cmpAdv(it); });
   return out;
+}
+const pAc = list => list.map(r => nf((r.f || r.m).acre)).join(', ');
+function cmpWhy(it){
+  const W = [];
+  if (it.kind === 'newf'){ W.push('આ ખેડૂત 📘 MIS માં નથી — Cropin માં ' + it.fP.length + ' પ્લોટ (' + nf(it.cf.tA) + ' એકર) છે.'); if (it.fP.some(p => p.blank)) W.push('🟡 Cropin માં ' + it.fP.filter(p => p.blank).length + ' પ્લોટની જાત ખાલી છે.'); return W; }
+  if (it.kind === 'miss'){ W.push('આ ખેડૂત 📗 Cropin માં નથી — MIS માં ' + it.cm.np + ' પ્લોટ (' + nf(it.cm.tA) + ' એકર) છે.'); return W; }
+  const R = it.rows, by = c => R.filter(r => r.code === c);
+  if (it.varCase === 'all'){ const r = by('var')[0]; W.push('🔴 બધા ' + by('var').length + ' પ્લોટની જાત અલગ: MIS = ' + r.m.v + ' · Cropin = ' + r.f.v); }
+  if (it.varCase === 'some') by('var').forEach(r => W.push('🔴 ફક્ત પ્લોટ ' + r.no + ' (' + nf(r.f.acre) + ' એકર) ની જાત અલગ: MIS = ' + r.m.v + ' · Cropin = ' + r.f.v));
+  by('blank').forEach(r => W.push('🟡 પ્લોટ ' + r.no + ' (' + nf(r.f.acre) + ' એકર) ની જાત Cropin માં ખાલી (MIS = ' + r.m.v + ')'));
+  if (by('nomis').length) W.push('🔴 Cropin ના ' + by('nomis').length + ' પ્લોટ MIS માં નથી: ' + pAc(by('nomis')) + ' એકર');
+  if (by('nocrop').length) W.push('🔴 MIS ના ' + by('nocrop').length + ' પ્લોટ Cropin માં નથી: ' + pAc(by('nocrop')) + ' એકર');
+  by('acre').forEach(r => W.push('🔴 પ્લોટ ' + r.no + ' નું એકર અલગ: MIS ' + nf(r.m.acre) + ' · Cropin ' + nf(r.f.acre)));
+  by('bg').forEach(r => W.push('🔴 પ્લોટ ' + r.no + ' ની બેગ અલગ: MIS ' + n0(r.m.bg) + ' · Cropin ' + n0(r.f.bg)));
+  if (it.bagD) W.push('🎒 બેગમાં ફરક — ' + BAGF.filter(([b]) => Math.abs((it.cm[b] || 0) - (it.cf[b] || 0)) > 0.001).map(([b, l]) => l + ': MIS ' + n0(it.cm[b] || 0) + ' · Cropin ' + n0(it.cf[b] || 0)).join(' · '));
+  it.gtD.forEach(g => { const o = g.f || g.m; W.push('🔁 ' + (o.t === 'give' ? 'આપી → ' : 'લીધી ← ') + (o.oc || o.on || '') + ': MIS ' + (g.m ? n0(g.m.v) : 0) + ' · Cropin ' + (g.f ? n0(g.f.v) : 0) + ' બેગ'); });
+  if (it.agrDiff) W.push('👤 Agronomist અલગ — MIS: ' + it.agr + ' · Cropin: ' + it.agrDiff);
+  return W;
+}
+function cmpAdv(it){
+  const A = [];
+  if (it.kind === 'newf'){ A.push('ખેડૂત સાચો હોય તો "💾 MIS માં સેવ કરો" થી MIS માં ઉમેરો. ખોટો કે ડબલ હોય તો Cropin માં એ પ્લોટ ડિલીટ કરો.'); return A; }
+  if (it.kind === 'miss'){ A.push('Cropin માં આ ખેડૂતના પ્લોટ બનાવવાના બાકી છે — Agronomist ને જણાવો.'); return A; }
+  const R = it.rows, by = c => R.filter(r => r.code === c);
+  if (it.varCase === 'all'){ const r = by('var')[0]; A.push('MIS ખોટું હોય તો "📘 MIS ની જાત બદલો (આખો રેકોર્ડ)". Cropin ખોટું હોય તો Cropin માં બધા ' + by('var').length + ' પ્લોટ ડિલીટ કરી "' + r.m.v + '" જાત સાથે નવા બનાવો.'); }
+  if (it.varCase === 'some') by('var').forEach(r => A.push('પ્લોટ ' + r.no + ': MIS ખોટું હોય તો MIS માં એ પ્લોટ "' + r.f.v + '" માં ખસેડો (📗 Cropin સાચું). Cropin ખોટું હોય તો Cropin માં ફક્ત એ પ્લોટ ડિલીટ કરી "' + r.m.v + '" જાત સાથે નવો બનાવો.'));
+  by('blank').forEach(r => A.push('Cropin માં પ્લોટ ' + r.no + ' ખોલીને જાત "' + r.m.v + '" પસંદ કરો.'));
+  if (by('nomis').length) A.push('Cropin નો વધારાનો પ્લોટ સાચો હોય તો MIS માં ઉમેરો. ડબલ કે ખોટો હોય તો Cropin માં એ પ્લોટ ડિલીટ કરો.');
+  if (by('nocrop').length) A.push('MIS નો પ્લોટ સાચો હોય તો Cropin માં એ પ્લોટ બનાવવાનો બાકી છે. ખોટો હોય તો MIS માંથી કાઢો.');
+  if (by('acre').length || by('bg').length) A.push('સાચું એકર/બેગ ચકાસીને લાઇનમાં MIS કે Cropin પસંદ કરો.');
+  if (it.bagD) A.push('બેગ કોની સાચી છે તે ચકાસો. જરૂર હોય તો હિસાબમાં સુધારો કરો.');
+  if (it.gtD.length) A.push('Give/Take કોનું સાચું છે તે ખેડૂત સાથે ચકાસો.');
+  if (it.agrDiff) A.push('Cropin માં Agronomist નું નામ બદલાતું નથી — MIS નું નામ સાચું ગણાશે.');
+  return A;
 }
 const CCH = [['todo', '⏳ બાકી'], ['pend', '⏸ પેન્ડિંગ'], ['done', '💾 MIS માં સેવ થયા'], ['newf', '➕ નવા ખેડૂત'], ['miss', 'ℹ️ ફક્ત MIS માં'], ['same', '🟰 સરખા']];
 const cIn = (it, c) => c === 'newf' ? it.kind === 'newf' && it.stt === 'todo' : it.stt === c;
 const agrOf = it => [it.agr].concat(it.agrDiff ? [it.agrDiff] : []).filter(Boolean);
-function cmpChoices(it){
-  const S = CMPD.st[sKey(it.k)] || {}, ch = Object.assign({}, S.ch || {});
-  if (it.kind === 'diff'){
-    it.newP.forEach(i => { if (!ch['n' + i]) ch['n' + i] = 'add'; });
-    it.extraP.forEach(j => { if (!ch['x' + j]) ch['x' + j] = 'keep'; });
-    it.pd.forEach(p => { if (!ch['p' + p.fi]) ch['p' + p.fi] = 'fld'; });
-    it.gtD.forEach(g => { if (!ch['g' + g.gk]) ch['g' + g.gk] = 'fld'; });
-    if (it.bagD && !ch.bag) ch.bag = 'fld';
-  }
-  return ch;
-}
+function cmpChoices(it){ const S = CMPD.st[sKey(it.k)] || {}; return Object.assign({}, S.ch || {}); }
 function setCh(k, key, val){ const sk = sKey(k), S = CMPD.st[sk] = CMPD.st[sk] || {}; S.ch = Object.assign(S.ch || {}, {[key]:val}); cmpSave(); }
+const OPTS = {nomis:[['add', '➕ MIS માં ઉમેરો'], ['skip', '✖ ના (Cropin ખોટું)']], nocrop:[['keep', '✔ MIS સાચું, રાખો'], ['del', '🗑 MIS ખોટું, કાઢો']],
+  acre:[['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']], var:[['fld', '📗 Cropin સાચું (MIS માં ખસેડો)'], ['mis', '📘 MIS સાચું']], bg:[['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']]};
+function cmpPlan(it, ch){ // MIS માં શું થશે — લખાણ
+  const P = [];
+  if (it.kind === 'newf'){ P.push('ખેડૂત ઉમેરાશે: ' + it.fP.length + ' પ્લોટ, ' + nf(it.cf.tA) + ' એકર, ' + n0(it.cf.gross) + ' બેગ'); return P; }
+  it.rows.forEach(r => {
+    const c = ch[r.id];
+    if (r.code === 'nomis' && c === 'add') P.push('પ્લોટ ' + r.no + ' ઉમેરાશે: ' + nf(r.f.acre) + ' એકર (' + (r.f.blank ? (it.Ms[0].variety || '') : r.f.v) + ')');
+    if (r.code === 'nocrop' && c === 'del') P.push('પ્લોટ ' + r.no + ' (' + nf(r.m.acre) + ' એકર) MIS માંથી નીકળશે');
+    if (r.code === 'acre' && c === 'fld') P.push('પ્લોટ ' + r.no + ': એકર ' + nf(r.m.acre) + ' → ' + nf(r.f.acre));
+    if (r.code === 'var' && c === 'fld') P.push('પ્લોટ ' + r.no + ': જાત ' + r.m.v + ' → ' + r.f.v + ' (ખસેડાશે)');
+    if (r.code === 'bg' && c === 'fld') P.push('પ્લોટ ' + r.no + ': બેગ ' + n0(r.m.bg) + ' → ' + n0(r.f.bg));
+  });
+  if (it.bagD && ch.bag === 'fld') P.push('બેગ, રોટેજ, ડિસ્કાર્ડ, Cultivation Cropin પ્રમાણે થશે');
+  it.gtD.forEach(g => { if (ch['g' + g.gk] === 'fld'){ const o = g.f || g.m; P.push((o.t === 'give' ? 'આપી ' : 'લીધી ') + (o.oc || o.on) + ': ' + n0(g.m ? g.m.v : 0) + ' → ' + n0(g.f ? g.f.v : 0)); } });
+  return P;
+}
 function cmpApply(it, ch){
-  const recs = getRecs(), FL = getFiles(), mf = FL.find(x => x.id === CMPD.sel.mis) || {};
-  if (it.kind === 'newf'){
-    const rec = JSON.parse(JSON.stringify(it.f));
-    rec.id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    rec.fileId = rec.fileNew = CMPD.sel.mis; rec.fileName = mf.name || ''; rec.files = [CMPD.sel.mis]; rec.src = 'cmp';
-    rec.bad = (rec.bad || []).filter(a => !a.au); rec.hist = []; rec.savedAt = nowStr() + ' (સરખામણી)'; rec.ts = Date.now(); rec.created = rec.savedAt; delete rec.ord;
-    rec.res = resOf(stateCalc(rec)); addHist(rec, '🔀 સરખામણી: Cropin પરથી નવો ખેડૂત', null);
-    recs.push(rec); putRecs(recs); return rec;
-  }
-  const i = recs.findIndex(x => x.id === it.m.id); if (i < 0) return null;
-  const m = recs[i], old = JSON.parse(JSON.stringify(m));
-  const rows = plotRows(m), keepIdx = new Set(rows.map((x, j) => j));
-  // MIS ના પ્લોટ (plotRows index) — livePlots ના index ને મૂળ index માં ફેરવો
-  const liveIdx = rows.map((x, j) => ({x, j})).filter(o => o.x.p.s !== 'rem' && o.x.acre > 0).map(o => o.j);
-  let P = (m.plots || []).map(p => (p && typeof p === 'object') ? Object.assign({}, p) : {v:p, s:'ok', n:'', b:''});
-  it.pairs.forEach(p => {
-    const oj = liveIdx[p.mi], fx = it.fP[p.fi], mp = P[oj]; if (!mp) return;
-    if (ch['p' + p.fi] === 'fld'){ mp.v = String(r2(fx.acre)); mp.u = 'a'; if (fx.bg) mp.bg = String(fx.bg); }
-    if (!mp.nm && fx.p.nm) mp.nm = fx.p.nm; if (!mp.x && fx.p.x) mp.x = fx.p.x; if (!numS(mp.bg) && fx.bg) mp.bg = String(fx.bg);
+  const recs = getRecs(), FL = getFiles(), mf = FL.find(x => x.id === CMPD.sel.mis) || {}, now = Date.now(), olds = {};
+  const newRec = (src, variety) => { const rec = JSON.parse(JSON.stringify(src)); rec.id = 'r' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+    rec.fileId = rec.fileNew = CMPD.sel.mis; rec.fileName = mf.name || ''; rec.files = [CMPD.sel.mis]; rec.src = 'cmp'; rec.hist = []; rec.created = nowStr(); delete rec.ord; delete rec.editTs;
+    if (variety != null){ rec.variety = variety; rec.plots = []; rec.bags = ['']; rec.bad = []; rec.unit = 'a'; } else rec.bad = (rec.bad || []).filter(a => !a.au);
+    recs.push(rec); return rec; };
+  if (it.kind === 'newf'){ it.Fs.forEach(f => { const r = newRec(f); r.res = resOf(stateCalc(r)); addHist(r, '🔀 સરખામણી: Cropin પરથી નવો ખેડૂત', null); }); putRecs(recs); return true; }
+  const get = id => recs.find(r => r.id === id), touch = r => { if (!olds[r.id]) olds[r.id] = JSON.parse(JSON.stringify(r)); return r; };
+  const target = (v, srcRec) => { let t = recs.find(r => r.fileId === CMPD.sel.mis && LN(r.code) === it.k && vN(r.variety) === vN(v)); if (!t){ t = newRec(srcRec, v); olds[t.id] = null; } return touch(t); };
+  const del = {}, moves = [];
+  it.rows.forEach(r => {
+    const c = ch[r.id];
+    if (r.m && r.f){ const mr = touch(get(r.m.rec.id)), p = mr.plots[r.m.j]; if (p && typeof p === 'object'){ if (!p.nm && r.f.nm) p.nm = r.f.nm; if (!p.x && r.f.x) p.x = r.f.x; if (!numS(p.bg) && r.f.bg) p.bg = String(r.f.bg);
+      if (r.code === 'acre' && c === 'fld'){ p.v = String(r2(r.f.acre)); p.u = 'a'; }
+      if (r.code === 'bg' && c === 'fld') p.bg = String(r.f.bg);
+      if (r.code === 'var' && c === 'fld') moves.push({mr, j:r.m.j, v:r.f.v}); } }
+    if (r.code === 'nocrop' && c === 'del'){ (del[r.m.rec.id] = del[r.m.rec.id] || new Set()).add(r.m.j); touch(get(r.m.rec.id)); }
+    if (r.code === 'nomis' && c === 'add'){ const v = r.f.blank ? it.Ms[0].variety : r.f.v, t = target(v, it.Ms[0]); t.plots = (t.plots || []).filter(p => p && (typeof p !== 'object' || String(p.v || '').trim() !== '' || p.nm));
+      t.plots.push({v:String(r2(r.f.acre)), u:'a', s:'ok', n:'', b:'', nm:r.f.nm, bg:r.f.bg ? String(r.f.bg) : '', x:r.f.x}); }
   });
-  it.extraP.forEach(j => { if (ch['x' + j] === 'del') keepIdx.delete(liveIdx[j]); });
-  P = P.filter((p, j) => keepIdx.has(j) && (String(p.v || '').trim() !== '' || p.s !== 'ok' || p.nm));
-  it.newP.forEach(fi => { if (ch['n' + fi] !== 'add') return; const fx = it.fP[fi]; P.push({v:String(r2(fx.acre)), u:'a', s:'ok', n:'', b:'', nm:fx.p.nm || '', bg:fx.bg ? String(fx.bg) : '', x:fx.p.x || null}); });
-  m.plots = P.length ? P : [{v:'', s:'ok', n:'', b:''}];
-  it.gtD.forEach(g => {
-    if (ch['g' + g.gk] !== 'fld') return;
-    m.bad = (m.bad || []).filter(a => a.au || !((a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk))
-      .concat((it.f.bad || []).filter(a => !a.au && (a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk).map(a => Object.assign({}, a)));
+  const nonE = q => q && (typeof q !== 'object' || String(q.v || '').trim() !== '' || q.nm), gone = new Set(), bySrc = {};
+  moves.forEach(m => { (bySrc[m.mr.id] = bySrc[m.mr.id] || []).push(m); });
+  Object.values(bySrc).forEach(arr => {
+    const mr = arr[0].mr, ratio = numS(mr.ratio) || 1.75, live = plotRows(mr).filter(x => x.p.s !== 'rem' && x.acre > 0).map(x => x.i - 1);
+    const one = [...new Set(arr.map(m => vN(m.v)))].length === 1, all = one && live.every(j => arr.some(m => m.j === j));
+    if (all){ // આખો રેકોર્ડ બીજી જાતમાં
+      const v = arr[0].v, ex = recs.find(r => r !== mr && r.fileId === CMPD.sel.mis && LN(r.code) === it.k && vN(r.variety) === vN(v));
+      if (!ex){ mr.variety = v; return; }
+      touch(ex); const sb = x => (x.bags || []).reduce((t, q) => t + numS(q), 0);
+      ex.plots = (ex.plots || []).filter(nonE).concat((mr.plots || []).filter(nonE).map(p => typeof p === 'object' ? Object.assign({}, p, {v:String(r2(toAcre(numS(p.v), p.u || mr.unit || 'a', ratio))), u:'a', pv:''}) : p));
+      ex.bags = [String(r2(sb(ex) + sb(mr)))]; ex.bad = (ex.bad || []).concat((mr.bad || []).filter(a => !a.au).map(a => Object.assign({}, a)));
+      gone.add(mr.id); return;
+    }
+    arr.forEach(({j, v}) => { const p = mr.plots[j], t = target(v, mr), ac = toAcre(numS(p.v), p.u || mr.unit || 'a', ratio);
+      t.plots = (t.plots || []).filter(nonE); t.plots.push(Object.assign({}, p, {v:String(r2(ac)), u:'a', pv:''})); (del[mr.id] = del[mr.id] || new Set()).add(j); });
   });
-  if (it.bagD && ch.bag === 'fld'){
-    m.bags = (it.f.bags || []).slice();
-    if (it.f.reason) m.reason = it.f.reason;
-    ['bad', 'ret', 'dis', 'cul'].forEach(T => { m.bad = (m.bad || []).filter(a => a.t !== T).concat((it.f.bad || []).filter(a => a.t === T).map(a => Object.assign({}, a))); });
+  for (let i = recs.length - 1; i >= 0; i--) if (gone.has(recs[i].id)){ recs.splice(i, 1); delete olds[recs[i] ? '' : '']; }
+  gone.forEach(id => { delete olds[id]; delete del[id]; });
+  Object.keys(del).forEach(id => { const r = get(id); r.plots = r.plots.filter((p, j) => !del[id].has(j)); if (!r.plots.length) r.plots = [{v:'', s:'ok', n:'', b:''}]; });
+  if (it.bagD && ch.bag === 'fld') it.Ms.forEach(m0 => { const f = it.Fs.find(x => vN(x.variety) === vN(m0.variety)) || (it.Ms.length === 1 && it.Fs.length === 1 ? it.Fs[0] : null); if (!f) return;
+    const m = touch(get(m0.id)); m.bags = (f.bags || []).slice(); if (f.reason) m.reason = f.reason;
+    ['bad', 'ret', 'dis', 'cul'].forEach(T => { m.bad = (m.bad || []).filter(a => a.t !== T).concat((f.bad || []).filter(a => a.t === T).map(a => Object.assign({}, a))); }); });
+  it.gtD.forEach(g => { if (ch['g' + g.gk] !== 'fld') return;
+    it.Ms.forEach(m0 => { const m = get(m0.id); if ((m.bad || []).some(a => !a.au && (a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk)){ touch(m); m.bad = m.bad.filter(a => a.au || !((a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk)); } });
+    if (g.f){ const fr = it.Fs.find(x => x.id === g.f.rid), m = touch(it.Ms.find(x => fr && vN(x.variety) === vN(fr.variety)) ? get(it.Ms.find(x => vN(x.variety) === vN(fr.variety)).id) : get(it.Ms[0].id));
+      m.bad = (m.bad || []).concat((fr ? fr.bad : []).filter(a => !a.au && (a.t === 'give' || a.t === 'take') && gtKey(a) === g.gk).map(a => Object.assign({}, a))); } });
+  Object.keys(olds).forEach(id => { const r = get(id); if (!r) return; r.res = resOf(stateCalc(r)); r.ts = now; r.savedAt = nowStr() + ' (સરખામણી)'; addHist(r, '🔀 સરખામણી: Cropin પરથી MIS માં સેવ', olds[id]); });
+  putRecs(recs); return true;
+}
+function cmpBadges(it){
+  const S = CMPD.st[sKey(it.k)] || {}, b = [];
+  if (it.kind === 'newf') b.push('<span class="cb n">➕ MIS માં નથી · ' + it.fP.length + ' પ્લોટ</span>');
+  else if (it.kind === 'miss') b.push('<span class="cb">ℹ️ Cropin માં નથી</span>');
+  else {
+    const n = s => it.rows.filter(r => r.st === s).length;
+    if (n('green')) b.push('<span class="cb g">🟢 ' + n('green') + ' પ્લોટ સરખા</span>');
+    if (n('red')) b.push('<span class="cb r">🔴 ' + n('red') + ' પ્લોટ' + (it.varCase === 'all' ? ' · બધાની જાત અલગ' : it.varCase === 'some' ? ' · જાત અલગ' : '') + '</span>');
+    if (n('yel')) b.push('<span class="cb p">🟡 ' + n('yel') + ' પ્લોટની જાત ખાલી</span>');
+    if (it.bagD) b.push('<span class="cb o">🎒 બેગ</span>');
+    if (it.gtD.length) b.push('<span class="cb o">🔁 Give/Take</span>');
+    if (it.agrDiff) b.push('<span class="cb o">👤 Agronomist અલગ</span>');
   }
-  m.res = resOf(stateCalc(m)); m.ts = Date.now(); m.savedAt = nowStr() + ' (સરખામણી)';
-  addHist(m, '🔀 સરખામણી: Cropin પરથી MIS માં સેવ', old);
-  putRecs(recs); return m;
+  if (it.stt === 'pend') b.push('<span class="cb p">⏸ ' + esc(S.note || 'પેન્ડિંગ') + '</span>');
+  if (it.stt === 'done') b.push('<span class="cb g">💾 ' + esc(S.at || '') + '</span>');
+  return b.join('');
 }
-function cmpFiles(){
-  const FL = getFiles(), o = (sel, id) => `<option value="">— પસંદ કરો —</option>` + FL.map(f => `<option value="${f.id}"${sel === f.id ? ' selected' : ''}>📄 ${esc(f.name)} (${getRecs().filter(r => r.fileId === f.id).length})</option>`).join('');
-  $('cmpMis').innerHTML = o(CMPD.sel.mis); $('cmpFld').innerHTML = o(CMPD.sel.fld);
-}
+const whyBox = it => (it.why && it.why.length) || (it.adv && it.adv.length) ? `<div class="why">${it.why && it.why.length ? `<b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}` : ''}${it.adv && it.adv.length ? `<div class="adv"><b>💡 સલાહ:</b>${it.adv.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}</div>` : '';
 function renderCmp(){
   cmpFiles(); $('cmpAgrBox').style.display = '';
   const ok = CMPD.sel.mis && CMPD.sel.fld && CMPD.sel.mis !== CMPD.sel.fld;
@@ -2724,17 +2720,80 @@ function renderCmp(){
   $('cmpAgr').innerHTML = '<option value="">Agronomist: બધા</option>' + agrs.map(a => `<option${CMPF.agr === a ? ' selected' : ''}>${esc(a)}</option>`).join('');
   const base = all.filter(it => (!CMPF.agr || it.agr === CMPF.agr) && (!CMPF.q || (String(it.r.code || '') + ' ' + String(it.r.name || '')).toLowerCase().includes(CMPF.q.toLowerCase())));
   $('cmpChips').innerHTML = CCH.map(([c, l]) => `<button class="${CMPF.chip === c ? 'on' : ''}" data-cc="${c}">${l} <span class="n">(${base.filter(it => cIn(it, c)).length})</span></button>`).join('');
-  CMPL = base.filter(it => cIn(it, CMPF.chip)).sort((a, b) => String(a.r.code).localeCompare(String(b.r.code)) || String(a.r.variety || '').localeCompare(String(b.r.variety || '')));
-  const quick = base.filter(it => it.stt === 'todo' && it.kind === 'diff' && it.newP.length && !it.extraP.length && !it.pd.length && !it.gtD.length && !it.bagD).length;
+  CMPL = base.filter(it => cIn(it, CMPF.chip)).sort((a, b) => String(a.r.code).localeCompare(String(b.r.code)));
+  const quick = base.filter(it => it.stt === 'todo' && it.kind === 'diff' && it.rows.every(r => r.st === 'green' || r.code === 'nomis') && it.rows.some(r => r.code === 'nomis') && !it.gtD.length && !it.bagD).length;
   $('cmpBulk').style.display = quick ? 'block' : 'none'; $('cmpBulk').textContent = '⚡ ફક્ત નવા પ્લોટવાળા ' + quick + ' ખેડૂત એકસાથે MIS માં સેવ કરો';
   const tot = base.filter(it => it.kind !== 'miss' && it.kind !== 'same').length, dn = base.filter(it => it.stt === 'done').length;
   $('cmpProg').innerHTML = `<div class="cpbar"><i style="width:${tot ? Math.round(dn / tot * 100) : 0}%"></i></div><div class="hint" style="margin:4px 0 0">ફરકવાળા ${tot} માંથી <b>${dn} MIS માં સેવ</b> · ${base.filter(it => it.stt === 'pend').length} પેન્ડિંગ · ${base.filter(it => it.stt === 'todo').length} બાકી</div>`;
   $('cmpList').innerHTML = CMPL.length ? CMPL.slice(0, CMPN).map((it, i) => `<button class="cmpi ${it.stt}" data-ci="${i}">
       <div class="t">${esc(it.r.code)} · ${esc(it.r.name || '')}</div>
-      <div class="s">${esc(it.r.vill || '')}${it.r.variety ? ' · <b>' + esc(it.r.variety) + '</b>' : ''}${agrOf(it)[0] ? ' · ' + esc(agrOf(it)[0]) : ''}</div>
-      <div class="bd">${cmpBadges(it)}</div>${(it.why && it.why.length) || (it.adv && it.adv.length) ? `<div class="why">${it.why && it.why.length ? `<b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}` : ''}${it.adv && it.adv.length ? `<div class="adv"><b>💡 સલાહ:</b>${it.adv.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}</div>` : ''}</button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
+      <div class="s">${esc(it.r.vill || '')}${it.vars.length ? ' · <b>' + it.vars.map(esc).join(', ') + '</b>' : ''}${it.agr ? ' · ' + esc(it.agr) : ''}</div>
+      <div class="bd">${cmpBadges(it)}</div>${whyBox(it)}</button>`).join('') + (CMPL.length > CMPN ? `<button class="out" id="cmpMore">વધુ બતાવો (${CMPL.length - CMPN})</button>` : '')
     : '<p class="hint">આ વિભાગમાં કોઈ ખેડૂત નથી.</p>';
   if (CMPI >= 0) renderCmpDet();
+}
+const tg = (k, key, cur, opts) => `<span class="tg">${opts.map(([v, l]) => `<button class="${cur === v ? 'on ' + v : ''}" data-tg="${k}|${key}|${v}">${cur === v ? '✔ ' : ''}${l}</button>`).join('')}</span>`;
+const SIG = {green:'🟢', red:'🔴', yel:'🟡'};
+const RMSG = {nomis:'MIS માં નથી', nocrop:'Cropin માં નથી', acre:'એકર અલગ', var:'જાત અલગ', blank:'Cropin માં જાત ખાલી', bg:'બેગ અલગ'};
+function pCell(p, side){
+  if (!p) return '<div class="pc-e">—</div>';
+  const v = side === 'f' && p.blank ? '<span class="vnull">null</span>' : esc(p.v || '—');
+  return `<div class="pc-a">${nf(p.acre)} <small>એકર</small></div>${p.bg ? `<div class="pc-b">${n0(p.bg)} બેગ</div>` : (side === 'm' ? '<div class="pc-b muted">⚪ બેગ નથી</div>' : '')}<div class="pc-v">${v}</div>${side === 'f' && (p.nm || (p.x && p.x.date)) ? `<div class="pc-n">${esc(p.nm || '')}${p.x && p.x.date ? ' · 📅 ' + esc(p.x.date) : ''}</div>` : ''}`;
+}
+function renderCmpDet(){
+  if (CMPL[CMPI] && history.state && history.state.v === 'cmp' && history.state.k && history.state.k !== CMPL[CMPI].k) try{ history.replaceState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e){}
+  const it = CMPL[CMPI]; if (!it){ CMPI = -1; $('cmpDet').innerHTML = ''; $('cmpMain').style.display = 'block'; return; }
+  $('cmpMain').style.display = 'none'; $('cmpAgrBox').style.display = 'none';
+  const S = CMPD.st[sKey(it.k)] || {}, ch = cmpChoices(it), r = it.r, H = [];
+  H.push(`<div class="cmpnav"><button class="out" data-cnav="list">☰ યાદી</button><span>${CMPI + 1} / ${CMPL.length}</span><button class="out" data-cnav="-1"${CMPI ? '' : ' disabled'}>⬅</button><button class="out" data-cnav="1"${CMPI < CMPL.length - 1 ? '' : ' disabled'}>➡</button></div>`);
+  H.push(`<div class="card"><div class="fn1">${esc(r.name || '—')}</div><div class="fn2"><b>${esc(r.code)}</b> · ${esc(r.vill || '')} · <b>${it.vars.map(esc).join(', ')}</b></div>
+    <div class="fn3">${agrOf(it).map(esc).join(' / ')}</div><div class="bd" style="margin-top:6px">${cmpBadges(it)}</div>${whyBox(it)}`);
+  if (it.kind === 'diff' && it.varCase === 'all' && it.Ms.length === 1){ const vr = it.rows.find(x => x.code === 'var'); H.push(`<button class="out" data-vfix="${it.Ms[0].id}|${esc(vr.f.v)}" style="margin-top:8px;color:#1565c0;border-color:#1565c0">📘 MIS ની જાત બદલો (આખો રેકોર્ડ): ${esc(it.Ms[0].variety)} → ${esc(vr.f.v)}</button>`); }
+  H.push('</div>');
+  // પ્લોટ કોષ્ટક
+  if (it.kind !== 'miss'){
+    const rows = it.kind === 'newf' ? it.rows : it.rows;
+    H.push(`<div class="card"><h2>🌱 પ્લોટ પ્રમાણે</h2><div class="ptg ph"><div>#</div><div>📗 Cropin</div><div>📘 MIS</div><div></div></div>
+      ${rows.map(x => `<div class="ptg ${x.st}${CMPF.open === x.id ? ' open' : ''}" data-prow="${x.id}"><div class="pno">${x.no || ''}</div><div>${pCell(x.f, 'f')}</div><div>${pCell(x.m, 'm')}</div><div class="psig">${SIG[x.st]}</div>
+        ${x.st !== 'green' ? `<div class="pmsg">${SIG[x.st]} ${RMSG[x.code]}${x.code === 'var' ? ': MIS ' + esc(x.m.v) + ' · Cropin ' + esc(x.f.v) : ''}${x.code === 'acre' ? ': ' + nf(x.m.acre) + ' / ' + nf(x.f.acre) : ''} <span class="ptap">${OPTS[x.code] ? (ch[x.id] ? '✔ ' + (OPTS[x.code].find(o => o[0] === ch[x.id]) || [, ''])[1] : '👆 દબાવો — પસંદ કરો') : ''}</span></div>` : ''}
+        ${x.st !== 'green' && CMPF.open === x.id && it.kind !== 'newf' ? `<div class="pact">${x.code === 'blank' ? `<div class="hint">💡 Cropin માં આ પ્લોટ ખોલીને જાત "${esc(x.m.v)}" પસંદ કરો. MIS માં કંઈ બદલવાનું નથી.</div>` : ''}
+          ${x.code === 'var' ? `<div class="hint">💡 MIS ખોટું હોય તો "📗 Cropin સાચું" — MIS માં આ પ્લોટ ${esc(x.f.v)} માં ખસેડાશે. Cropin ખોટું હોય તો Cropin માં આ પ્લોટ ડિલીટ કરી "${esc(x.m.v)}" સાથે નવો બનાવો.</div>` : ''}
+          ${OPTS[x.code] ? tg(it.k, x.id, ch[x.id], OPTS[x.code]) : ''}</div>` : ''}</div>`).join('')}
+      ${it.kind === 'newf' ? '<p class="hint">"💾 MIS માં સેવ કરો" દબાવશો તો આ ખેડૂત બધા પ્લોટ, બેગ અને Give/Take સાથે MIS માં ઉમેરાશે.</p>' : '<p class="hint" style="margin:6px 0 0">🔴 / 🟡 લાઇન દબાવો — સલાહ અને પસંદગી ખૂલશે.</p>'}</div>`);
+  }
+  // કુલ સરવાળો
+  const cm = it.cm, cf = it.cf, tr = (l, kf, a, b, num) => { const d = a == null || b == null ? true : Math.abs((+a || 0) - (+b || 0)) > 0.001; return `<tr${d ? ' class="df"' : ''}><td>${l}</td><td>${b == null ? '—' : num(b)}</td><td>${a == null ? '—' : num(a)}</td><td>${d ? '🔴' : '🟢'}</td></tr>`; };
+  H.push(`<div class="card"><h2>🎒 કુલ સરવાળો</h2><table class="cmpt"><tr><th></th><th>📗 Cropin</th><th>📘 MIS</th><th></th></tr>
+    ${tr('પ્લોટ', 'np', cm && cm.np, cf && cf.np, n0)}${tr('એકર', 'tA', cm && cm.tA, cf && cf.tA, nf)}
+    ${BAGF.map(([k, l]) => tr(l, k, cm && cm[k], cf && cf[k], n0)).join('')}
+    ${tr('લીધી', 'take', cm && cm.take, cf && cf.take, n0)}${tr('આપી', 'give', cm && cm.give, cf && cf.give, n0)}
+    ${tr('<b>વાવેલી બેગ</b>', 'sow', cm && cm.sow, cf && cf.sow, n0)}
+    <tr><td>બેગ / એકર</td><td>${cf ? nf(cf.pA) : '—'}</td><td>${cm ? nf(cm.pA) : '—'}</td><td></td></tr></table>
+    ${it.kind === 'diff' && it.bagD ? `<div class="hint" style="margin-top:8px">બેગ, રોટેજ, ડિસ્કાર્ડ, Cultivation, કારણ — કોનું સાચું?</div>${tg(it.k, 'bag', ch.bag, [['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']])}` : ''}</div>`);
+  if (it.kind === 'diff' && it.gtD.length) H.push(`<div class="card"><h2>🔁 Give / Take</h2>${it.gtD.map(g => { const o = g.f || g.m; return `<div class="cpl o"><div class="cpt">${o.t === 'give' ? '➖ આપી →' : '➕ લીધી ←'} ${esc(o.oc || '')} ${esc(o.on || '')}${o.ov ? ' (' + esc(o.ov) + ')' : ''}</div>📗 Cropin: <b>${g.f ? n0(g.f.v) : '—'}</b> · 📘 MIS: <b>${g.m ? n0(g.m.v) : '—'}</b>${tg(it.k, 'g' + g.gk, ch['g' + g.gk], [['fld', '📗 Cropin સાચું'], ['mis', '📘 MIS સાચું']])}</div>`; }).join('')}</div>`);
+  if (it.kind !== 'miss'){
+    const P = cmpPlan(it, ch);
+    H.push(`<div class="card"><h2>📋 MIS માં આ ફેરફાર થશે</h2>${P.length ? P.map(x => `<div class="plan">• ${esc(x)}</div>`).join('') : '<p class="hint">હજુ કોઈ પસંદગી નથી — MIS માં કોઈ ફેરફાર નહીં થાય (મેળ ખાતા પ્લોટનાં નામ/તારીખ ભરાશે).</p>'}</div>`);
+  }
+  H.push(`<div class="card"><label>નોંધ (જેમ કે: ખેડૂતને ફોન કર્યો, જવાબ બાકી)</label><textarea id="cmpNote" class="txt" rows="2">${esc(S.note || '')}</textarea>
+    ${it.Fs.length ? '<button class="out" data-cact="editf" style="margin-bottom:8px">🧮 📗 Cropin માં સુધારો (હિસાબ)</button>' : ''}${it.Ms.length ? '<button class="out" data-cact="editm" style="margin-bottom:8px">🧮 📘 MIS માં સુધારો (હિસાબ)</button>' : ''}
+    ${it.kind === 'miss' ? '' : it.stt === 'done' ? `<p class="hint">💾 MIS માં સેવ થયું: ${esc(S.at || '')}</p><button class="out" data-cact="undo">↩️ ફરી બાકીમાં મૂકો</button>`
+      : `<button class="save" data-cact="done">💾 MIS માં સેવ કરો</button><button class="out" data-cact="pend" style="margin-top:8px">⏸ પેન્ડિંગ રાખો</button>`}</div>`);
+  $('cmpDet').innerHTML = H.join('');
+}
+function cmpText(){
+  const lb = (CCH.find(c => c[0] === CMPF.chip) || [, ''])[1];
+  return '🔀 *સરખામણી — ' + lb + '* (' + CMPL.length + ')\n📘 ' + ((getFiles().find(f => f.id === CMPD.sel.mis) || {}).name || '') + '\n📗 ' + ((getFiles().find(f => f.id === CMPD.sel.fld) || {}).name || '') + '\n\n' +
+    CMPL.map((it, i) => { const S = CMPD.st[sKey(it.k)] || {}; return (i + 1) + '. ' + it.r.code + ' ' + (it.r.name || '') + ' [' + it.vars.join(', ') + ']\n   ' + (it.why || []).join('\n   ') + ((it.adv || []).length ? '\n   💡 ' + it.adv.join('\n   💡 ') : '') + (S.note ? '\n   નોંધ: ' + S.note : ''); }).join('\n') + '\n\n_Developed by NNB_';
+}
+function cmpOpenKey(k){
+  CMPI = -1; renderCmp(); let i = CMPL.findIndex(x => x.k === k);
+  if (i < 0){ const it2 = cmpAll().find(x => x.k === k); if (it2){ CMPF.chip = it2.kind === 'newf' && it2.stt === 'todo' ? 'newf' : it2.stt; CMPF.q = ''; $('cmpQ').value = ''; CMPF.agr = ''; renderCmp(); i = CMPL.findIndex(x => x.k === k); } }
+  if (i >= 0){ CMPI = i; try{ history.replaceState({v:'cmp', k}, ''); }catch(e){} renderCmpDet(); }
+}
+function cmpFiles(){
+  const FL = getFiles(), o = (sel, id) => `<option value="">— પસંદ કરો —</option>` + FL.map(f => `<option value="${f.id}"${sel === f.id ? ' selected' : ''}>📄 ${esc(f.name)} (${getRecs().filter(r => r.fileId === f.id).length})</option>`).join('');
+  $('cmpMis').innerHTML = o(CMPD.sel.mis); $('cmpFld').innerHTML = o(CMPD.sel.fld);
 }
 function renderAgrLinks(){
   const L = agrLinks(), V = varLinks(), box = $('cmpAgrBox');
@@ -2757,96 +2816,21 @@ function renderAgrLinks(){
     ${VP || VK ? `<div class="card${V.pending.length ? ' alwarn' : ''}"><h2>🥔 જાત જોડાણ</h2>${V.pending.length ? `<p class="hint" style="color:#e65100;font-weight:800">⚠️ આ ${V.pending.length} જાતનું નામ MIS માં સરખું નથી — જોડી કન્ફર્મ કરો. ત્યાં સુધી એ જાતના ખેડૂત સરખામણીમાં નહીં આવે.</p>${VP}` : ''}${VK}</div>` : ''}`;
   box._L = L; box._V = V;
 }
-function cmpBadges(it){
-  if (it.kind === 'newf') return '<span class="cb n">➕ MIS માં નથી · ' + livePlots(it.f).length + ' પ્લોટ</span>';
-  if (it.kind === 'miss') return '<span class="cb">ℹ️ Cropin ફાઇલમાં નથી</span>';
-  if (it.kind === 'same') return '<span class="cb g">🟰 સરખા</span>';
-  const S = CMPD.st[sKey(it.k)] || {}, b = [];
-  if (it.vmap) b.push('<span class="cb">🥔 ' + esc(it.vmap) + '</span>');
-  if (it.agrDiff) b.push('<span class="cb o">⚠️ Agronomist અલગ: ' + esc(it.agr) + ' / ' + esc(it.agrDiff) + '</span>');
-  if (it.newP.length) b.push('<span class="cb n">🆕 ' + it.newP.length + ' નવા પ્લોટ</span>');
-  if (it.extraP.length) b.push('<span class="cb o">📘 ' + it.extraP.length + ' MIS પ્લોટ મેળ નથી</span>');
-  if (it.pd.length) b.push('<span class="cb o">📐 ' + it.pd.length + ' પ્લોટમાં ફરક</span>');
-  if (it.gtD.length) b.push('<span class="cb o">🔁 Give/Take</span>');
-  if (it.bagD) b.push('<span class="cb o">🎒 બેગ</span>');
-  if (it.stt === 'pend') b.push('<span class="cb p">⏸ ' + esc(S.note || 'પેન્ડિંગ') + '</span>');
-  if (it.stt === 'done') b.push('<span class="cb g">✅ ' + esc(S.at || '') + '</span>');
-  return b.join('');
-}
-const tg = (k, key, cur, opts) => `<span class="tg">${opts.map(([v, l]) => `<button class="${cur === v ? 'on ' + v : ''}" data-tg="${k}|${key}|${v}">${l}</button>`).join('')}</span>`;
-const pTxt = x => `${x.p.nm ? '<b>' + esc(x.p.nm) + '</b><br>' : ''}${x.p.x && x.p.x.date ? '📅 ' + esc(x.p.x.date) + ' · ' : ''}${nf(x.acre)} એકર${x.bg ? ' · ' + n0(x.bg) + ' બેગ' : ''}`;
-function renderCmpDet(){
-  if (CMPL[CMPI] && history.state && history.state.v === 'cmp' && history.state.k && history.state.k !== CMPL[CMPI].k) try{ history.replaceState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e){}
-  const it = CMPL[CMPI]; if (!it){ CMPI = -1; $('cmpDet').innerHTML = ''; $('cmpMain').style.display = 'block'; return; }
-  $('cmpMain').style.display = 'none'; $('cmpAgrBox').style.display = 'none';
-  const S = CMPD.st[sKey(it.k)] || {}, ch = cmpChoices(it), r = it.r, H = [];
-  H.push(`<div class="cmpnav"><button class="out" data-cnav="list">☰ યાદી</button><span>${CMPI + 1} / ${CMPL.length}</span><button class="out" data-cnav="-1"${CMPI ? '' : ' disabled'}>⬅</button><button class="out" data-cnav="1"${CMPI < CMPL.length - 1 ? '' : ' disabled'}>➡</button></div>`);
-  H.push(`<div class="card"><div class="fn1">${esc(r.name || '—')}</div><div class="fn2"><b>${esc(r.code)}</b> · ${esc(r.vill || '')} · <b>${esc(r.variety || '')}</b></div>
-    <div class="fn3">${agrOf(it).map(esc).join(' / ')}</div><div class="bd" style="margin-top:6px">${cmpBadges(it)}</div>${(it.why && it.why.length) || (it.adv && it.adv.length) ? `<div class="why">${it.why && it.why.length ? `<b>❓ કારણ:</b>${it.why.map(w => `<div>• ${esc(w)}</div>`).join('')}` : ''}${it.adv && it.adv.length ? `<div class="adv"><b>💡 સલાહ:</b>${it.adv.map(w => `<div>• ${esc(w)}</div>`).join('')}</div>` : ''}</div>` : ''}`);
-  if (it.kind === 'miss'){ H.push('<p class="hint">આ ખેડૂત ફક્ત 📘 MIS માં છે — 📗 Cropin ફાઇલમાં નથી. કંઈ કરવાનું નથી.</p></div>'); $('cmpDet').innerHTML = H.join(''); return; }
-  const cm = it.m ? stateCalc(it.m) : null, cf = stateCalc(it.f);
-  const row = (l, a, b, d) => `<tr${d ? ' class="df"' : ''}><td>${l}</td><td>${a}</td><td>${b}</td></tr>`;
-  const v = (c, k) => c ? n0(c[k] || 0) : '—';
-  H.push(`<table class="cmpt"><tr><th></th><th>📘 MIS</th><th>📗 Cropin</th></tr>
-    ${row('પ્લોટ', it.m ? livePlots(it.m).length : '—', livePlots(it.f).length, !it.m || livePlots(it.m).length !== livePlots(it.f).length)}
-    ${row('એકર', cm ? nf(cm.tA) : '—', nf(cf.tA), !cm || Math.abs(cm.tA - cf.tA) > 0.001)}
-    ${BAGF.map(([k, l]) => row(l, v(cm, k), v(cf, k), !cm || Math.abs((cm[k] || 0) - (cf[k] || 0)) > 0.001)).join('')}
-    ${row('લીધી', v(cm, 'take'), v(cf, 'take'), !cm || Math.abs(cm.take - cf.take) > 0.001)}
-    ${row('આપી', v(cm, 'give'), v(cf, 'give'), !cm || Math.abs(cm.give - cf.give) > 0.001)}
-    ${row('<b>વાવેલી બેગ</b>', '<b>' + v(cm, 'sow') + '</b>', '<b>' + v(cf, 'sow') + '</b>', !cm || Math.abs(cm.sow - cf.sow) > 0.001)}
-    ${row('બેગ / એકર', cm ? nf(cm.pA) : '—', nf(cf.pA), false)}</table></div>`);
-  if (it.kind === 'newf'){
-    H.push(`<div class="card"><h2>🌱 Cropin ના પ્લોટ</h2>${livePlots(it.f).map(x => `<div class="cpl n">${pTxt(x)}</div>`).join('')}<p class="hint">"💾 MIS માં સેવ કરો" દબાવશો તો આ ખેડૂત (બધા પ્લોટ, બેગ, Give/Take સાથે) 📘 MIS માં ઉમેરાશે.</p></div>`);
-  } else {
-    const PL = [];
-    it.fP.forEach((x, fi) => {
-      const p = it.pairs.find(q => q.fi === fi);
-      if (!p){ PL.push(`<div class="cpl n"><div class="cpt">🆕 નવો પ્લોટ (MIS માં નથી)</div>${pTxt(x)}${tg(it.k, 'n' + fi, ch['n' + fi], [['add', '➕ MIS માં ઉમેરો'], ['skip', '✖ નહીં']])}</div>`); return; }
-      const y = it.mP[p.mi], isD = it.pd.includes(p);
-      PL.push(`<div class="cpl${isD ? ' o' : ''}"><div class="cpt">${isD ? '📐 ફરક' : '✅ મેળ'} — MIS પ્લોટ ${y.i}: ${nf(y.acre)} એકર${y.bg ? ' · ' + n0(y.bg) + ' બેગ' : ''}</div>${pTxt(x)}${isD ? tg(it.k, 'p' + fi, ch['p' + fi], [['fld', '📗 Cropin નું'], ['mis', '📘 MIS નું']]) : ''}</div>`);
-    });
-    it.extraP.forEach(j => { const y = it.mP[j]; PL.push(`<div class="cpl o"><div class="cpt">📘 MIS પ્લોટ ${y.i}: ${nf(y.acre)} એકર — Cropin માં મેળ નથી</div>${tg(it.k, 'x' + j, ch['x' + j], [['keep', '✔ રાખો'], ['del', '🗑 MIS માંથી કાઢો']])}</div>`); });
-    H.push(`<div class="card"><h2>🌱 પ્લોટ</h2>${PL.join('') || '<p class="hint">પ્લોટ નથી.</p>'}</div>`);
-    if (it.gtD.length) H.push(`<div class="card"><h2>🔁 Give / Take</h2>${it.gtD.map(g => { const o = g.f || g.m; return `<div class="cpl o"><div class="cpt">${o.t === 'give' ? '➖ આપી →' : '➕ લીધી ←'} ${esc(o.oc || '')} ${esc(o.on || '')}${o.ov ? ' (' + esc(o.ov) + ')' : ''}</div>📘 MIS: <b>${g.m ? n0(g.m.v) : '—'}</b> · 📗 Cropin: <b>${g.f ? n0(g.f.v) : '—'}</b>${tg(it.k, 'g' + g.gk, ch['g' + g.gk], [['fld', '📗 Cropin નું'], ['mis', '📘 MIS નું']])}</div>`; }).join('')}</div>`);
-    if (it.bagD) H.push(`<div class="card"><h2>🎒 બેગ, રોટેજ, રિટર્ન, ડિસ્કાર્ડ, Cultivation, કારણ</h2><p class="hint">ઉપરના ટેબલમાં બંને આંકડા જુઓ.</p>${tg(it.k, 'bag', ch.bag, [['fld', '📗 Cropin ની બેગ લો'], ['mis', '📘 MIS ની બેગ રાખો']])}</div>`);
-  }
-  H.push(`<div class="card"><label>નોંધ (જેમ કે: ખેડૂતને ફોન કર્યો, જવાબ બાકી)</label><textarea id="cmpNote" class="txt" rows="2">${esc(S.note || '')}</textarea>
-    ${it.stt === 'done' ? `<p class="hint">💾 MIS માં સેવ થયું: ${esc(S.at || '')}</p><button class="out" data-cact="undo">↩️ ફરી બાકીમાં મૂકો</button>`
-      : `${it.f ? '<button class="out" data-cact="edit" style="margin-bottom:8px">🧮 હિસાબમાં સુધારો (📗 Cropin નો રેકોર્ડ)</button>' : ''}<button class="save" data-cact="done">💾 MIS માં સેવ કરો</button><button class="out" data-cact="pend" style="margin-top:8px">⏸ પેન્ડિંગ રાખો</button>`}
-    <p class="hint" style="margin-top:8px">"💾 MIS માં સેવ કરો" દબાવશો ત્યારે જ ઉપર પસંદ કરેલા ફેરફાર MIS માં લખાશે. પેન્ડિંગમાં MIS બદલાતું નથી.</p></div>`);
-  $('cmpDet').innerHTML = H.join('');
-  window.scrollTo(0, 0);
-}
-function cmpText(){
-  const lb = (CCH.find(c => c[0] === CMPF.chip) || [, ''])[1];
-  return '🔀 *સરખામણી — ' + lb + '* (' + CMPL.length + ')\n📘 ' + ((getFiles().find(f => f.id === CMPD.sel.mis) || {}).name || '') + '\n📗 ' + ((getFiles().find(f => f.id === CMPD.sel.fld) || {}).name || '') + '\n\n' +
-    CMPL.map((it, i) => { const S = CMPD.st[sKey(it.k)] || {}; return (i + 1) + '. ' + it.r.code + ' ' + (it.r.name || '') + ' [' + (it.r.variety || '') + ']\n   ' + (it.why && it.why.length ? it.why.join('\n   ') + (it.adv && it.adv.length ? '\n   💡 ' + it.adv.join('\n   💡 ') : '') : cmpBadges(it).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) + (S.note && it.stt !== 'pend' ? '\n   નોંધ: ' + S.note : ''); }).join('\n') + '\n\n_Developed by NNB_';
-}
 $('cmpView').addEventListener('change', e => {
   if (e.target.id === 'cmpMis' || e.target.id === 'cmpFld'){ CMPD.sel[e.target.id === 'cmpMis' ? 'mis' : 'fld'] = e.target.value; cmpSave(); CMPI = -1; renderCmp(); }
   if (e.target.id === 'cmpAgr'){ CMPF.agr = e.target.value; renderCmp(); }
 });
 $('cmpView').addEventListener('input', e => { if (e.target.id === 'cmpQ'){ CMPF.q = e.target.value; CMPN = 50; renderCmp(); } });
+var HLJ = -1;
 $('cmpView').addEventListener('click', e => {
   const al = e.target.closest('[data-alink]'); if (al){ const L = $('cmpAgrBox')._L, p = L && L.pending[+al.dataset.alink], v = $('asel' + al.dataset.alink).value; if (!p) return; if (!v){ toast('MIS નો Agronomist પસંદ કરો'); return; }
     const S = CMPD.amap[amapKey()] = CMPD.amap[amapKey()] || {}; S[p.f] = v; cmpSave(); toast(v === '__none' ? '✖ ' + p.f + ' — આ MIS માં નથી' : '✔ ' + p.f + ' = ' + v); renderCmp(); return; }
   const vf = e.target.closest('[data-vfix]'); if (vf){
     const [id, nv] = vf.dataset.vfix.split('|'), recs = getRecs(), m = recs.find(r => r.id === id); if (!m) return;
     if (recs.some(r => r !== m && r.fileId === m.fileId && LN(r.code) === LN(m.code) && vN(r.variety) === vN(nv))){ toast('MIS માં આ ખેડૂતની "' + nv + '" જાત પહેલેથી છે — હિસાબમાં સુધારો કરો'); return; }
-    if (!confirm('📘 MIS માં ' + m.code + ' ની જાત બદલવી છે?\n' + (m.variety || 'ખાલી') + ' → ' + nv)) return;
+    if (!confirm('📘 MIS માં ' + m.code + ' ની જાત બદલવી છે? (આખો રેકોર્ડ, બધા પ્લોટ)\n' + (m.variety || 'ખાલી') + ' → ' + nv)) return;
     const old = JSON.parse(JSON.stringify(m)); m.variety = nv; m.ts = Date.now(); addHist(m, '🔀 સરખામણી: MIS ની જાત સુધારી', old); putRecs(recs);
-    toast('✔ MIS માં જાત સુધારી: ' + nv); cmpOpenKey(cKey(m.code, nv)); return; }
-  const vpr = e.target.closest('[data-vpair]'); if (vpr){
-    const [code, fv, mv] = vpr.dataset.vpair.split('|'), S = CMPD.vpair[amapKey()] = CMPD.vpair[amapKey()] || {};
-    S[LN(code) + '|' + vN(fv)] = mv; cmpSave(); toast('✔ સરખામણી ' + mv + ' સાથે'); cmpOpenKey(cKey(code, mv)); return; }
-  const vup = e.target.closest('[data-vunpair]'); if (vup){
-    const [code, fv] = vup.dataset.vunpair.split('|'), S = CMPD.vpair[amapKey()] || {}; delete S[LN(code) + '|' + vN(fv)]; cmpSave(); CMPI = -1; $('cmpDet').innerHTML = ''; renderCmp(); return; }
-  const vw = e.target.closest('[data-vwa]'); if (vw){
-    const [id, mv, kd] = vw.dataset.vwa.split('|'), f = getRecs().find(r => r.id === id); if (!f) return;
-    const P = livePlots(f).map(x => '• ' + (x.p.nm || 'પ્લોટ') + ' — ' + nf(x.acre) + ' એકર').join('\n');
-    openWa('🥔 *Cropin જાત સુધારો*\nખેડૂત: ' + f.code + ' ' + (f.name || '') + (f.vill ? ' (' + f.vill + ')' : '') + '\nAgronomist: ' + (f.sub || '') + '\n' + P + '\n\n' +
-      (kd === 'blank' ? 'Cropin માં આ પ્લોટની જાત ખાલી છે. પ્લોટ ખોલીને જાત *' + mv + '* પસંદ કરો.' : 'Cropin માં જાત "' + (f.variety || '') + '" ખોટી છે (સાચી: *' + mv + '*). જાત બદલાતી નથી — એ પ્લોટ ડિલીટ કરી *' + mv + '* જાત સાથે નવો બનાવો.') + '\n\n_Developed by NNB_');
-    return; }
+    toast('✔ MIS માં જાત સુધારી: ' + nv); cmpOpenKey(LN(m.code)); return; }
   const vl = e.target.closest('[data-vlink]'); if (vl){ const V = $('cmpAgrBox')._V, p = V && V.pending[+vl.dataset.vlink], v = $('vsel' + vl.dataset.vlink).value; if (!p) return; if (!v){ toast('MIS ની જાત પસંદ કરો'); return; }
     const S = CMPD.vmap[amapKey()] = CMPD.vmap[amapKey()] || {}; S[p.f] = v; cmpSave(); toast(v === '__none' ? '✖ ' + p.f + ' — MIS માં નથી' : '✔ ' + p.f + ' = ' + v); renderCmp(); return; }
   const vr = e.target.closest('[data-vreset]'); if (vr){ const S = CMPD.vmap[amapKey()] || {}; delete S[vr.dataset.vreset]; cmpSave(); renderCmp(); return; }
@@ -2854,54 +2838,57 @@ $('cmpView').addEventListener('click', e => {
   const c = e.target.closest('[data-cc]'); if (c){ CMPF.chip = c.dataset.cc; CMPN = 50; renderCmp(); return; }
   if (e.target.id === 'cmpMore'){ CMPN += 50; renderCmp(); return; }
   if (e.target.id === 'cmpSwap'){ CMPD.sel = {mis:CMPD.sel.fld, fld:CMPD.sel.mis}; cmpSave(); renderCmp(); return; }
-  const li = e.target.closest('[data-ci]'); if (li){ CMPI = +li.dataset.ci; try{ history.pushState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); return; }
-  const nv = e.target.closest('[data-cnav]'); if (nv){ const d = nv.dataset.cnav; if (d === 'list' && history.state && history.state.k){ history.back(); return; } if (d !== 'list'){ const ni = Math.max(0, Math.min(CMPL.length - 1, CMPI + +d)); try{ history.replaceState({v:'cmp', k:CMPL[ni].k}, ''); }catch(e2){} } if (d === 'list'){ CMPI = -1; $('cmpDet').innerHTML = ''; renderCmp(); window.scrollTo(0, 0); } else { CMPI = Math.max(0, Math.min(CMPL.length - 1, CMPI + +d)); renderCmpDet(); } return; }
+  const li = e.target.closest('[data-ci]'); if (li){ CMPI = +li.dataset.ci; CMPF.open = null; try{ history.pushState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); window.scrollTo(0, 0); return; }
+  const nv = e.target.closest('[data-cnav]'); if (nv){ const d = nv.dataset.cnav; CMPF.open = null; if (d === 'list' && history.state && history.state.k){ history.back(); return; } if (d === 'list'){ CMPI = -1; $('cmpDet').innerHTML = ''; renderCmp(); window.scrollTo(0, 0); } else { CMPI = Math.max(0, Math.min(CMPL.length - 1, CMPI + +d)); try{ history.replaceState({v:'cmp', k:CMPL[CMPI].k}, ''); }catch(e2){} renderCmpDet(); window.scrollTo(0, 0); } return; }
   const t = e.target.closest('[data-tg]'); if (t){ const [k, key, val] = t.dataset.tg.split('|'); setCh(k, key, val); renderCmpDet(); return; }
+  const pr = e.target.closest('[data-prow]'); if (pr && !pr.classList.contains('green')){ CMPF.open = CMPF.open === pr.dataset.prow ? null : pr.dataset.prow; const y = window.scrollY; renderCmpDet(); window.scrollTo(0, y); return; }
   const a = e.target.closest('[data-cact]'); if (a){
     const it = CMPL[CMPI]; if (!it) return; const sk = sKey(it.k), note = ($('cmpNote') || {}).value || '';
-    if (a.dataset.cact === 'edit'){
-      const r = getRecs().find(x => x.id === it.f.id); if (!r){ toast('Cropin રેકોર્ડ મળ્યો નહીં'); return; }
-      askSave('હાલ હિસાબમાં ખુલ્લો ડેટા સેવ નથી થયો. સેવ કરવો છે?', () => { CMPRET = it.k; recFile = CMPD.sel.fld; setState(r); saveDraft(); showView('calc'); $('cmpBack').style.display = 'block'; toast('🧮 ' + r.code + ' — સુધારો કરી "સેવ કરો" દબાવો, પછી ↩️ સરખામણીમાં પાછા'); });
+    if (a.dataset.cact === 'editf' || a.dataset.cact === 'editm'){
+      const side = a.dataset.cact === 'editf' ? 'f' : 'm', bad = it.rows.find(x => x.st !== 'green' && x[side]), rid = bad ? bad[side].rec.id : (side === 'f' ? it.Fs[0] : it.Ms[0]).id;
+      const r = getRecs().find(x => x.id === rid); if (!r){ toast('રેકોર્ડ મળ્યો નહીં'); return; }
+      askSave('હાલ હિસાબમાં ખુલ્લો ડેટા સેવ નથી થયો. સેવ કરવો છે?', () => { CMPRET = it.k; recFile = side === 'f' ? CMPD.sel.fld : CMPD.sel.mis; HLJ = bad ? bad[side].j : -1; setState(r); saveDraft(); showView('calc'); $('cmpBack').style.display = 'block';
+        setTimeout(() => { const el = document.querySelector('.pl-box.hl'); if (el) el.scrollIntoView({block:'center'}); }, 300);
+        toast('🧮 ' + (side === 'f' ? '📗 Cropin' : '📘 MIS') + ' — ' + r.code + ': સુધારો કરી "સેવ કરો", પછી ↩️ સરખામણીમાં પાછા'); });
       return;
     }
     if (a.dataset.cact === 'pend'){ CMPD.st[sk] = Object.assign(CMPD.st[sk] || {}, {st:'pend', note:note.trim(), at:nowStr()}); cmpSave(); toast('⏸ પેન્ડિંગ: ' + it.r.code); }
     if (a.dataset.cact === 'undo'){ CMPD.st[sk] = Object.assign(CMPD.st[sk] || {}, {st:''}); cmpSave(); toast('↩️ ફરી બાકીમાં'); }
     if (a.dataset.cact === 'done'){
-      const ch = cmpChoices(it), nm = cmpApply(it, ch); if (!nm){ toast('MIS રેકોર્ડ મળ્યો નહીં'); return; }
-      const it2 = cmpAll().find(x => x.k === it.k) || cmpItem(it.k, nm, it.f);
-      CMPD.st[sk] = {st:'done', note:note.trim(), at:nowStr(), sig:it2.sig, ch}; cmpSave(); toast('💾 MIS માં સેવ થયું: ' + it.r.code);
+      const ch = cmpChoices(it), P = cmpPlan(it, ch);
+      if (!confirm('💾 MIS માં સેવ કરવું છે?\n\n' + (P.length ? P.map(x => '• ' + x).join('\n') : 'MIS ના આંકડા બદલાશે નહીં (ફક્ત પ્લોટનાં નામ/તારીખ ભરાશે).'))) return;
+      if (!cmpApply(it, ch)){ toast('MIS રેકોર્ડ મળ્યો નહીં'); return; }
+      const it2 = cmpAll().find(x => x.k === it.k);
+      CMPD.st[sk] = {st:'done', note:note.trim(), at:nowStr(), sig:it2 ? it2.sig : '', ch}; cmpSave(); toast('💾 MIS માં સેવ થયું: ' + it.r.code);
     }
-    // યાદી ફરી બનાવો અને પછીના ખેડૂત પર જાઓ
-    const cur = it.k; renderCmpListOnly(); const ni = CMPL.findIndex(x => x.k === cur);
+    const cur = it.k; CMPF.open = null; renderCmpListOnly(); const ni = CMPL.findIndex(x => x.k === cur);
     CMPI = ni >= 0 ? Math.min(ni + (a.dataset.cact === 'undo' ? 0 : 1), CMPL.length - 1) : Math.min(CMPI, CMPL.length - 1);
-    if (!CMPL.length){ CMPI = -1; renderCmp(); } else renderCmpDet();
+    if (!CMPL.length){ CMPI = -1; renderCmp(); } else { renderCmpDet(); window.scrollTo(0, 0); }
     return;
   }
   if (e.target.id === 'cmpBulk'){
-    const all = cmpAll().filter(it => it.stt === 'todo' && it.kind === 'diff' && it.newP.length && !it.extraP.length && !it.pd.length && !it.gtD.length && !it.bagD);
-    if (!all.length || !confirm(all.length + ' ખેડૂતમાં ફક્ત નવા પ્લોટ છે (બીજો કોઈ ફરક નથી).\nઆ બધા નવા પ્લોટ 📘 MIS માં ઉમેરીને સેવ કરવા છે?')) return;
-    all.forEach(it => { const ch = cmpChoices(it), nm = cmpApply(it, ch); if (!nm) return; const it2 = cmpAll().find(x => x.k === it.k) || cmpItem(it.k, nm, it.f);
-      CMPD.st[sKey(it.k)] = {st:'done', note:'એકસાથે: નવા પ્લોટ', at:nowStr(), sig:it2.sig, ch}; });
-    cmpSave(); renderCmp(); toast('✅ ' + all.length + ' ખેડૂત MIS માં સેવ થયા — નવા પ્લોટ ઉમેર્યા'); return;
+    const all = cmpAll().filter(it => (!CMPF.agr || it.agr === CMPF.agr) && it.stt === 'todo' && it.kind === 'diff' && it.rows.every(r => r.st === 'green' || r.code === 'nomis') && it.rows.some(r => r.code === 'nomis') && !it.gtD.length && !it.bagD);
+    if (!all.length || !confirm(all.length + ' ખેડૂતમાં ફક્ત Cropin માં વધારાના પ્લોટ છે (બીજો કોઈ ફરક નથી).\nઆ બધા પ્લોટ 📘 MIS માં ઉમેરીને સેવ કરવા છે?')) return;
+    all.forEach(it => { const ch = {}; it.rows.forEach(r => { if (r.code === 'nomis') ch[r.id] = 'add'; }); cmpApply(it, ch); const it2 = cmpAll().find(x => x.k === it.k);
+      CMPD.st[sKey(it.k)] = {st:'done', note:'એકસાથે: નવા પ્લોટ', at:nowStr(), sig:it2 ? it2.sig : '', ch}; });
+    cmpSave(); renderCmp(); toast('💾 ' + all.length + ' ખેડૂત MIS માં સેવ થયા — નવા પ્લોટ ઉમેર્યા'); return;
   }
   if (e.target.id === 'cmpCopy'){ if (!CMPL.length){ toast('કોઈ લાઇન નથી'); return; } copyTxt(cmpText(), CMPL.length); return; }
   if (e.target.id === 'cmpWa'){ if (!CMPL.length){ toast('કોઈ લાઇન નથી'); return; } openWa(cmpText()); return; }
   if (e.target.id === 'cmpXl'){
     if (!CMPL.length){ toast('કોઈ લાઇન નથી'); return; }
-    const head = ['સ્થિતિ', 'Farmer Code', 'ખેડૂત', 'ગામ', 'જાત', 'Agronomist', 'MIS પ્લોટ', 'Cropin પ્લોટ', 'નવા પ્લોટ (એકર)', 'MIS પ્લોટ મેળ નથી (એકર)', 'MIS એકર', 'Cropin એકર', 'MIS આવેલી બેગ', 'Cropin આવેલી બેગ', 'MIS વાવેલી બેગ', 'Cropin વાવેલી બેગ', 'Give/Take ફરક', 'કારણ', 'સલાહ', 'નોંધ'];
+    const head = ['સ્થિતિ', 'Farmer Code', 'ખેડૂત', 'ગામ', 'જાત', 'Agronomist', '🟢 સરખા પ્લોટ', '🔴 ફરક પ્લોટ', '🟡 જાત ખાલી', 'Cropin પ્લોટ', 'MIS પ્લોટ', 'Cropin એકર', 'MIS એકર', 'Cropin આવેલી બેગ', 'MIS આવેલી બેગ', 'Cropin વાવેલી બેગ', 'MIS વાવેલી બેગ', 'કારણ', 'સલાહ', 'નોંધ'];
     const SL = {todo:'બાકી', pend:'પેન્ડિંગ', done:'MIS માં સેવ', miss:'ફક્ત MIS', same:'સરખા'};
-    const body = CMPL.map(it => { const S = CMPD.st[sKey(it.k)] || {}, cm = it.m ? stateCalc(it.m) : null, cf = it.f ? stateCalc(it.f) : null;
-      return [it.kind === 'newf' && it.stt === 'todo' ? 'નવો ખેડૂત' : SL[it.stt] || '', it.r.code || '', it.r.name || '', it.r.vill || '', it.r.variety || '', agrOf(it).join(' / '),
-        it.m ? livePlots(it.m).length : '', it.f ? livePlots(it.f).length : '', it.kind === 'diff' ? it.newP.map(i => r2(it.fP[i].acre)).join(', ') : it.kind === 'newf' ? livePlots(it.f).map(x => r2(x.acre)).join(', ') : '',
-        it.kind === 'diff' ? it.extraP.map(j => r2(it.mP[j].acre)).join(', ') : '', cm ? r2(cm.tA) : '', cf ? r2(cf.tA) : '', cm ? r2(cm.gross) : '', cf ? r2(cf.gross) : '', cm ? r2(cm.sow) : '', cf ? r2(cf.sow) : '',
-        it.kind === 'diff' ? it.gtD.map(g => { const o = g.f || g.m; return (o.t === 'give' ? 'આપી ' : 'લીધી ') + (o.oc || o.on) + ': MIS ' + (g.m ? r2(g.m.v) : 0) + ' / Cropin ' + (g.f ? r2(g.f.v) : 0); }).join('; ') : '', (it.why || []).join(' | '), (it.adv || []).join(' | '), S.note || '']; });
-    const blob = makeXlsx([{name:'Sarkhamani', rows:[head].concat(body), widths:[11, 12, 26, 14, 18, 20, 8, 8, 16, 16, 8, 8, 10, 10, 10, 10, 36, 60, 60, 30], head:0, cellStyle:(ri) => ri === 0 ? 1 : 2}]);
+    const body = CMPL.map(it => { const S = CMPD.st[sKey(it.k)] || {}, n = s => (it.rows || []).filter(r => r.st === s).length, cm = it.cm, cf = it.cf;
+      return [it.kind === 'newf' && it.stt === 'todo' ? 'નવો ખેડૂત' : SL[it.stt] || '', it.r.code || '', it.r.name || '', it.r.vill || '', it.vars.join(', '), agrOf(it).join(' / '), n('green'), n('red'), n('yel'),
+        cf ? cf.np : '', cm ? cm.np : '', cf ? r2(cf.tA) : '', cm ? r2(cm.tA) : '', cf ? r2(cf.gross) : '', cm ? r2(cm.gross) : '', cf ? r2(cf.sow) : '', cm ? r2(cm.sow) : '', (it.why || []).join(' | '), (it.adv || []).join(' | '), S.note || '']; });
+    const blob = makeXlsx([{name:'Sarkhamani', rows:[head].concat(body), widths:[11, 12, 26, 14, 18, 20, 8, 8, 8, 8, 8, 9, 9, 10, 10, 10, 10, 60, 60, 30], head:0, cellStyle:(ri) => ri === 0 ? 1 : 2}]);
     const name = 'Sarkhamani_' + {todo:'Baki', pend:'Pending', done:'MIS_ma_Save', newf:'Nava_Kheddut', miss:'Faqt_MIS', same:'Sarkha'}[CMPF.chip] + '_' + today().replace(/\//g, '-') + '.xlsx';
     downloadBlob(blob, name); toast('📥 ' + name);
   }
 });
 let CMPRET = null;
-$('cmpBackBtn').addEventListener('click', () => askSave('હિસાબમાં ફેરફાર સેવ નથી થયો. સેવ કરવો છે?', () => {
+$('cmpBackBtn').addEventListener('click', () => askSave('હિસાબમાં ફેરફાર સેવ નથી થયો. સેવ કરવો છે?', () => { HLJ = -1;
   const k = CMPRET; CMPRET = null; $('cmpBack').style.display = 'none'; showView('cmp');
   let i = CMPL.findIndex(x => x.k === k);
   if (i < 0){ const it2 = cmpAll().find(x => x.k === k); if (it2){ CMPF.chip = it2.kind === 'newf' && it2.stt === 'todo' ? 'newf' : it2.stt; CMPF.q = ''; $('cmpQ').value = ''; renderCmp(); i = CMPL.findIndex(x => x.k === k); if (i < 0){ CMPF.agr = ''; renderCmp(); i = CMPL.findIndex(x => x.k === k); } } }
@@ -2921,13 +2908,13 @@ function detMap(){
 
 function putRecs(a){ try{ syncLinks(a); }catch(e){ console.error(e); } try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
-  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null})), bags:bagsL.map(p => p.v), bad:badL.map(p => ({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || '', au:p.au || '', d:p.d || ''})),
+  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null, pv:p.pv || '', vn:p.pv ? '' : (p.vn || '')})), bags:bagsL.map(p => p.v), bad:badL.map(p => ({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || '', au:p.au || '', d:p.d || ''})),
     fUnit, farm:$('farm').value, code:codeVal(), name:$('fname').value.trim(), vill:$('fvill').value.trim(), variety:$('fvar').value.trim(), vendor:$('fvend').value.trim(), mobile:$('fmob').value.trim(), reason:$('reason').value, sub:$('subby').value.trim()};
 }
 function setState(s){
   loading = true;
   seq = 0; curId = s.id || null;
-  plots = (s.plots && s.plots.length ? s.plots : ['']).map(v => newPlot(typeof v === 'object' && v ? {v:v.v || '', s:v.s || 'ok', n:v.n || '', b:v.b || '', u:v.u || '', nm:v.nm || '', bg:v.bg || '', x:v.x || null} : {v:v || ''}));
+  plots = (s.plots && s.plots.length ? s.plots : ['']).map(v => newPlot(typeof v === 'object' && v ? {v:v.v || '', s:v.s || 'ok', n:v.n || '', b:v.b || '', u:v.u || '', nm:v.nm || '', bg:v.bg || '', x:v.x || null, pv:v.pv || '', vn:v.vn || ''} : {v:v || ''}));
   bagsL = (s.bags && s.bags.length ? s.bags : ['']).map(v => ({id:++seq, v}));
   badL = (s.bad || []).map(b => newAdj(b.t || 'bad', {r:b.r || '', v:b.v || '', oc:b.oc || '', on:b.on || '', ov:b.ov || '', om:b.om || '', au:b.au || '', d:b.d || ''}));
   $('ratio').value = s.ratio || '1.75'; $('farm').value = s.farm || '';
@@ -2945,6 +2932,30 @@ function setState(s){
 let baseSig = '';
 function mobCallBtn(){ const t = telOf($('fmob').value), a = $('fmobCall'); if (!a) return; a.style.display = t ? 'flex' : 'none'; if (t) a.href = 'tel:+91' + t; }
 function fillMob(){ if ($('fmob').value.trim()) return; const c = codeVal(); if (!c) return; const M = mobBook(), t = M[M._cn(c)]; if (t) $('fmob').value = t; }
+function movePlotsPv(){
+  const recs = getRecs(), r = recs.find(x => x.id === curId); if (!r) return;
+  const vk = v => String(v || '').toUpperCase().replace(/[^A-Z\u0A80-\u0AFF]/g, '');
+  const L = (r.plots || []).map((p, j) => ({p, j})).filter(o => o.p && typeof o.p === 'object' && vk(o.p.pv) && vk(o.p.pv) !== vk(r.variety));
+  if (!L.length){ let ch = false; (r.plots || []).forEach(p => { if (p && p.pv && vk(p.pv) === vk(r.variety)){ p.pv = ''; p.vn = ''; ch = true; } }); if (ch){ putRecs(recs); } return; }
+  const groups = {}; L.forEach(o => { (groups[vk(o.p.pv)] = groups[vk(o.p.pv)] || []).push(o); });
+  const del = new Set(), ratio = numS(r.ratio) || 1.75, now = Date.now(), oldR = JSON.parse(JSON.stringify(r)); let moved = 0;
+  Object.values(groups).forEach(G => {
+    const nv = String(G[0].p.pv).trim(), acres = G.map(o => r2(toAcre(numS(o.p.v), o.p.u || r.unit || 'a', ratio)));
+    let t = recs.find(x => x !== r && (x.fileId || '') === (r.fileId || '') && String(x.code || '').toUpperCase() === String(r.code || '').toUpperCase() && vk(x.variety) === vk(nv));
+    if (!confirm('🥔 પ્લોટ ' + G.map(o => o.j + 1).join(', ') + ' (' + acres.join(', ') + ' એકર) ને "' + nv + '" જાતમાં ખસેડવા છે?\n' + (t ? 'આ ખેડૂતનો ' + nv + ' રેકોર્ડ છે — એમાં ઉમેરાશે.' : 'આ ખેડૂતનો ' + nv + ' રેકોર્ડ નથી — નવો બનશે.'))) return;
+    const bg = G.reduce((s, o) => s + numS(o.p.bg), 0), mvB = bg > 0 && confirm('આ પ્લોટની ' + n0(bg) + ' બેગ પણ સાથે ખસેડવી?\nOK = હા (બંને જાતની આવેલી બેગ સુધરશે)\nCancel = ના, ફક્ત એકર');
+    const oldT = t ? JSON.parse(JSON.stringify(t)) : null;
+    if (!t){ t = JSON.parse(JSON.stringify(r)); t.id = 'r' + now.toString(36) + Math.random().toString(36).slice(2, 7); t.variety = nv; t.plots = []; t.bags = ['']; t.bad = []; t.unit = 'a'; t.hist = []; t.created = nowStr(); delete t.ord; recs.push(t); }
+    t.plots = (t.plots || []).filter(q => q && (typeof q !== 'object' || String(q.v || '').trim() !== '' || q.nm));
+    G.forEach((o, i) => { t.plots.push(Object.assign({}, o.p, {v:String(acres[i]), u:'a', pv:'', vn:''})); del.add(o.j); moved++; });
+    if (mvB){ const gr = (r.bags || []).reduce((s, v) => s + numS(v), 0), tg = (t.bags || []).reduce((s, v) => s + numS(v), 0); r.bags = [String(r2(gr - bg))]; t.bags = [String(r2(tg + bg))]; }
+    t.res = resOf(stateCalc(t)); t.ts = now; t.editTs = now; addHist(t, '🥔 પ્લોટ ' + (r.variety || '') + ' માંથી ખસેડ્યો', oldT);
+  });
+  if (!moved) return;
+  r.plots = r.plots.filter((p, j) => !del.has(j)); if (!r.plots.length) r.plots = [{v:'', s:'ok', n:'', b:''}];
+  r.res = resOf(stateCalc(r)); r.ts = now; r.editTs = now; addHist(r, '🥔 પ્લોટ બીજી જાતમાં ખસેડ્યો', oldR);
+  putRecs(recs); setState(r); saveDraft(); toast('🥔 ' + moved + ' પ્લોટ બીજી જાતમાં ખસેડ્યા');
+}
 function stSig(){ const g = getState(); delete g.id; delete g.sub; return JSON.stringify(g); }
 function isDirty(){ return !loading && stSig() !== baseSig; }
 function markClean(){ baseSig = stSig(); showDirty(); }
