@@ -678,7 +678,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(22,128,60,.15)
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 53</footer>
+<footer>Developed by <b>NNB</b> · Version 54</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3400,11 +3400,31 @@ document.addEventListener('change', e => {
   if (e.target.dataset.pu){ const p = plots.find(x => x.id == e.target.dataset.pu); if (p){ p.u = e.target.value === unit ? '' : e.target.value; renderPlots(); calc(); saveDraft(); const el = document.querySelector('[data-id="' + p.id + '"]'); if (el) el.focus(); } return; }
   if (e.target.dataset.f === 'r' && fixNumReason()){ renderBad(); calc(); saveDraft(); toast('આંકડો બેગના ખાનામાં મૂક્યો — હવે કારણ લખો'); return; }
   if (e.target.dataset.f !== 'oc') return;
-  const p = badL.find(x => x.id == e.target.dataset.eid), c = e.target.value.trim(); if (!p || !c) return;
-  const r = getRecs().find(x => x.code === c);
-  let nm = r && r.name, vl = r && r.vill;
-  if (!nm) getRecs().some(x => (x.bad || []).some(b => { if (b.oc === c && b.on){ nm = b.on; vl = b.ov; return true; } }));
-  if (nm && !p.on){ p.on = nm; if (!p.ov) p.ov = vl || ''; renderBad(); saveDraft(); }
+  const p = badL.find(x => x.id == e.target.dataset.eid); if (!p) return; ocFill(p, e.target.value);
+});
+// Give/Take: સામેના ખેડૂતનો કોડ લખો (FV વગર પણ) તો કોડ, નામ, ગામ, મોબાઇલ આપોઆપ
+function ocFill(p, raw){
+  const c0 = String(raw || '').trim().toUpperCase().replace(/\s+/g, ''); if (!c0) return false;
+  const dg = c0.replace(/\D/g, ''), R = getRecs();
+  let hit = R.filter(x => String(x.code || '').toUpperCase() === c0);
+  if (!hit.length && dg.length >= 4 && /^\d+$/.test(c0)) hit = R.filter(x => String(x.code || '').replace(/\D/g, '') === dg);
+  const codes = Array.from(new Set(hit.map(x => x.code)));
+  let ch = false;
+  if (codes.length === 1){ const r = hit.find(x => x.name) || hit[0];
+    if (p.oc !== r.code){ p.oc = r.code; ch = true; }
+    if (!p.on && r.name){ p.on = r.name; ch = true; }
+    if (!p.ov && r.vill){ p.ov = r.vill; ch = true; }
+    const mb = r.mobile || (typeof mobOf === 'function' ? mobOf(r.code) : '');
+    if (!p.om && mb){ p.om = mb; ch = true; }
+  } else if (!p.on){ let nm, vl;
+    R.some(x => (x.bad || []).some(b => { if (String(b.oc || '').toUpperCase() === c0 && b.on){ nm = b.on; vl = b.ov; return true; } }));
+    if (nm){ p.on = nm; if (!p.ov) p.ov = vl || ''; ch = true; } }
+  if (ch){ renderBad(); calc(); saveDraft(); toast('✓ ' + (p.oc || c0) + ' · ' + (p.on || '') + (p.ov ? ' · ' + p.ov : '') + ' — રેકોર્ડમાંથી ભર્યું'); }
+  return ch;
+}
+document.addEventListener('input', e => {
+  if (e.target.dataset.f !== 'oc') return; const v = e.target.value.replace(/\D/g, ''); if (v.length < 6) return;
+  const p = badL.find(x => x.id == e.target.dataset.eid); if (p && !p.on){ p.oc = e.target.value; const pos = e.target.selectionStart; if (ocFill(p, e.target.value)){ const el = document.querySelector('[data-eid="' + p.id + '"][data-f="oc"]'); if (el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(_){} } } }
 });
 // જૂનો Farmer Code લખો તો નામ-ગામ આપોઆપ
 $('fcode').addEventListener('change', () => {
