@@ -684,7 +684,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 54</footer>
+<footer>Developed by <b>NNB</b> · Version 55</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3420,7 +3420,7 @@ function ocFill(p, raw){
     if (p.oc !== r.code){ p.oc = r.code; ch = true; }
     if (!p.on && r.name){ p.on = r.name; ch = true; }
     if (!p.ov && r.vill){ p.ov = r.vill; ch = true; }
-    const mb = r.mobile || (typeof mobOf === 'function' ? mobOf(r.code) : '');
+    const mb = mobOf(r);
     if (!p.om && mb){ p.om = mb; ch = true; }
   } else if (!p.on){ let nm, vl;
     R.some(x => (x.bad || []).some(b => { if (String(b.oc || '').toUpperCase() === c0 && b.on){ nm = b.on; vl = b.ov; return true; } }));
@@ -3432,6 +3432,21 @@ document.addEventListener('input', e => {
   if (e.target.dataset.f !== 'oc') return; const v = e.target.value.replace(/\D/g, ''); if (v.length < 6) return;
   const p = badL.find(x => x.id == e.target.dataset.eid); if (p && !p.on){ p.oc = e.target.value; const pos = e.target.selectionStart; if (ocFill(p, e.target.value)){ const el = document.querySelector('[data-eid="' + p.id + '"][data-f="oc"]'); if (el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(_){} } } }
 });
+// Give/Take: મોબાઇલ લખો → એ નંબરવાળા ખેડૂત શોધો (એકથી વધુ હોય તો પૂછો)
+function omFill(p, raw){
+  const t = telOf(raw); if (!t || p.oc || p.on) return;
+  const M = mobBook(), seen = {}, C = [];
+  getRecs().forEach(r => { if (mobOf(r, M) !== t) return; const k = String(r.code || r.name || '').toUpperCase(); if (!k || seen[k] || r.code === codeVal()) return; seen[k] = 1; C.push({oc:r.code || '', on:r.name || '', ov:r.vill || ''}); });
+  getRecs().forEach(r => (r.bad || []).forEach(b => { if (telOf(b.om) !== t || !(b.oc || b.on)) return; const k = String(b.oc || b.on).toUpperCase(); if (seen[k]) return; seen[k] = 1; C.push({oc:b.oc || '', on:b.on || '', ov:b.ov || ''}); }));
+  if (!C.length) return;
+  const put = c => { p.oc = c.oc; p.on = c.on; if (!p.ov) p.ov = c.ov; p.om = t; renderBad(); calc(); saveDraft(); toast('✓ ' + [c.oc, c.on, c.ov].filter(Boolean).join(' · ') + ' — મોબાઇલથી ભર્યું'); };
+  if (C.length === 1){ put(C[0]); return; }
+  const bg = document.createElement('div'); bg.className = 'askbg';
+  bg.innerHTML = `<div class="askbox"><h3>📞 ${esc(t)} — ${C.length} ખેડૂત મળ્યા</h3><p>કયા ખેડૂતની એન્ટ્રી કરવી છે?</p>${C.map((c, i) => `<button class="y mpick" data-i="${i}" style="text-align:left">${esc(c.oc || '—')} · ${esc(c.on)}<br><small>${esc(c.ov)}</small></button>`).join('')}<button class="c" data-a="c">રદ કરો</button></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b){ bg.remove(); put(C[+b.dataset.i]); return; } if (e.target.dataset.a === 'c' || e.target === bg) bg.remove(); });
+}
+document.addEventListener('input', e => { if (e.target.dataset.f !== 'om') return; if (String(e.target.value).replace(/\D/g, '').length < 10) return; const p = badL.find(x => x.id == e.target.dataset.eid); if (p){ p.om = e.target.value; omFill(p, e.target.value); } });
 // જૂનો Farmer Code લખો તો નામ-ગામ આપોઆપ
 $('fcode').addEventListener('change', () => {
   const {exact} = findCode(codeVal()); if (exact.length){ fillFarmer(exact[0]); saveDraft(); }
