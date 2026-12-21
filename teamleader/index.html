@@ -452,6 +452,19 @@ footer b{color:#475467}
 .vhits .vtick{position:absolute;top:7px;right:8px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--g);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:900}
 .vhits .vtick svg.ic{margin:0;width:14px;height:14px;stroke-width:3}
 .vhits .vcur small{opacity:1}
+.gtv{margin-top:8px;padding-top:8px;border-top:1px dashed var(--ln)}
+.gtc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.gtc button{border:1.5px solid var(--ln2);background:#fff;border-radius:10px!important;padding:6px 10px;font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:flex-start;min-height:44px}
+.gtc button small{font-weight:500;font-size:12px;color:var(--m)}
+.gtc button.on{background:var(--g);border-color:var(--g);color:#fff}
+.gtc button.on small{color:#e7f6ec}
+.gts{font-size:13.5px;margin-top:6px;padding:7px 10px;border-radius:9px;background:#f9fafb;color:#475467;line-height:1.5}
+.gts.ok{background:#ecfdf3;color:#067647}.gts.need{background:#fffaeb;color:#93370d}.gts.bad{background:#fef3f2;color:#b42318}
+.gtok{width:100%;margin-top:6px;min-height:42px;background:#fff;border:1.5px solid #f04438;color:#b42318;border-radius:10px;font-weight:700}
+.gtb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.gtb .gtok{margin:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;line-height:1.3;border-color:var(--g);color:var(--g)}
+.gtb .gtok.sep{border-color:#1570ef;color:#175cd3}
+.gtok small{font-weight:500;font-size:12px;color:#475467;margin-top:2px}
 
 :root{--acc:#1565c0}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15)}
@@ -684,7 +697,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 55</footer>
+<footer>Developed by <b>NNB</b> · Version 56</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -794,7 +807,7 @@ function renderBad(){
         <input class="sm" data-eid="${p.id}" data-f="oc" value="${esc(p.oc)}" placeholder="Farmer Code (હોય તો)">
         <input class="sm" data-eid="${p.id}" data-f="on" value="${esc(p.on)}" placeholder="ખેડૂતનું નામ">
         <input class="sm" inputmode="tel" data-eid="${p.id}" data-f="om" value="${esc(p.om)}" placeholder="મોબાઇલ (વૈકલ્પિક — કોડ ન હોય તો ઉપયોગી)">
-        <input class="sm" list="villList" data-eid="${p.id}" data-f="ov" value="${esc(p.ov)}" placeholder="ગામ">` : ''}
+        <input class="sm" list="villList" data-eid="${p.id}" data-f="ov" value="${esc(p.ov)}" placeholder="ગામ">${gtVar(p)}` : ''}
       ${!ISGT(p.t) ? `<div class="lab">${p.t === 'bad' ? 'કારણ *' : 'કારણ (વૈકલ્પિક)'}</div>
       <input class="sm" data-eid="${p.id}" data-f="r" value="${esc(p.r)}" placeholder="${APH[p.t]}">` : ''}
     </div>${last ? `<button class="addmore" data-addt="${p.t}">+ ${p.t === 'give' ? 'બીજા ખેડૂતને પણ આપી' : 'બીજા ખેડૂત પાસેથી પણ લીધી'}</button>` : ''}`;
@@ -1058,6 +1071,10 @@ function validate(){
     if (ISGT(a.t)){
       const lab = a.t === 'give' ? 'જે ખેડૂતને બેગ આપી' : 'જે ખેડૂત પાસેથી બેગ લીધી';
       if (!tr(a.oc) && !tr(a.on)) return flag(document.querySelector('[data-eid="' + a.id + '"][data-f="on"]'), lab + ' તેનું નામ અથવા Farmer Code લખો');
+      if (!a.au){ const G = gtState(a), el = document.querySelector('[data-gtv="' + a.id + '"]') || document.querySelector('[data-eid="' + a.id + '"][data-f="v"]');
+        if (G.k === 'need') return flag(el, '🥔 ' + (a.on || a.oc) + ' પાસે ' + G.vs.length + ' જાત છે — કઈ જાતની બેગ આપ-લે થઈ તે પસંદ કરો');
+        if (G.k === 'diff' && !a.vc) return flag(el, '⚠️ જાત જુદી છે — "🔗 મર્જ કરો" અથવા "➕ અલગ રેકોર્ડ" પસંદ કરો');
+        if (G.k === 'miss' && !a.vc) return flag(el, '⚠️ સામે આ જાતનો રેકોર્ડ નથી — વાંચીને "✔ હા, કન્ફર્મ" દબાવો અથવા જાત બદલો'); }
     }
     if (a.t === 'bad' && !tr(a.r)) return flag(document.querySelector('[data-eid="' + a.id + '"][data-f="r"]'), 'બેગમાં ફેરફારનું કારણ લખો');
   }
@@ -1099,7 +1116,7 @@ function shareText(){
     L.push('*➕➖ બેગમાં ફેરફાર*');
     d.bd.forEach(x => {
       L.push(`${ATY[x.t]}: *${x.t === 'take' ? '+' : '−'} ${x.v} બેગ*`);
-      if (ISGT(x.t)) L.push('   ખેડૂત: ' + [x.oc, x.on, x.ov, x.om ? '📞 ' + x.om : ''].filter(Boolean).join(' · '));
+      if (ISGT(x.t)) L.push('   ખેડૂત: ' + [x.oc, x.on, x.ov, x.om ? '📞 ' + x.om : '', x.vv ? '🥔 ' + x.vv : ''].filter(Boolean).join(' · '));
       if (!ISGT(x.t) && x.r) L.push(`   કારણ: ${x.r}`);
     });
     if (RES.bad && !ROT_DED) L.push('ℹ️ રોટેજ બેગ વાવેતરમાંથી બાદ કરી નથી');
@@ -1175,7 +1192,7 @@ function makeImage(){
     d.bd.forEach(b => {
       const plus = b.t === 'take';
       row(ATY[b.t], (plus ? '+ ' : '− ') + b.v + ' બેગ', {c:plus ? '#145c2c' : '#c62828'});
-      if (ISGT(b.t)) sub('ખેડૂત: ' + [b.oc, b.on, b.ov, b.om ? '📞 ' + b.om : ''].filter(Boolean).join(' · '));
+      if (ISGT(b.t)) sub('ખેડૂત: ' + [b.oc, b.on, b.ov, b.om ? '📞 ' + b.om : '', b.vv ? '🥔 ' + b.vv : ''].filter(Boolean).join(' · '));
       if (!ISGT(b.t) && b.r) sub('કારણ: ' + b.r);
     });
     if (RES.remBags) row('➖ દૂર કરેલ પ્લોટની બેગ', '− ' + f(RES.remBags) + ' બેગ', {c:'#c62828'});
@@ -2513,26 +2530,32 @@ function syncLinks(recs){
   const before = new Map(recs.map(r => [r, JSON.stringify(r.bad || [])]));
   const oldBad = new Map(recs.map(r => [r, r.bad || []]));
   recs.forEach(r => { if (r.bad && r.bad.some(a => a.au)) r.bad = r.bad.filter(a => !a.au); });
-  const pick = (X, oc) => {
-    const k = oc === 'SELF' ? LN(X.code) : oc;
+  let VW = '';
+  const pick = (X, oc, a) => {
+    const k = oc === 'SELF' ? LN(X.code) : oc; VW = '';
     const F = (X.fileId || '') + '#', c = [...new Set((by[F + k] || by[F + k.replace(/\/.*$/, '')] || []))].filter(y => y !== X);
-    if (!c.length) return null; if (c.length === 1) return c[0];
-    const v = String(X.variety || '').trim().toUpperCase(), s = c.filter(y => String(y.variety || '').trim().toUpperCase() === v);
-    return s.length === 1 ? s[0] : 'amb';
+    if (!c.length) return null;
+    const VK = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\u0A80-\u0AFF]/g, '');
+    const v = VK(a && a.vv || X.variety), s = c.filter(y => VK(y.variety) === v);
+    if (s.length === 1) return s[0];
+    if (s.length > 1){ VW = '❓ સામેના ખેડૂતના ' + (a && a.vv || X.variety) + ' ના ' + s.length + ' રેકોર્ડ છે — કયામાં ઉમેરવું નક્કી નથી'; return 'amb'; }
+    VW = a && a.vv ? '🥔 સામેના ખેડૂત પાસે ' + a.vv + ' નો રેકોર્ડ નથી (છે: ' + c.map(y => y.variety || '—').join(', ') + ') — સામે આપોઆપ એન્ટ્રી નહીં'
+      : '🥔 જાત મેળ નથી: અહીં ' + (X.variety || '—') + ', સામે ' + c.map(y => y.variety || '—').join(', ') + ' — હિસાબ ખોલીને જાત પસંદ કરો';
+    return 'amb';
   };
   const pairs = new Map(), L = [];
   recs.forEach(X => (X.bad || []).forEach(a => {
     if (a.t !== 'give' && a.t !== 'take') return;
     const v = numS(a.v); if (!v) return;
-    const oc = LN(a.oc), Y = oc ? pick(X, oc) : null;
-    if (!Y || Y === 'amb'){ L.push({kind:!oc ? 'nocode' : Y === 'amb' ? 'amb' : 'nf', X, a, v}); return; }
+    const oc = LN(a.oc), Y = oc ? pick(X, oc, a) : null;
+    if (!Y || Y === 'amb'){ L.push({kind:!oc ? 'nocode' : Y === 'amb' ? 'amb' : 'nf', X, a, v, vw:Y === 'amb' ? VW : ''}); return; }
     const G = a.t === 'give' ? X : Y, R = a.t === 'give' ? Y : X, key = G.id + '>' + R.id;
     let p = pairs.get(key); if (!p) pairs.set(key, p = {G, R, gv:0, tv:0, E:[]});
     if (a.t === 'give') p.gv += v; else p.tv += v; p.E.push(a);
   }));
   pairs.forEach(p => {
-    if (p.gv && !p.tv){ (p.R.bad = p.R.bad || []).push({t:'take', v:String(r2(p.gv)), r:'', oc:p.G.code, on:p.G.name || '', ov:p.G.vill || '', om:telOf(p.G.mobile) || '', au:p.G.id, d:(p.E.find(e => e.d) || {}).d || ''}); p.kind = 'auto'; p.into = 'R'; }
-    else if (p.tv && !p.gv){ (p.G.bad = p.G.bad || []).push({t:'give', v:String(r2(p.tv)), r:'', oc:p.R.code, on:p.R.name || '', ov:p.R.vill || '', om:telOf(p.R.mobile) || '', au:p.R.id, d:(p.E.find(e => e.d) || {}).d || ''}); p.kind = 'auto'; p.into = 'G'; }
+    if (p.gv && !p.tv){ (p.R.bad = p.R.bad || []).push({t:'take', v:String(r2(p.gv)), r:'', oc:p.G.code, on:p.G.name || '', ov:p.G.vill || '', om:telOf(p.G.mobile) || '', au:p.G.id, d:(p.E.find(e => e.d) || {}).d || '', vv:p.R.variety || ''}); p.kind = 'auto'; p.into = 'R'; }
+    else if (p.tv && !p.gv){ (p.G.bad = p.G.bad || []).push({t:'give', v:String(r2(p.tv)), r:'', oc:p.R.code, on:p.R.name || '', ov:p.R.vill || '', om:telOf(p.R.mobile) || '', au:p.R.id, d:(p.E.find(e => e.d) || {}).d || '', vv:p.G.variety || ''}); p.kind = 'auto'; p.into = 'G'; }
     else p.kind = Math.abs(p.gv - p.tv) < 0.01 ? 'ok' : 'diff';
     L.push(p);
   });
@@ -2561,7 +2584,7 @@ function ldIn(l, k){
 function ldInfo(l){
   if (l.X){
     const from = l.a.t === 'give' ? ldWho(l.X) : ldOth(l.a), to = l.a.t === 'give' ? ldOth(l.a) : ldWho(l.X);
-    const why = l.kind === 'amb' ? '❓ સામેના ખેડૂતની ઘણી જાત છે — કઈ જાતમાં ઉમેરવું તે નક્કી નથી' : l.kind === 'nocode' ? '❓ સામેના ખેડૂતનો Farmer Code લખેલો નથી' : '❓ સામેનો ખેડૂત આપણા રેકોર્ડમાં નથી';
+    const why = l.vw ? l.vw : l.kind === 'amb' ? '❓ સામેના ખેડૂતની ઘણી જાત છે — કઈ જાતમાં ઉમેરવું તે નક્કી નથી' : l.kind === 'nocode' ? '❓ સામેના ખેડૂતનો Farmer Code લખેલો નથી' : '❓ સામેનો ખેડૂત આપણા રેકોર્ડમાં નથી';
     return {from, to, bags:l.v, why, agr:(l.X.sub || '') , G:l.a.t === 'give' ? l.X : null, R:l.a.t === 'give' ? null : l.X, st:'રેકોર્ડમાં નથી'};
   }
   const why = l.kind === 'ok' ? '✅ બંને બાજુ ' + n0(l.gv) + ' બેગ — મેળ છે' : l.kind === 'diff' ? '⚠️ આપનાર લખે ' + n0(l.gv) + ', લેનાર લખે ' + n0(l.tv) + ' — મેળ નથી' : '🔁 ' + (l.into === 'R' ? 'લેનાર' : 'આપનાર') + 'ના હિસાબમાં આપોઆપ ઉમેર્યું';
@@ -3160,7 +3183,7 @@ setTimeout(() => {
 
 function putRecs(a){ try{ syncLinks(a); }catch(e){ console.error(e); } try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
-  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null, pv:p.pv || '', vn:p.pv ? '' : (p.vn || '')})), bags:bagsL.map(p => p.v), bad:badL.map(p => ({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || '', au:p.au || '', d:p.d || ''})),
+  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null, pv:p.pv || '', vn:p.pv ? '' : (p.vn || '')})), bags:bagsL.map(p => p.v), bad:badL.map(p => Object.assign({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || '', au:p.au || '', d:p.d || ''}, p.vv ? {vv:p.vv} : {}, p.vc ? {vc:1} : {}, p.vm ? {vm:p.vm} : {})),
     fUnit, farm:$('farm').value, code:codeVal(), name:$('fname').value.trim(), vill:$('fvill').value.trim(), variety:$('fvar').value.trim(), vendor:$('fvend').value.trim(), mobile:$('fmob').value.trim(), reason:$('reason').value, sub:$('subby').value.trim()};
 }
 function setState(s){
@@ -3168,7 +3191,7 @@ function setState(s){
   seq = 0; curId = s.id || null;
   plots = (s.plots && s.plots.length ? s.plots : ['']).map(v => newPlot(typeof v === 'object' && v ? {v:v.v || '', s:v.s || 'ok', n:v.n || '', b:v.b || '', u:v.u || '', nm:v.nm || '', bg:v.bg || '', x:v.x || null, pv:v.pv || '', vn:v.vn || ''} : {v:v || ''}));
   bagsL = (s.bags && s.bags.length ? s.bags : ['']).map(v => ({id:++seq, v}));
-  badL = (s.bad || []).map(b => newAdj(b.t || 'bad', {r:b.r || '', v:b.v || '', oc:b.oc || '', on:b.on || '', ov:b.ov || '', om:b.om || '', au:b.au || '', d:b.d || ''}));
+  badL = (s.bad || []).map(b => newAdj(b.t || 'bad', {r:b.r || '', v:b.v || '', oc:b.oc || '', on:b.on || '', ov:b.ov || '', om:b.om || '', au:b.au || '', d:b.d || '', vv:b.vv || '', vc:b.vc ? 1 : 0, vm:b.vm || ''}));
   $('ratio').value = s.ratio || '1.75'; $('farm').value = s.farm || '';
   setCodeField(s.code); $('fname').value = s.name || ''; $('fvill').value = s.vill || ''; $('reason').value = s.reason || '';
   $('fvar').value = s.variety || ''; $('fvend').value = s.vendor || ''; $('fmob').value = s.mobile || '';
@@ -3432,6 +3455,63 @@ document.addEventListener('input', e => {
   if (e.target.dataset.f !== 'oc') return; const v = e.target.value.replace(/\D/g, ''); if (v.length < 6) return;
   const p = badL.find(x => x.id == e.target.dataset.eid); if (p && !p.on){ p.oc = e.target.value; const pos = e.target.selectionStart; if (ocFill(p, e.target.value)){ const el = document.querySelector('[data-eid="' + p.id + '"][data-f="oc"]'); if (el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(_){} } } }
 });
+// Give/Take: કઈ જાતની બેગ? — સામેના ખેડૂતની જાત સાથે મેળ
+const VKx = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\u0A80-\u0AFF]/g, '');
+function gtFid(){ const r = curId && getRecs().find(x => x.id === curId); return r ? (r.fileId || '') : (recFile || ''); }
+function gtState(p){
+  const ours = $('fvar').value.trim(), oc = LN(p.oc), fid = gtFid();
+  const C = oc ? getRecs().filter(r => LN(r.code) === oc && (r.fileId || '') === fid && r.id !== curId && LN(r.code) !== LN(codeVal()) ) : [];
+  const seen = {}, vs = []; C.forEach(r => { const k = VKx(r.variety); if (seen[k]) return; seen[k] = 1; vs.push({v:r.variety || '', r}); });
+  if (!vs.length) return {k:'none', vs, ours};
+  const vv = p.vv || '', has = x => vs.some(o => VKx(o.v) === VKx(x));
+  if (!vv){ if (has(ours) && vs.length === 1) return {k:'auto', vs, ours, vv:ours}; return {k:'need', vs, ours}; }
+  if (!has(vv)) return {k:'miss', vs, ours, vv};
+  if (VKx(vv) !== VKx(ours)) return {k:'diff', vs, ours, vv};
+  return {k:'ok', vs, ours, vv};
+}
+function gtVar(p){
+  if (p.au) return p.vv ? `<div class="gts ok">🥔 ${esc(p.vv)}</div>` : '';
+  let G = gtState(p); if (G.k === 'auto'){ p.vv = G.vv; G = gtState(p); }
+  const who = p.t === 'give' ? 'આપી' : 'લીધી';
+  let h = `<div class="gtv" data-gtv="${p.id}"><div class="lab">🥔 કઈ જાતની બેગ ${who}? *</div>`;
+  if (G.k === 'none'){
+    h += `<input class="sm" list="varList" data-eid="${p.id}" data-f="vv" value="${esc(p.vv)}" placeholder="${esc(G.ours || 'જાત')} (ખાલી = આ રેકોર્ડની જાત)">`;
+    if (p.oc) h += `<div class="gts">⚪ સામેનો ખેડૂત આ ફાઇલના રેકોર્ડમાં નથી — જાત અહીં નોંધાશે, સામે એન્ટ્રી નહીં થાય</div>`;
+    return h + '</div>';
+  }
+  h += `<div class="lab" style="font-weight:500">${esc(p.on || p.oc)} પાસે ${G.vs.length} જાત:</div><div class="gtc">` + G.vs.map(o => { const R = resOf(stateCalc(o.r)); return `<button class="${VKx(o.v) === VKx(p.vv) ? 'on' : ''}" data-vvp="${p.id}|${esc(o.v)}">${VKx(o.v) === VKx(p.vv) ? '✔ ' : ''}${esc(o.v || '—')}<small>${f(R.net)} બેગ</small></button>`; }).join('') + '</div>';
+  if (G.k === 'need') h += `<div class="gts need">🟡 કઈ જાતમાંથી ${who} તે ઉપર પસંદ કરો — પસંદ કર્યા વગર સેવ નહીં થાય</div>`;
+  if (G.k === 'ok') h += `<div class="gts ok">🟢 જાત મેળ: બંને બાજુ ${esc(p.vv)} — સામે આપોઆપ એન્ટ્રી થશે</div>`;
+  if (G.k === 'diff') h += `<div class="gts bad">🔴 આ રેકોર્ડ ${esc(G.ours)} નો છે, પણ બેગ ${esc(p.vv)} ની ${who}.<br>ખરેખર ${esc(p.vv)} ની બેગ હોય તો આ ખેડૂત માટે ${esc(p.vv)} નો અલગ રેકોર્ડ બનાવવો જોઈએ (એ બેગ ${esc(p.vv)} માં વવાઈ).<br>સામે ${esc(p.on || p.oc)} ના ${esc(p.vv)} રેકોર્ડમાં એન્ટ્રી થશે.</div>`;
+  if (G.k === 'miss') h += `<div class="gts bad">🔴 ${esc(p.on || p.oc)} પાસે ${esc(p.vv)} નો રેકોર્ડ નથી — સામે એન્ટ્રી નહીં થાય. તેના હિસાબમાં ${esc(p.vv)} નો રેકોર્ડ બનાવો અથવા જાત બદલો.</div>`;
+  if (G.k === 'diff'){
+    if (p.vc && p.vm === 'm') h += `<div class="gts ok">🔗 મર્જ: ${esc(p.v || 0)} બેગ ${esc(p.vv)} ની આ ${esc(G.ours)} ના હિસાબમાં ગણાશે. નોંધ (Remark) માં લખાઈ ગયું.</div>`;
+    else h += `<div class="gtb"><button class="gtok" data-vvm="${p.id}">🔗 મર્જ કરો<small>આ ${esc(G.ours)} ના હિસાબમાં ઉમેરો (અલગ પ્લોટ નથી) — નોંધમાં લખાશે</small></button><button class="gtok sep" data-vvs="${p.id}">➕ અલગ રેકોર્ડ<small>આ ખેડૂત માટે ${esc(p.vv)} નો નવો હિસાબ બનાવો</small></button></div>`;
+  }
+  if (G.k === 'miss') h += p.vc ? `<div class="gts ok">✔ તમે કન્ફર્મ કર્યું</div>` : `<button class="gtok" data-vvc="${p.id}">✔ હા, ${esc(p.vv)} ની જ બેગ — કન્ફર્મ</button>`;
+  return h + '</div>';
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-vvp]'); if (a){ const s = a.dataset.vvp, i = s.indexOf('|'), p = badL.find(x => x.id == s.slice(0, i)); if (p){ p.vv = s.slice(i + 1); p.vc = 0; p.vm = ''; renderBad(); calc(); saveDraft(); } return; }
+  const m = e.target.closest('[data-vvm]'); if (m){ const p = badL.find(x => x.id == m.dataset.vvm); if (!p) return; if (!(Number(p.v) > 0)){ toast('પહેલાં બેગ લખો'); return; }
+    const ours = $('fvar').value.trim(), who = p.t === 'give' ? 'ને આપી' : ' પાસેથી લીધી', fr = [p.oc, p.on].filter(Boolean).join(' ');
+    const line = p.v + ' બેગ ' + p.vv + ' ની ' + fr + who + ' — ' + ours + ' માં મર્જ (અલગ પ્લોટ બનાવેલો નથી)';
+    if (!confirm('🔗 મર્જ કરવું છે?\n\n' + line + '\n\nઆ લાઇન નોંધ (Remark) માં લખાશે અને Excel માં જશે.')) return;
+    p.vc = 1; p.vm = 'm'; p.r = line; const R = $('reason'); if (!R.value.includes(line)) R.value = (R.value.trim() ? R.value.trim() + '\n' : '') + line;
+    renderBad(); calc(); saveDraft(); toast('🔗 મર્જ — નોંધમાં લખ્યું'); return; }
+  const sp = e.target.closest('[data-vvs]'); if (sp){ const p = badL.find(x => x.id == sp.dataset.vvs); if (!p) return;
+    const ours = $('fvar').value.trim();
+    if (!confirm('➕ ' + p.vv + ' નો અલગ હિસાબ બનાવવો છે?\n\n• આ ' + ours + ' ના હિસાબમાંથી આ લાઇન (' + (p.v || 0) + ' બેગ) નીકળી જશે.\n• પછી આ ખેડૂતનો ' + p.vv + ' નો નવો હિસાબ ખૂલશે, તેમાં આ લાઇન હશે — પ્લોટ લખીને સેવ કરજો.')) return;
+    const mv = Object.assign({}, p, {vc:0, vm:''}), base = {code:codeVal(), name:$('fname').value.trim(), vill:$('fvill').value.trim(), vendor:$('fvend').value.trim(), mobile:($('fmob') || {}).value || ''};
+    badL = badL.filter(x => x !== p); renderBad(); calc(); saveDraft();
+    askSave('પહેલાં ' + ours + ' નો હિસાબ (આ લાઇન વગર) સેવ કરવો છે?', () => {
+      setState({code:base.code, name:base.name, vill:base.vill, vendor:base.vendor, mobile:base.mobile, variety:mv.vv, unit:'a', ratio:'1.75', fUnit:'v', plots:[{v:'', s:'ok', n:'', b:''}], bags:[''], bad:[{t:mv.t, v:mv.v, r:'', oc:mv.oc, on:mv.on, ov:mv.ov, om:mv.om, d:mv.d || today(), vv:mv.vv}]});
+      saveDraft(); window.scrollTo(0, 0); toast('➕ ' + mv.vv + ' નો નવો હિસાબ — પ્લોટ અને બેગ લખીને સેવ કરો');
+    }); return; }
+  const c = e.target.closest('[data-vvc]'); if (c){ const p = badL.find(x => x.id == c.dataset.vvc); if (p){ p.vc = 1; renderBad(); saveDraft(); toast('✔ જાત કન્ફર્મ'); } }
+});
+document.addEventListener('change', e => { const f = e.target.dataset && e.target.dataset.f; if (f === 'vv'){ const p = badL.find(x => x.id == e.target.dataset.eid); if (p){ p.vc = 0; p.vm = ''; renderBad(); saveDraft(); } } else if (f === 'oc') setTimeout(() => { renderBad(); }, 0); });
+$('fvar').addEventListener('change', () => setTimeout(() => { if (badL.some(x => ISGT(x.t))) renderBad(); }, 50));
 // Give/Take: મોબાઇલ લખો → એ નંબરવાળા ખેડૂત શોધો (એકથી વધુ હોય તો પૂછો)
 function omFill(p, raw){
   const t = telOf(raw); if (!t || p.oc || p.on) return;
