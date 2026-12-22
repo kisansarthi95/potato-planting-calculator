@@ -720,7 +720,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 59</footer>
+<footer>Developed by <b>NNB</b> · Version 60</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3346,7 +3346,7 @@ function movePlotsPv(){
   putRecs(recs); setState(r); saveDraft(); toast('🥔 ' + moved + ' પ્લોટ બીજી જાતમાં ખસેડ્યા');
 }
 function stSig(){ const g = getState(); delete g.id; delete g.sub; return JSON.stringify(g); }
-function isDirty(){ return !loading && stSig() !== baseSig; }
+function isDirty(){ if (loading) return false; if (!curId) return !formEmpty(); return stSig() !== baseSig; }
 function markClean(){ baseSig = stSig(); showDirty(); }
 function showDirty(){
   const b = $('dirtyBar'); if (!b) return;
