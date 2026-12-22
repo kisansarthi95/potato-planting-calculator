@@ -465,6 +465,11 @@ footer b{color:#475467}
 .gtb .gtok{margin:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;line-height:1.3;border-color:var(--g);color:var(--g)}
 .gtb .gtok.sep{border-color:#1570ef;color:#175cd3}
 .gtok small{font-weight:500;font-size:12px;color:#475467;margin-top:2px}
+.pdr{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff;box-shadow:var(--sh);border-left:3px solid #f04438}
+.pdr.k-done{border-left-color:#12b76a}.pdr small{color:var(--m)}
+.pdl{font-size:14px;margin-top:4px;color:#344054;line-height:1.5}
+.pdb{display:flex;gap:6px;margin-top:8px}.pdb button{flex:1;min-height:40px;margin:0!important;font-size:14px}
+.pl-dd{border:1px dashed #98a2b3;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px;color:#475467;background:#f9fafb}
 
 :root{--acc:#6a1b9a}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15)}
@@ -587,6 +592,14 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
       <div id="ldTask"></div>
     </details>
   </div>
+  <div class="card">
+    <details class="files" id="pdBox"><summary>🗑 Cropin કામ: પ્લોટ ડિલીટ / નવા ઉમેરવા</summary>
+      <p class="hint" id="pdSum" style="margin:4px 0 0"></p>
+      <div class="rf" id="pdStat"></div>
+      <div class="xl"><button class="up" id="pdCopy">📋 કૉપી</button><button class="dn" id="pdXl">📥 Excel</button><button class="dn" id="pdWa" style="grid-column:1/-1;background:#25d366;color:#fff;border:0">💬 WhatsApp માં મોકલો</button></div>
+      <div id="pdList"></div>
+    </details>
+  </div>
   <div id="dashBody"></div>
 </div>
 <div id="calcView">
@@ -705,7 +718,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 56</footer>
+<footer>Developed by <b>NNB</b> · Version 57</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -753,7 +766,7 @@ const uName = () => unit === 'v' ? 'વીઘા' : 'એકર';
 const PST = {ok:'✔ માપેલો', pend:'⏳ માપવાનો બાકી', rem:'🗑 પ્લોટ ડિલીટ કરવો'};
 function renderPlots(){
   $('plots').innerHTML = plots.map((p, i) => `
-    <div class="pl-box ${p.s}${typeof HLJ !== 'undefined' && HLJ === i ? ' hl' : ''}">
+    ${p.dd ? `<div class="pl-dd">✔ પ્લોટ ${i + 1}${p.nm ? ' (' + esc(p.nm) + ')' : ''} Cropin માંથી ડિલીટ થયો · ${esc(p.dd)}<br>➖ ડિલીટ થયેલા પ્લોટની ${esc(p.b || 0)} બેગ બાદ</div>` : `<div class="pl-box ${p.s}${typeof HLJ !== 'undefined' && HLJ === i ? ' hl' : ''}">
     <div class="plot">
       <span class="nm">પ્લોટ ${i + 1}</span>
       <input inputmode="decimal" data-id="${p.id}" value="${esc(p.v)}" placeholder="${p.s === 'pend' ? 'અંદાજ' : '0'}">
@@ -769,7 +782,7 @@ function renderPlots(){
     ${p.s === 'rem' ? `<p class="phint rem">આ પ્લોટની જમીન કુલમાંથી બાદ થશે. આ પ્લોટની બેગ લખો — તે પણ બાદ થશે.</p>
       <div class="plot"><span class="nm nm2">આ પ્લોટની બેગ</span><input inputmode="decimal" data-pid="${p.id}" data-pf="b" value="${esc(p.b)}" placeholder="બેગ"><span class="u">બેગ</span></div>` : ''}
     ${p.s !== 'ok' ? `<input class="sm" data-pid="${p.id}" data-pf="n" value="${esc(p.n)}" placeholder="નોંધ (જેમ કે ફોન પર ખેડૂતે કહ્યું)">` : ''}
-    </div>`).join('');
+    </div>`}`).join('');
 }
 
 const ORD = ['પ્રથમ','બીજી','ત્રીજી','ચોથી','પાંચમી','છઠ્ઠી','સાતમી','આઠમી','નવમી','દસમી'];
@@ -1522,7 +1535,7 @@ function downloadPlotXlsx(){
     if (!P.length){ body.push(base.concat(['', '', '', '', '', '', '', '', '', '', ''], tail)); return; }
     P.forEach(x => body.push(base.concat([x.i, x.p.nm || '', (x.p.x && x.p.x.date) || '', r2(x.acre), r2(x.acre * ratio), x.bg ? r2(x.bg) : '',
       x.rate == null ? '' : r2(x.rate), x.rateV == null ? '' : r2(x.rateV), (x.p.x && x.p.x.bed) || '', (x.p.x && x.p.x.tuber) || '',
-      x.p.s === 'rem' ? 'ડિલીટ કરવાનો' : x.p.s === 'pend' ? 'માપવાનો બાકી' : ''], tail)));
+      x.p.s === 'rem' ? (x.p.dd ? 'ડિલીટ થયો ' + x.p.dd : 'ડિલીટ કરવાનો') : x.p.s === 'pend' ? 'માપવાનો બાકી' : ''], tail)));
   });
   const widths = [12, 26, 14, 13, 18, 18, 18, 7, 30, 12, 8, 8, 10, 10, 10, 16, 8, 12, 12, 11, 22];
   const blob = makeXlsx([{name:'Plots', rows:[head].concat(body), widths, head:0, cellStyle:(ri, ci) => ri === 0 ? 1 : ((ci === 13 || ci === 14) && body[ri - 1][ci] !== '' ? (stCls(body[ri - 1][13]) === 'red' ? 4 : 2) : 2)}]);
@@ -2249,7 +2262,7 @@ function renderFarm(focusId){
       ${adj ? `<p class="hint" style="margin:8px 0 0">ફેરફાર: ${adj}</p>` : ''}
       <div class="pcs">
         ${P.map(x => { const dt = x.p.x && x.p.x.date, sc = stCls(x.rate); return `<div class="pc${x.p.s === 'rem' ? ' rem' : x.p.s === 'pend' ? ' pend' : ''}">
-          <div class="pch"><b>પ્લોટ ${x.i}${x.p.s === 'pend' ? ' <span class="pst">⏳ માપવાનો બાકી</span>' : x.p.s === 'rem' ? ' <span class="pst">🗑 ડિલીટ કરવાનો</span>' : ''}</b>${dt ? `<span class="pdt">📅 વાવેતર ${esc(dt)}</span>` : ''}</div>
+          <div class="pch"><b>પ્લોટ ${x.i}${x.p.s === 'pend' ? ' <span class="pst">⏳ માપવાનો બાકી</span>' : x.p.s === 'rem' ? (x.p.dd ? ' <span class="pst">✔ ડિલીટ થયો ' + esc(x.p.dd) + '</span>' : ' <span class="pst">🗑 ડિલીટ કરવાનો</span>') : ''}</b>${dt ? `<span class="pdt">📅 વાવેતર ${esc(dt)}</span>` : ''}</div>
           ${x.p.nm ? `<div class="pnm">${esc(x.p.nm)}</div>` : ''}
           <div class="pg">
             <div><small>એકર</small><b>${nf(x.acre)}</b></div>
@@ -3160,6 +3173,7 @@ function detMap(){
 }
 /* ડેશબોર્ડ → લેવડ-દેવડ: Cropin માં કરવાના સુધારા */
 function renderLdTask(){
+  try{ renderPdel(); }catch(e){}
   const box = $('ldTask'); if (!box) return; let L = [];
   try{ if (CMPD.sel.mis && CMPD.sel.fld) L = cmpAll().map(it => Object.assign({}, it, {tasks:(it.tasks || []).filter(t => t.gt)})).filter(it => it.tasks.length); }catch(e){}
   box._L = L;
@@ -3189,15 +3203,82 @@ setTimeout(() => {
   fv.addEventListener('input', () => { const o = document.querySelector('#varList option[value="' + String(fv.value).replace(/"/g, '') + '"]'); if (o) go(); });
 }, 0);
 
+/* ---------- v57: ડેશબોર્ડ → Cropin પ્લોટ ડિલીટ / નવા ઉમેરવા ---------- */
+const PDK = 'mg_batata_padd_v1';
+let PDA = (() => { try{ return JSON.parse(localStorage.getItem(PDK) || '{}') || {}; }catch(e){ return {}; } })(), PDS = 'del', PDL = [];
+const pdSave = () => { try{ localStorage.setItem(PDK, JSON.stringify(PDA)); }catch(e){} };
+const pdLive = r => (r.plots || []).filter(p => p && p.s !== 'rem').length;
+const pdAcre = (r, p) => (p.v || 0) + ' ' + (UN[p.u || r.unit || 'a'] || '');
+function pdRows(){
+  const ids = new Set(XPL.map(x => x.r.id)), R = getRecs(); let ch = false;
+  Object.keys(PDA).forEach(id => { const r = R.find(x => x.id === id); if (!r || pdLive(r) > (PDA[id].n || 0)){ delete PDA[id]; ch = true; } });
+  if (ch) pdSave();
+  const del = [], done = [];
+  R.filter(r => ids.has(r.id)).forEach(r => (r.plots || []).forEach((p, i) => { if (p && p.s === 'rem') (p.dd ? done : del).push({r, p, i}); }));
+  const add = Object.keys(PDA).map(id => ({r:R.find(x => x.id === id), a:PDA[id]})).filter(x => x.r && ids.has(x.r.id));
+  return {del, done, add};
+}
+function renderPdel(){
+  if (!$('pdBox')) return; const D = pdRows(); PDL = D[PDS] || [];
+  const C = [['del', '🗑 ડિલીટ કરવાના', D.del.length], ['add', '➕ ઉમેરવાના બાકી', D.add.length], ['done', '✔ ડિલીટ થયેલા', D.done.length]];
+  $('pdStat').innerHTML = C.map(([k, l, n]) => `<button class="${PDS === k ? 'on' : ''}" data-pds="${k}">${l} <span class="n">(${n})</span></button>`).join('');
+  $('pdSum').textContent = '🗑 ડિલીટ કરવાના ' + D.del.length + ' પ્લોટ · ➕ ઉમેરવાના બાકી ' + D.add.length + ' ખેડૂત · ✔ ડિલીટ થયેલા ' + D.done.length;
+  const who = r => `<b>${esc(r.code || '')} · ${esc(r.name || '')}</b><br><small>${esc(r.vill || '')} · ${esc(r.variety || '')}${r.sub ? ' · ' + esc(r.sub) : ''}</small>`;
+  $('pdList').innerHTML = !PDL.length ? '<p class="hint">આ વિભાગમાં કંઈ નથી.</p>' : PDL.slice(0, 200).map(x => PDS === 'add'
+    ? `<div class="pdr">${who(x.r)}<div class="pdl">🗑 પ્લોટ ડિલીટ થયો ${esc(x.a.at || '')} — નવો પ્લોટ ઉમેરવાનો બાકી</div><div class="pdb"><button class="save" data-padd="${x.r.id}">➕ હિસાબ ખોલો (નવો પ્લોટ)</button><button class="out" data-pno="${x.r.id}">✖ જરૂર નથી</button></div></div>`
+    : `<div class="pdr k-${PDS}">${who(x.r)}<div class="pdl">પ્લોટ ${x.i + 1}${x.p.nm ? ' · 📍 ' + esc(x.p.nm) : ''} · ${esc(pdAcre(x.r, x.p))} · 🎒 ${esc(x.p.b || 0)} બેગ${x.p.n ? '<br>કારણ: ' + esc(x.p.n) : ''}${x.p.dd ? '<br>✔ ડિલીટ થયો: ' + esc(x.p.dd) : ''}</div>
+      <div class="pdb">${PDS === 'del' ? `<button class="save" data-pdone="${x.r.id}|${x.i}">✔ Cropin માંથી ડિલીટ થઈ ગયો</button>` : ''}<button class="out" data-popen="${x.r.id}">👁 હિસાબ</button></div></div>`).join('');
+}
+function pdText(){
+  const T = {del:'🗑 Cropin માંથી ડિલીટ કરવાના પ્લોટ', add:'➕ નવો પ્લોટ ઉમેરવાના બાકી', done:'✔ ડિલીટ થયેલા પ્લોટ'}[PDS];
+  return T + ' (' + PDL.length + ') — ' + today() + '\n\n' + PDL.map((x, n) => (n + 1) + '. ' + [x.r.code, x.r.name, x.r.vill, x.r.variety].filter(Boolean).join(' · ') +
+    (PDS === 'add' ? '\n   પ્લોટ ડિલીટ ' + (x.a.at || '') + ' — નવો ઉમેરવાનો' : '\n   પ્લોટ ' + (x.i + 1) + (x.p.nm ? ' (' + x.p.nm + ')' : '') + ' · ' + pdAcre(x.r, x.p) + ' · ' + (x.p.b || 0) + ' બેગ' + (x.p.n ? ' · કારણ: ' + x.p.n : '') + (x.p.dd ? ' · ડિલીટ ' + x.p.dd : ''))).join('\n') + '\n\nDeveloped by NNB';
+}
+function pdOpen(id, addNew){
+  const b = document.createElement('button'); b.dataset.fedit = id; b.style.display = 'none'; $('farmBody').appendChild(b); b.click(); b.remove();
+  if (addNew) setTimeout(() => { if (curId === id && $('calcView').style.display !== 'none'){ $('add').click(); setTimeout(() => { const L = document.querySelectorAll('#plots .pl-box'); if (L.length) L[L.length - 1].scrollIntoView({block:'center'}); toast('➕ નવો પ્લોટ ઉમેર્યો — જમીન અને બેગ લખીને સેવ કરો'); }, 150); } }, 400);
+}
+function pdAsk(r){
+  const bg = document.createElement('div'); bg.className = 'askbg';
+  bg.innerHTML = `<div class="askbox"><h3>➕ નવો પ્લોટ ઉમેરવાનો છે?</h3><p>${esc(r.code)} · ${esc(r.name || '')} (${esc(r.variety || '')})</p>
+    <button class="y" data-q="now">હા, અત્યારે — હિસાબ ખોલો</button><button class="n" data-q="later">હા, પણ પછી — યાદીમાં રાખો</button><button class="c" data-q="no">ના</button></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', e => { const q = e.target.dataset.q; if (!q) return; bg.remove();
+    if (q === 'later'){ PDA[r.id] = {at:today(), n:pdLive(r)}; pdSave(); toast('➕ "ઉમેરવાના બાકી" યાદીમાં રાખ્યું'); renderPdel(); }
+    if (q === 'now'){ PDA[r.id] = {at:today(), n:pdLive(r)}; pdSave(); pdOpen(r.id, true); }
+    if (q === 'no') renderPdel(); });
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-pds]'); if (s){ PDS = s.dataset.pds; renderPdel(); return; }
+  const d = e.target.closest('[data-pdone]'); if (d){ const [id, ix] = d.dataset.pdone.split('|'), i = +ix, recs = getRecs(), r = recs.find(x => x.id === id); if (!r) return; const p = (r.plots || [])[i]; if (!p || p.s !== 'rem' || p.dd) return;
+    if (r.id === curId && isDirty()){ toast('⚠ આ ખેડૂતનો હિસાબ ખુલ્લો છે અને સેવ બાકી છે — પહેલાં હિસાબ સેવ કરો'); return; }
+    if (!confirm('✔ Cropin માંથી ડિલીટ થઈ ગયો?\n\n' + r.code + ' · ' + (r.name || '') + '\nપ્લોટ ' + (i + 1) + (p.nm ? ' (' + p.nm + ')' : '') + ' · ' + pdAcre(r, p) + ' · ' + (p.b || 0) + ' બેગ\n\nહિસાબમાંથી પ્લોટ નીકળી જશે. તેની ' + (p.b || 0) + ' બેગ "ડિલીટ થયેલા પ્લોટની બેગ" તરીકે બાદ જ રહેશે (આંકડા નહીં બદલાય).')) return;
+    const old = JSON.parse(JSON.stringify(r)); p.dd = today(); r.ts = Date.now(); r.res = resOf(stateCalc(r));
+    addHist(r, '🗑 Cropin: પ્લોટ ' + (i + 1) + (p.nm ? ' (' + p.nm + ')' : '') + ' ડિલીટ થયો — ' + (p.b || 0) + ' બેગ બાદ', old); putRecs(recs);
+    if (r.id === curId) setState(r);
+    toast('✔ પ્લોટ ડિલીટ નોંધાયો'); renderPdel(); pdAsk(r); return; }
+  const o = e.target.closest('[data-popen]'); if (o){ pdOpen(o.dataset.popen, false); return; }
+  const a = e.target.closest('[data-padd]'); if (a){ pdOpen(a.dataset.padd, true); return; }
+  const n = e.target.closest('[data-pno]'); if (n){ if (!confirm('આ ખેડૂતમાં નવો પ્લોટ ઉમેરવાની જરૂર નથી?')) return; delete PDA[n.dataset.pno]; pdSave(); renderPdel(); return; }
+  if (e.target.id === 'pdCopy'){ if (!PDL.length){ toast('કોઈ લાઇન નથી'); return; } copyTxt(pdText(), PDL.length); }
+  if (e.target.id === 'pdWa'){ if (!PDL.length){ toast('કોઈ લાઇન નથી'); return; } openWa(pdText()); }
+  if (e.target.id === 'pdXl'){ if (!PDL.length){ toast('કોઈ લાઇન નથી'); return; }
+    const head = ['Farmer Code', 'નામ', 'ગામ', 'જાત', 'Agronomist', 'પ્લોટ', 'પ્લોટનું નામ', 'જમીન', 'બેગ', 'કારણ', 'સ્થિતિ'];
+    const body = PDL.map(x => PDS === 'add' ? [x.r.code || '', x.r.name || '', x.r.vill || '', x.r.variety || '', x.r.sub || '', '', '', '', '', '', 'નવો પ્લોટ ઉમેરવાનો બાકી (ડિલીટ ' + (x.a.at || '') + ')']
+      : [x.r.code || '', x.r.name || '', x.r.vill || '', x.r.variety || '', x.r.sub || '', x.i + 1, x.p.nm || '', pdAcre(x.r, x.p), x.p.b || 0, x.p.n || '', x.p.dd ? 'ડિલીટ થયો ' + x.p.dd : 'ડિલીટ કરવાનો']);
+    const name = 'Plot_' + {del:'Delete_Karvana', add:'Umerva_Baki', done:'Delete_Thaya'}[PDS] + '_' + today().replace(/\//g, '-') + '.xlsx';
+    downloadBlob(makeXlsx([{name:'Plots', rows:[head].concat(body), widths:[13, 26, 14, 18, 18, 7, 26, 12, 8, 30, 22], head:0, cellStyle:ri => ri === 0 ? 1 : 2}]), name); toast('📥 ' + name); }
+});
+
 function putRecs(a){ try{ syncLinks(a); }catch(e){ console.error(e); } try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
-  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => ({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null, pv:p.pv || '', vn:p.pv ? '' : (p.vn || '')})), bags:bagsL.map(p => p.v), bad:badL.map(p => Object.assign({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || '', au:p.au || '', d:p.d || ''}, p.vv ? {vv:p.vv} : {}, p.vc ? {vc:1} : {}, p.vm ? {vm:p.vm} : {})),
+  return {id:curId, unit, ratio:$('ratio').value, plots:plots.map(p => Object.assign({v:p.v, s:p.s, n:p.n, b:p.b, u:p.u || '', nm:p.nm || '', bg:p.bg || '', x:p.x || null, pv:p.pv || '', vn:p.pv ? '' : (p.vn || '')}, p.dd ? {dd:p.dd} : {})), bags:bagsL.map(p => p.v), bad:badL.map(p => Object.assign({t:p.t, r:p.r, v:p.v, oc:p.oc, on:p.on, ov:p.ov, om:p.om || '', au:p.au || '', d:p.d || ''}, p.vv ? {vv:p.vv} : {}, p.vc ? {vc:1} : {}, p.vm ? {vm:p.vm} : {})),
     fUnit, farm:$('farm').value, code:codeVal(), name:$('fname').value.trim(), vill:$('fvill').value.trim(), variety:$('fvar').value.trim(), vendor:$('fvend').value.trim(), mobile:$('fmob').value.trim(), reason:$('reason').value, sub:$('subby').value.trim()};
 }
 function setState(s){
   loading = true;
   seq = 0; curId = s.id || null;
-  plots = (s.plots && s.plots.length ? s.plots : ['']).map(v => newPlot(typeof v === 'object' && v ? {v:v.v || '', s:v.s || 'ok', n:v.n || '', b:v.b || '', u:v.u || '', nm:v.nm || '', bg:v.bg || '', x:v.x || null, pv:v.pv || '', vn:v.vn || ''} : {v:v || ''}));
+  plots = (s.plots && s.plots.length ? s.plots : ['']).map(v => newPlot(typeof v === 'object' && v ? {v:v.v || '', s:v.s || 'ok', n:v.n || '', b:v.b || '', u:v.u || '', nm:v.nm || '', bg:v.bg || '', x:v.x || null, pv:v.pv || '', vn:v.vn || '', dd:v.dd || ''} : {v:v || ''}));
   bagsL = (s.bags && s.bags.length ? s.bags : ['']).map(v => ({id:++seq, v}));
   badL = (s.bad || []).map(b => newAdj(b.t || 'bad', {r:b.r || '', v:b.v || '', oc:b.oc || '', on:b.on || '', ov:b.ov || '', om:b.om || '', au:b.au || '', d:b.d || '', vv:b.vv || '', vc:b.vc ? 1 : 0, vm:b.vm || ''}));
   $('ratio').value = s.ratio || '1.75'; $('farm').value = s.farm || '';
