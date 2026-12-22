@@ -471,6 +471,7 @@ footer b{color:#475467}
 .pdb{display:flex;gap:6px;margin-top:8px}.pdb button{flex:1;min-height:40px;margin:0!important;font-size:14px}
 .pl-dd{border:1px dashed #98a2b3;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px;color:#475467;background:#f9fafb}
 .vhits .vcode{font-style:normal;font-size:12px;font-weight:700;opacity:.8;margin-bottom:2px}
+.sHits .hit{width:100%;text-align:left}
 
 :root{--acc:#6a1b9a}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15)}
@@ -719,7 +720,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 58</footer>
+<footer>Developed by <b>NNB</b> · Version 59</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3270,6 +3271,29 @@ document.addEventListener('click', e => {
     const name = 'Plot_' + {del:'Delete_Karvana', add:'Umerva_Baki', done:'Delete_Thaya'}[PDS] + '_' + today().replace(/\//g, '-') + '.xlsx';
     downloadBlob(makeXlsx([{name:'Plots', rows:[head].concat(body), widths:[13, 26, 14, 18, 18, 7, 26, 12, 8, 30, 22], head:0, cellStyle:ri => ri === 0 ? 1 : 2}]), name); toast('📥 ' + name); }
 });
+
+/* ---------- v59: નામથી ખેડૂત શોધો (નવા હિસાબમાં) ---------- */
+setTimeout(() => {
+  const fn = $('fname'), fvl = $('fvill'); if (!fn || !fvl) return;
+  fn.insertAdjacentHTML('afterend', '<div id="nameHits" class="sHits"></div>');
+  const nz = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u0A80-\u0AFF]/g, '');
+  const pool = () => getRecs().filter(r => !recFile || fileMatch(r));
+  const card = r => { const R = resOf(stateCalc(r)); return `<button class="hit" data-shit="${r.id}">📂 ${esc(r.code || '')} · ${esc(r.name || '')}<br><small style="font-weight:600">${esc(r.vill || '')} · ${esc(r.variety || 'જાત —')} · ${f(R.tA)} એકર · ${f(R.net)} બેગ</small></button>`; };
+  const show = (box, list, head) => { box.innerHTML = list.length ? `<div class="lab" style="margin-top:6px">${head}</div>` + list.slice(0, 60).map(card).join('') + (list.length > 60 ? `<p class="hint">…બીજા ${list.length - 60} — નામ વધુ લખો</p>` : '') : ''; };
+  const sortR = L => L.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')) || String(a.code || '').localeCompare(String(b.code || '')));
+  const nameRun = () => { const q = nz(fn.value); if (curId || q.length < 2){ $('nameHits').innerHTML = ''; return; }
+    const L = sortR(pool().filter(r => nz(r.name).includes(q)));
+    show($('nameHits'), L, L.length ? '🔍 "' + esc(fn.value.trim()) + '" નામવાળા ' + L.length + ' રેકોર્ડ — દબાવીને ખોલો:' : ''); };
+  fn.addEventListener('input', nameRun);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-shit]'); if (!b) return; const r = getRecs().find(x => x.id === b.dataset.shit); if (!r) return;
+    const open = () => { setState(r); saveDraft(); $('nameHits').innerHTML = ''; window.scrollTo(0, 0); toast('✓ ' + r.code + ' · ' + (r.name || '') + ' — હિસાબ ખુલ્યો'); };
+    const a = fn.value, v = fvl.value; fn.value = ''; fvl.value = ''; const empty = !curId && formEmpty(); fn.value = a; fvl.value = v;
+    if (empty) open(); else askSave('હાલ ખુલ્લો હિસાબ સેવ નથી થયો. બીજો રેકોર્ડ ખોલતાં પહેલાં સેવ કરવો છે?', open);
+  });
+  const clr = () => { if (curId) $('nameHits').innerHTML = ''; };
+  document.addEventListener('click', e => { if (e.target.closest('#codeHits [data-hit]') || e.target.id === 'newBtn') setTimeout(() => { clr(); if (!curId) nameRun(); }, 50); });
+}, 0);
 
 function putRecs(a){ try{ syncLinks(a); }catch(e){ console.error(e); } try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
