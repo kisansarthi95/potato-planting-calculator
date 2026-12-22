@@ -470,6 +470,7 @@ footer b{color:#475467}
 .pdl{font-size:14px;margin-top:4px;color:#344054;line-height:1.5}
 .pdb{display:flex;gap:6px;margin-top:8px}.pdb button{flex:1;min-height:40px;margin:0!important;font-size:14px}
 .pl-dd{border:1px dashed #98a2b3;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px;color:#475467;background:#f9fafb}
+.vhits .vcode{font-style:normal;font-size:12px;font-weight:700;opacity:.8;margin-bottom:2px}
 
 :root{--acc:#16803c}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(22,128,60,.15)}
@@ -704,7 +705,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(22,128,60,.15)
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 57</footer>
+<footer>Developed by <b>NNB</b> · Version 58</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3451,7 +3452,7 @@ $('kbTog').addEventListener('click', () => {
 function findCode(q){
   q = codeNorm(q); const R = getRecs().filter(r => !recFile || fileMatch(r)); if (!q) return {exact:[], part:[]};
   const qn = q.replace(/^[A-Z]+/, '');
-  const exact = R.filter(r => codeNorm(r.code) === q || (qn && codeNum(r.code) === qn));
+  const qb = qn.split('/')[0], exact = R.filter(r => codeNorm(r.code) === q || (qn && codeNum(r.code) === qn) || (qb.length >= 4 && codeNum(r.code).split('/')[0] === qb));
   const part = qn.length >= 3 ? R.filter(r => !exact.includes(r) && codeNum(r.code).startsWith(qn)).slice(0, 8) : [];
   return {exact, part};
 }
@@ -3469,9 +3470,9 @@ function codeHits(auto){
   }
   if (!ex.length && !part.length){ box.innerHTML = raw.length >= 4 && !exact.length ? '<div class="lab" style="margin-top:6px">આ કોડનો કોઈ રેકોર્ડ નથી — નવો ખેડૂત</div>' : ''; return; }
   const line = r => { const R = resOf(stateCalc(r)); return `<button class="hit" data-hit="${r.id}">📂 ${esc(r.code)} · ${esc(r.name || '')}<br><small style="font-weight:600">${esc(r.variety || 'જાત —')} · ${esc(r.vill || '')} · ${f(R.tA)} એકર · ${f(R.net)} બેગ</small></button>`; };
-  const vline = (r, on) => { const R = resOf(stateCalc(r)); return `<${on ? 'div' : 'button'} class="hit ${on ? 'vcur' : 'vhit'}"${on ? '' : ` data-hit="${r.id}"`}>${on ? '<i class="vtick">✔</i>' : ''}<span>${esc(r.variety || 'જાત —')}</span><small>${f(R.tA)} એકર · <b>${f(R.net)} બેગ</b></small></${on ? 'div' : 'button'}>`; };
-  const cur = curId ? exact.find(r => r.id === curId) : null;
-  box.innerHTML = (ex.length ? (cur ? '<div class="lab" style="margin-top:6px">આ ખેડૂતની જાત (' + (ex.length + 1) + ') — ✔ વાળી જાતનો હિસાબ નીચે ખુલ્લો છે, બીજી દબાવીને બદલો:</div><div class="vhits">' + exact.slice().sort((x, y) => String(x.variety || '').localeCompare(String(y.variety || '')) || String(x.id).localeCompare(String(y.id))).map(r => vline(r, r.id === curId)).join('') + '</div>' : '<div class="lab" style="margin-top:6px">આ ખેડૂતના રેકોર્ડ (' + ex.length + ' જાત) — દબાવીને ખોલો:</div>' + ex.map(line).join('')) : '') +
+  const vline = (r, on) => { const R = resOf(stateCalc(r)); return `<${on ? 'div' : 'button'} class="hit ${on ? 'vcur' : 'vhit'}"${on ? '' : ` data-hit="${r.id}"`}>${on ? '<i class="vtick">✔</i>' : ''}${mc ? `<em class="vcode">${esc(r.code)}${r.vill ? ' · ' + esc(r.vill) : ''}</em>` : ''}<span>${esc(r.variety || 'જાત —')}</span><small>${f(R.tA)} એકર · <b>${f(R.net)} બેગ</b></small></${on ? 'div' : 'button'}>`; };
+  const cur = curId ? exact.find(r => r.id === curId) : null, mc = new Set(exact.map(r => codeNorm(r.code))).size > 1;
+  box.innerHTML = (ex.length ? (cur ? '<div class="lab" style="margin-top:6px">આ ખેડૂતના રેકોર્ડ (' + (ex.length + 1) + ')' + (mc ? ' — /1 વાળા કોડ સાથે' : '') + ' — ✔ વાળો હિસાબ નીચે ખુલ્લો છે, બીજો દબાવીને બદલો:</div><div class="vhits">' + exact.slice().sort((x, y) => codeNorm(x.code).localeCompare(codeNorm(y.code)) || String(x.variety || '').localeCompare(String(y.variety || '')) || String(x.id).localeCompare(String(y.id))).map(r => vline(r, r.id === curId)).join('') + '</div>' : '<div class="lab" style="margin-top:6px">આ ખેડૂતના રેકોર્ડ (' + ex.length + ') — દબાવીને ખોલો:</div>' + ex.map(line).join('')) : '') +
     (part.length ? '<div class="lab" style="margin-top:6px">મળતા કોડ:</div>' + part.map(line).join('') : '');
 }
 $('fcode').addEventListener('input', () => codeHits(true));
