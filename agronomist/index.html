@@ -708,7 +708,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(22,128,60,.15)
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 63</footer>
+<footer>Developed by <b>NNB</b> · Version 64</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2567,6 +2567,7 @@ function syncLinks(recs){
   recs.forEach(X => (X.bad || []).forEach(a => {
     if (a.t !== 'give' && a.t !== 'take') return;
     const v = numS(a.v); if (!v) return;
+    if (LN(a.oc) === 'SELF' && (X.bad || []).some(b => b !== a && !b.au && (b.t === 'give' || b.t === 'take') && b.t !== a.t && LN(b.oc) === 'SELF' && numS(b.v) === v)) return;
     const oc = LN(a.oc), Y = oc ? pick(X, oc, a) : null;
     if (!Y || Y === 'amb'){ L.push({kind:!oc ? 'nocode' : Y === 'amb' ? 'amb' : 'nf', X, a, v, vw:Y === 'amb' ? VW : ''}); return; }
     const G = a.t === 'give' ? X : Y, R = a.t === 'give' ? Y : X, key = G.id + '>' + R.id;
