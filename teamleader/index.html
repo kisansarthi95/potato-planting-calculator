@@ -714,7 +714,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 62</footer>
+<footer>Developed by <b>NNB</b> · Version 63</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -2561,6 +2561,7 @@ function syncLinks(recs){
     const F = (X.fileId || '') + '#', c = [...new Set((by[F + k] || by[F + k.replace(/\/.*$/, '')] || []))].filter(y => y !== X);
     if (!c.length) return null;
     const VK = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\u0A80-\u0AFF]/g, '');
+    if (oc === 'SELF'){ if (c.length === 1) return c[0]; const sv = a && a.vv ? c.filter(y => VK(y.variety) === VK(a.vv)) : []; if (sv.length === 1) return sv[0]; VW = '❓ Self: આ ખેડૂતના ' + c.length + ' બીજા રેકોર્ડ છે (' + c.map(y => y.variety || '—').join(', ') + ') — કયામાં ઉમેરવું નક્કી નથી'; return 'amb'; }
     const v = VK(a && a.vv || X.variety), s = c.filter(y => VK(y.variety) === v);
     if (s.length === 1) return s[0];
     if (s.length > 1){ VW = '❓ સામેના ખેડૂતના ' + (a && a.vv || X.variety) + ' ના ' + s.length + ' રેકોર્ડ છે — કયામાં ઉમેરવું નક્કી નથી'; return 'amb'; }
@@ -3575,6 +3576,7 @@ document.addEventListener('input', e => {
 const VKx = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\u0A80-\u0AFF]/g, '');
 function gtFid(){ const r = curId && getRecs().find(x => x.id === curId); return r ? (r.fileId || '') : (recFile || ''); }
 function gtState(p){
+  if (LN(p.oc) === 'SELF' || (p.oc && LN(p.oc) === LN(codeVal()))) return {k:'self', vs:[], ours:$('fvar').value.trim()};
   const ours = $('fvar').value.trim(), oc = LN(p.oc), fid = gtFid();
   const C = oc ? getRecs().filter(r => LN(r.code) === oc && (r.fileId || '') === fid && r.id !== curId && LN(r.code) !== LN(codeVal()) ) : [];
   const seen = {}, vs = []; C.forEach(r => { const k = VKx(r.variety); if (seen[k]) return; seen[k] = 1; vs.push({v:r.variety || '', r}); });
@@ -3587,6 +3589,7 @@ function gtState(p){
 }
 function gtVar(p){
   if (p.au) return p.vv ? `<div class="gts ok">🥔 ${esc(p.vv)}</div>` : '';
+  if (LN(p.oc) === 'SELF' || (p.oc && LN(p.oc) === LN(codeVal()))) return `<div class="gts ok">🔁 Self — આ જ ખેડૂતની બીજી જાતના રેકોર્ડમાં સામસામે નોંધાશે (જાત તપાસ નથી)</div>`;
   let G = gtState(p); if (G.k === 'auto'){ p.vv = G.vv; G = gtState(p); }
   const who = p.t === 'give' ? 'આપી' : 'લીધી';
   let h = `<div class="gtv" data-gtv="${p.id}"><div class="lab">🥔 કઈ જાતની બેગ ${who}? *</div>`;
