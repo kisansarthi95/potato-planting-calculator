@@ -478,6 +478,10 @@ footer b{color:#475467}
 .pinbox{margin-top:8px;background:#fffaeb;border:1.5px solid #fedf89;border-radius:12px;padding:10px 12px;color:#93370d;font-size:14.5px}
 .pdr.k-pin{border-left-color:#f79009}
 .pinb{display:block;width:fit-content;margin-top:4px;background:#fffaeb;border:1px solid #fedf89;color:#b54708;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:700;line-height:1.6}
+.pinq{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pinq button{border:1.5px solid var(--ln2);background:#fff;border-radius:999px!important;padding:7px 12px;font-size:14px;font-weight:600;min-height:40px}
+.pinq button.on{background:#fffaeb;border-color:#f79009;color:#b54708}
+#pinTxt{width:100%;font-size:15px;padding:8px 10px;margin-bottom:8px}
 
 :root{--acc:#6a1b9a}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15)}
@@ -733,7 +737,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 67</footer>
+<footer>Developed by <b>NNB</b> · Version 68</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3331,8 +3335,20 @@ function pinRender(){
   b.innerHTML = P ? `<div class="pinbox"><b>📌 પેન્ડિંગ</b> · ${esc(P.at)}${P.note ? '<br>' + esc(P.note) : ''}<div class="pdb"><button class="out" data-pinedit="1">✏️ નોંધ બદલો</button><button class="save" data-pindone="${curId}">✔ કામ પૂરું</button></div></div>`
     : `<button class="pinbtn" data-pinadd="1">📌 પેન્ડિંગમાં રાખો (હજી કામ બાકી)</button>`;
 }
-function pinAsk(old){
-  const n = prompt('📌 પેન્ડિંગ — શું બાકી છે? (નોંધ, ખાલી પણ ચાલે)\nઉદા.: ખેડૂત સાથે વાત બાકી, બેગ ચકાસવાની', old || ''); return n;
+const PINQ = ['મેનેજરને લખાવવાનું બાકી', 'ખેડૂત સાથે વાત બાકી', 'બેગ ચકાસવાની બાકી', 'Cropin માં સુધારો બાકી'];
+function pinAsk(old, cb){
+  const bg = document.createElement('div'); bg.className = 'askbg';
+  const isNew = old == null, sel = new Set(isNew ? [PINQ[0]] : PINQ.filter(q => String(old).includes(q)));
+  let extra = isNew ? '' : PINQ.reduce((t, q) => t.replace(q, ''), String(old)).replace(/^[\s·,;]+|[\s·,;]+$/g, '').replace(/\s*·\s*·\s*/g, ' · ');
+  bg.innerHTML = `<div class="askbox"><h3>📌 પેન્ડિંગ — શું બાકી છે?</h3><div class="pinq">${PINQ.map(q => `<button data-q="${esc(q)}" class="${sel.has(q) ? 'on' : ''}">${sel.has(q) ? '✔ ' : ''}${esc(q)}</button>`).join('')}</div>
+    <div class="lab" style="margin-top:8px">બીજું કંઈ (વૈકલ્પિક)</div><textarea id="pinTxt" rows="2" placeholder="જેમ કે: 20 બેગ વધારે, કાલે ફોન કરવો">${esc(extra)}</textarea>
+    <button class="y" data-a="ok">📌 પેન્ડિંગમાં રાખો</button><button class="c" data-a="c">રદ કરો</button></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (q){ const v = q.dataset.q; sel.has(v) ? sel.delete(v) : sel.add(v); q.classList.toggle('on', sel.has(v)); q.textContent = (sel.has(v) ? '✔ ' : '') + v; return; }
+    const a = e.target.dataset.a; if (a === 'c' || e.target === bg){ bg.remove(); return; }
+    if (a === 'ok'){ const t = [...PINQ.filter(x => sel.has(x)), $('pinTxt').value.trim()].filter(Boolean).join(' · '); bg.remove(); cb(t); }
+  });
 }
 function pinList(){
   const ids = new Set(XPL.map(x => x.r.id)), R = getRecs(); let ch = false;
@@ -3348,9 +3364,9 @@ function renderPinDash(){
 }
 const pinText = () => '📌 પેન્ડિંગ ખેડૂત (' + PINL.length + ') — ' + today() + '\n\n' + PINL.map((x, i) => (i + 1) + '. ' + [x.r.code, x.r.name, x.r.vill, x.r.variety].filter(Boolean).join(' · ') + '\n   ' + x.p.at + (x.p.note ? ' — ' + x.p.note : '')).join('\n') + '\n\nDeveloped by NNB';
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-pinadd]')){ if (!curId) return; const n = pinAsk(''); if (n === null) return; const r = getRecs().find(x => x.id === curId);
-    PIN[curId] = {at:nowStr(), ts:Date.now(), note:n.trim(), code:r ? r.code : ''}; pinSave(); pinRender(); toast('📌 પેન્ડિંગમાં રાખ્યું — ડેશબોર્ડમાં દેખાશે'); return; }
-  if (e.target.closest('[data-pinedit]')){ const P = PIN[curId]; if (!P) return; const n = pinAsk(P.note); if (n === null) return; P.note = n.trim(); pinSave(); pinRender(); return; }
+  if (e.target.closest('[data-pinadd]')){ if (!curId) return; const id = curId; pinAsk(null, n => { const r = getRecs().find(x => x.id === id);
+    PIN[id] = {at:nowStr(), ts:Date.now(), note:n, code:r ? r.code : ''}; pinSave(); pinRender(); toast('📌 પેન્ડિંગમાં રાખ્યું — ડેશબોર્ડમાં દેખાશે'); }); return; }
+  if (e.target.closest('[data-pinedit]')){ const P = PIN[curId]; if (!P) return; pinAsk(P.note || '', n => { P.note = n; pinSave(); pinRender(); }); return; }
   const d = e.target.closest('[data-pindone]'); if (d){ const id = d.dataset.pindone; if (!PIN[id]) return; if (!confirm('✔ આ ખેડૂતનું કામ પૂરું થયું? પેન્ડિંગ યાદીમાંથી નીકળી જશે.')) return; delete PIN[id]; pinSave(); pinRender(); renderPinDash(); toast('✔ પેન્ડિંગમાંથી કાઢ્યું'); return; }
   if (e.target.id === 'pinCopy'){ if (!PINL.length) return toast('કોઈ પેન્ડિંગ નથી'); copyTxt(pinText(), PINL.length); }
   if (e.target.id === 'pinWa'){ if (!PINL.length) return toast('કોઈ પેન્ડિંગ નથી'); openWa(pinText()); }
