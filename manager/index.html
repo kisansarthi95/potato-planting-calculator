@@ -722,7 +722,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 64</footer>
+<footer>Developed by <b>NNB</b> · Version 65</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -1485,7 +1485,7 @@ function remarkOf(r){
     let c = String(b.oc || '').trim(); if (c && c.toUpperCase() === own) c = 'Self';
     if (c) codes.push(c + '(' + numS(b.v) + ')');
   }));
-  return [codes.join('+'), String(r.reason || '').trim()].filter(Boolean).join(' / ');
+  const note = String(r.reason || '').trim(); return note && codes.length ? note + '\n' + codes.join('+') : (note || codes.join('+'));
 }
 function buildExport(src){
   const R = (src || getRecs()).map(r => Object.assign({}, r, {_o:r.ord != null ? r.ord : (r.ts || 0) * 1000}));
@@ -1888,7 +1888,8 @@ function applyImport(){
       if (PR.length && (take || give)){
         let need = take; const T = [], G = [];
         PR.forEach(x => { if (take && (!give || need > 0)){ T.push(x); need -= x.v; } else G.push(x); });
-        const put = (t, tot, L) => { if (!tot) return; let s = 0; L.forEach(x => { mk(t, x.v, x.c); s += x.v; }); const rest = Math.round((tot - s) * 100) / 100; if (rest > 0) mk(t, rest, ''); };
+        const used = new Set(PR.map(x => x.c)), bare = codes.map(c => c.toUpperCase()).filter(c => !used.has(c)).filter((c, i, A) => A.indexOf(c) === i);
+        const put = (t, tot, L) => { if (!tot) return; let s = 0; L.forEach(x => { mk(t, x.v, x.c); s += x.v; }); const rest = Math.round((tot - s) * 100) / 100; if (rest > 0) mk(t, rest, bare.length === 1 ? bare.shift() : ''); };
         put('take', take, T); put('give', give, G);
       } else {
         if (take) mk('take', take, codes[0] || (self ? 'Self' : ''));
