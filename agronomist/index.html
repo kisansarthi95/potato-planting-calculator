@@ -472,6 +472,8 @@ footer b{color:#475467}
 .pl-dd{border:1px dashed #98a2b3;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px;color:#475467;background:#f9fafb}
 .vhits .vcode{font-style:normal;font-size:12px;font-weight:700;opacity:.8;margin-bottom:2px}
 .sHits .hit{width:100%;text-align:left}
+.addmore{width:100%;min-height:46px;margin:6px 0 4px;border:1.5px dashed var(--g)!important;background:#f6fef9!important;color:var(--g)!important;border-radius:12px!important;font-weight:700;font-size:15px}
+.adjsum{font-size:14px;color:#344054;text-align:right;margin:0 4px 10px}
 
 :root{--acc:#16803c}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(22,128,60,.15)}
@@ -706,7 +708,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(22,128,60,.15)
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 60</footer>
+<footer>Developed by <b>NNB</b> · Version 61</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -802,11 +804,11 @@ function renderBad(){
   $('adjTypes').innerHTML = TORD.map(k => { const on = badL.some(a => a.t === k); return `<button class="${k}${on ? ' on' : ''}" data-tt="${k}">${on ? '✔ ' : ''}${k === 'take' ? '➕' : '➖'} ${TSHORT[k]}</button>`; }).join('');
   badL.sort((a, b) => TORD.indexOf(a.t) - TORD.indexOf(b.t));
   $('badList').innerHTML = badL.map((p, i) => {
-    const last = ISGT(p.t) && !(badL[i + 1] && badL[i + 1].t === p.t);
+    const last = !p.au && !(badL[i + 1] && badL[i + 1].t === p.t), nT = badL.filter(x => x.t === p.t).length, kT = badL.filter(x => x.t === p.t).indexOf(p) + 1;
     return `
     <div class="adj ${p.t}${p.au ? ' auto' : ''}">
       ${p.au ? '<div class="autonote">🔁 આપોઆપ ઉમેરાયેલું — સામેના ખેડૂતના હિસાબ પરથી. બદલવું હોય તો ત્યાં બદલો.</div>' : ''}
-      <div class="ah">${ATY[p.t]}${ISGT(p.t) && badL.filter(x => x.t === p.t).length > 1 ? ' — ખેડૂત ' + (badL.filter(x => x.t === p.t).indexOf(p) + 1) : ''}</div>
+      <div class="ah">${ATY[p.t]}${nT > 1 ? (ISGT(p.t) ? ' — ખેડૂત ' : ' — લાઇન ') + kT : ''}</div>
       <div class="bagrow">
         <span class="bl">${p.t === 'take' ? '➕' : '➖'} બેગ *</span>
         <input inputmode="decimal" data-eid="${p.id}" data-f="v" value="${esc(p.v)}" placeholder="કેટલી બેગ?">
@@ -819,7 +821,7 @@ function renderBad(){
         <input class="sm" list="villList" data-eid="${p.id}" data-f="ov" value="${esc(p.ov)}" placeholder="ગામ">${gtVar(p)}` : ''}
       ${!ISGT(p.t) ? `<div class="lab">${p.t === 'bad' ? 'કારણ *' : 'કારણ (વૈકલ્પિક)'}</div>
       <input class="sm" data-eid="${p.id}" data-f="r" value="${esc(p.r)}" placeholder="${APH[p.t]}">` : ''}
-    </div>${last ? `<button class="addmore" data-addt="${p.t}">+ ${p.t === 'give' ? 'બીજા ખેડૂતને પણ આપી' : 'બીજા ખેડૂત પાસેથી પણ લીધી'}</button>` : ''}`;
+    </div>${last ? `<button class="addmore" data-addt="${p.t}">+ ${p.t === 'give' ? 'બીજા ખેડૂતને પણ આપી' : p.t === 'take' ? 'બીજા ખેડૂત પાસેથી પણ લીધી' : 'બીજી વખત ' + TSHORT[p.t] + ' ઉમેરો'}</button>${nT > 1 ? `<div class="adjsum">કુલ ${TSHORT[p.t]}: <b>${f(badL.filter(x => x.t === p.t).reduce((a, x) => a + (Number(x.v) || 0), 0))}</b> બેગ (${nT} લાઇન)</div>` : ''}` : ''}`;
   }).join('');
 }
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
