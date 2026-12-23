@@ -474,6 +474,9 @@ footer b{color:#475467}
 .sHits .hit{width:100%;text-align:left}
 .addmore{width:100%;min-height:46px;margin:6px 0 4px;border:1.5px dashed var(--g)!important;background:#f6fef9!important;color:var(--g)!important;border-radius:12px!important;font-weight:700;font-size:15px}
 .adjsum{font-size:14px;color:#344054;text-align:right;margin:0 4px 10px}
+.pinbtn{width:100%;min-height:44px;margin:8px 0 0;background:#fffaeb!important;border:1.5px dashed #f79009!important;color:#b54708!important;border-radius:12px!important;font-weight:700}
+.pinbox{margin-top:8px;background:#fffaeb;border:1.5px solid #fedf89;border-radius:12px;padding:10px 12px;color:#93370d;font-size:14.5px}
+.pdr.k-pin{border-left-color:#f79009}
 
 :root{--acc:#6a1b9a}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15)}
@@ -594,6 +597,13 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
       <div class="xl"><button class="up" id="ldCopy">📋 કૉપી</button><button class="dn" id="ldXl">📥 Excel</button><button class="dn" id="ldWa" style="grid-column:1/-1;background:#25d366;color:#fff;border:0">💬 WhatsApp માં મોકલો</button></div>
       <div id="ldList"></div>
       <div id="ldTask"></div>
+    </details>
+  </div>
+  <div class="card">
+    <details class="files" id="pinDBox" open><summary>📌 પેન્ડિંગ ખેડૂત (કામ બાકી)</summary>
+      <p class="hint" id="pinDSum" style="margin:4px 0 0"></p>
+      <div class="xl"><button class="up" id="pinCopy">📋 કૉપી</button><button class="dn" id="pinWa" style="background:#25d366;color:#fff;border:0">💬 WhatsApp</button></div>
+      <div id="pinDList"></div>
     </details>
   </div>
   <div class="card">
@@ -722,7 +732,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(106,27,154,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 65</footer>
+<footer>Developed by <b>NNB</b> · Version 66</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3189,6 +3199,7 @@ function detMap(){
 /* ડેશબોર્ડ → લેવડ-દેવડ: Cropin માં કરવાના સુધારા */
 function renderLdTask(){
   try{ renderPdel(); }catch(e){}
+  try{ renderPinDash(); }catch(e){}
   const box = $('ldTask'); if (!box) return; let L = [];
   try{ if (CMPD.sel.mis && CMPD.sel.fld) L = cmpAll().map(it => Object.assign({}, it, {tasks:(it.tasks || []).filter(t => t.gt)})).filter(it => it.tasks.length); }catch(e){}
   box._L = L;
@@ -3307,6 +3318,44 @@ setTimeout(() => {
   const clr = () => { if (curId) $('nameHits').innerHTML = ''; };
   document.addEventListener('click', e => { if (e.target.closest('#codeHits [data-hit]') || e.target.id === 'newBtn') setTimeout(() => { clr(); if (!curId) nameRun(); }, 50); });
 }, 0);
+
+/* ---------- v66: 📌 પેન્ડિંગમાં રાખો (હિસાબ સેવ કર્યા વગર) ---------- */
+const PINK = 'mg_batata_pin_v1';
+let PIN = (() => { try{ return JSON.parse(localStorage.getItem(PINK) || '{}') || {}; }catch(e){ return {}; } })();
+const pinSave = () => { try{ localStorage.setItem(PINK, JSON.stringify(PIN)); }catch(e){} };
+function pinRender(){
+  const t = $('editTag'); if (!t) return; let b = $('pinBar'); if (!b){ t.insertAdjacentHTML('afterend', '<div id="pinBar"></div>'); b = $('pinBar'); }
+  if (!curId){ b.innerHTML = ''; return; }
+  const P = PIN[curId];
+  b.innerHTML = P ? `<div class="pinbox"><b>📌 પેન્ડિંગ</b> · ${esc(P.at)}${P.note ? '<br>' + esc(P.note) : ''}<div class="pdb"><button class="out" data-pinedit="1">✏️ નોંધ બદલો</button><button class="save" data-pindone="${curId}">✔ કામ પૂરું</button></div></div>`
+    : `<button class="pinbtn" data-pinadd="1">📌 પેન્ડિંગમાં રાખો (હજી કામ બાકી)</button>`;
+}
+function pinAsk(old){
+  const n = prompt('📌 પેન્ડિંગ — શું બાકી છે? (નોંધ, ખાલી પણ ચાલે)\nઉદા.: ખેડૂત સાથે વાત બાકી, બેગ ચકાસવાની', old || ''); return n;
+}
+function pinList(){
+  const ids = new Set(XPL.map(x => x.r.id)), R = getRecs(); let ch = false;
+  Object.keys(PIN).forEach(id => { if (!R.some(r => r.id === id)){ delete PIN[id]; ch = true; } }); if (ch) pinSave();
+  return Object.keys(PIN).map(id => ({r:R.find(x => x.id === id), p:PIN[id]})).filter(x => x.r && ids.has(x.r.id)).sort((a, b) => (b.p.ts || 0) - (a.p.ts || 0));
+}
+let PINL = [];
+function renderPinDash(){
+  if (!$('pinDBox')) return; PINL = pinList();
+  $('pinDSum').textContent = PINL.length ? PINL.length + ' ખેડૂત પેન્ડિંગ' : 'કોઈ પેન્ડિંગ નથી';
+  $('pinDList').innerHTML = PINL.map(x => `<div class="pdr k-pin"><b>${esc(x.r.code || '')} · ${esc(x.r.name || '')}</b><br><small>${esc(x.r.vill || '')} · ${esc(x.r.variety || '')}${x.r.sub ? ' · ' + esc(x.r.sub) : ''}</small>
+    <div class="pdl">📌 ${esc(x.p.at)}${x.p.note ? ' — ' + esc(x.p.note) : ''}</div><div class="pdb"><button class="save" data-popen="${x.r.id}">👁 હિસાબ ખોલો</button><button class="out" data-pindone="${x.r.id}">✔ કામ પૂરું</button></div></div>`).join('') || '<p class="hint">હિસાબમાં ખેડૂત ખોલીને "📌 પેન્ડિંગમાં રાખો" દબાવો.</p>';
+}
+const pinText = () => '📌 પેન્ડિંગ ખેડૂત (' + PINL.length + ') — ' + today() + '\n\n' + PINL.map((x, i) => (i + 1) + '. ' + [x.r.code, x.r.name, x.r.vill, x.r.variety].filter(Boolean).join(' · ') + '\n   ' + x.p.at + (x.p.note ? ' — ' + x.p.note : '')).join('\n') + '\n\nDeveloped by NNB';
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-pinadd]')){ if (!curId) return; const n = pinAsk(''); if (n === null) return; const r = getRecs().find(x => x.id === curId);
+    PIN[curId] = {at:nowStr(), ts:Date.now(), note:n.trim(), code:r ? r.code : ''}; pinSave(); pinRender(); toast('📌 પેન્ડિંગમાં રાખ્યું — ડેશબોર્ડમાં દેખાશે'); return; }
+  if (e.target.closest('[data-pinedit]')){ const P = PIN[curId]; if (!P) return; const n = pinAsk(P.note); if (n === null) return; P.note = n.trim(); pinSave(); pinRender(); return; }
+  const d = e.target.closest('[data-pindone]'); if (d){ const id = d.dataset.pindone; if (!PIN[id]) return; if (!confirm('✔ આ ખેડૂતનું કામ પૂરું થયું? પેન્ડિંગ યાદીમાંથી નીકળી જશે.')) return; delete PIN[id]; pinSave(); pinRender(); renderPinDash(); toast('✔ પેન્ડિંગમાંથી કાઢ્યું'); return; }
+  if (e.target.id === 'pinCopy'){ if (!PINL.length) return toast('કોઈ પેન્ડિંગ નથી'); copyTxt(pinText(), PINL.length); }
+  if (e.target.id === 'pinWa'){ if (!PINL.length) return toast('કોઈ પેન્ડિંગ નથી'); openWa(pinText()); }
+});
+setState = (o => function(){ const r = o.apply(this, arguments); try{ pinRender(); }catch(_){} return r; })(setState);
+showEditTag = (o => function(){ const r = o.apply(this, arguments); try{ pinRender(); }catch(_){} return r; })(showEditTag);
 
 function putRecs(a){ try{ syncLinks(a); }catch(e){ console.error(e); } try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
