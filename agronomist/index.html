@@ -708,7 +708,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(22,128,60,.15)
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 61</footer>
+<footer>Developed by <b>NNB</b> · Version 62</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -1466,12 +1466,12 @@ function resOf(c){ return {tA:c.tA, tV:c.tV, pA:c.pA, pV:c.pV, gross:c.gross, ba
 
 function remarkOf(r){
   const own = String(r.code || '').trim().toUpperCase(), codes = [];
-  (r.bad || []).forEach(b => {
-    if (!ISGT(b.t) || !numS(b.v)) return;
+  ['take', 'give'].forEach(t => (r.bad || []).forEach(b => {
+    if (b.t !== t || !numS(b.v)) return;
     let c = String(b.oc || '').trim(); if (c && c.toUpperCase() === own) c = 'Self';
-    if (c && !codes.includes(c)) codes.push(c);
-  });
-  return [codes.join(', '), String(r.reason || '').trim()].filter(Boolean).join(' / ');
+    if (c) codes.push(c + '(' + numS(b.v) + ')');
+  }));
+  return [codes.join('+'), String(r.reason || '').trim()].filter(Boolean).join(' / ');
 }
 function buildExport(src){
   const R = (src || getRecs()).map(r => Object.assign({}, r, {_o:r.ord != null ? r.ord : (r.ts || 0) * 1000}));
@@ -1868,10 +1868,18 @@ function applyImport(){
       const mk = (t, v, c) => {
         const prev = oldAdj.find(a => a.t === t && (!c || String(a.oc || '').toUpperCase() === String(c).toUpperCase()));
         const w = c === 'Self' ? {name, vill} : (who[String(c || '').toUpperCase()] || {});
-        adjs.push({t, v:String(v), r:prev ? prev.r || '' : '', oc:c || (prev ? prev.oc : '') || '', on:(prev && prev.on) || w.name || '', ov:(prev && prev.ov) || w.vill || ''});
+        adjs.push(Object.assign({t, v:String(v), r:prev ? prev.r || '' : '', oc:c || (prev ? prev.oc : '') || '', on:(prev && prev.on) || w.name || '', ov:(prev && prev.ov) || w.vill || ''}, prev && prev.vv ? {vv:prev.vv} : {}, prev && prev.vc ? {vc:1} : {}, prev && prev.vm ? {vm:prev.vm} : {}));
       };
-      if (take) mk('take', take, codes[0] || (self ? 'Self' : ''));
-      if (give) mk('give', give, (take ? codes[1] : null) || codes[0] || (self ? 'Self' : ''));
+      const PR = [...remark.matchAll(/(FV[\w\/-]*\d[\w\/-]*|self)\s*\(\s*(\d+(?:\.\d+)?)\s*\)/gi)].map(m => ({c:/^self$/i.test(m[1]) ? 'Self' : m[1].toUpperCase(), v:Number(m[2])}));
+      if (PR.length && (take || give)){
+        let need = take; const T = [], G = [];
+        PR.forEach(x => { if (take && (!give || need > 0)){ T.push(x); need -= x.v; } else G.push(x); });
+        const put = (t, tot, L) => { if (!tot) return; let s = 0; L.forEach(x => { mk(t, x.v, x.c); s += x.v; }); const rest = Math.round((tot - s) * 100) / 100; if (rest > 0) mk(t, rest, ''); };
+        put('take', take, T); put('give', give, G);
+      } else {
+        if (take) mk('take', take, codes[0] || (self ? 'Self' : ''));
+        if (give) mk('give', give, (take ? codes[1] : null) || codes[0] || (self ? 'Self' : ''));
+      }
       [['bad', 'rot'], ['ret', 'ret'], ['dis', 'dis'], ['cul', 'cul']].forEach(([t, k]) => {
         const v = numS(g(r, C[k])); if (!v) return;
         const prev = oldAdj.find(a => a.t === t); adjs.push({t, v:String(v), r:prev ? prev.r || '' : '', oc:'', on:'', ov:''});
@@ -1881,7 +1889,7 @@ function applyImport(){
       oldAdj.forEach(a => { if (!has(kmap[a.t])) adjs.push(a); });
       st.bad = adjs;
       if (has('bags')){ const b = numS(g(r, C.bags)); st.bags = [b ? String(b) : '']; }
-      if (has('rem')){ let note = remark.replace(CODE_RE, '').replace(/\bself\b/ig, '').replace(/^[\s,\/;:-]+|[\s,\/;:-]+$/g, '').trim(); if (!take && !give && (codes.length || self)) note = remark; if (note) st.reason = note; }
+      if (has('rem')){ let note = remark.replace(/(FV[\w\/-]*\d[\w\/-]*|self)\s*\(\s*\d+(?:\.\d+)?\s*\)/gi, '').replace(/^[\s+,]+|[\s+,]+$/g, '').replace(CODE_RE, '').replace(/\bself\b/ig, '').replace(/^[\s,\/;:-]+|[\s,\/;:-]+$/g, '').trim(); if (!take && !give && (codes.length || self)) note = remark; if (note) st.reason = note; }
     } else if (has('rem') && gs(r, C.rem)) st.reason = gs(r, C.rem);
     // પ્લોટ
     let pv = plotIdx.map(i => numS(g(r, i))).filter(v => v > 0);
