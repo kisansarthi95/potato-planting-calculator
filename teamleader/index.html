@@ -477,6 +477,7 @@ footer b{color:#475467}
 .pinbtn{width:100%;min-height:44px;margin:8px 0 0;background:#fffaeb!important;border:1.5px dashed #f79009!important;color:#b54708!important;border-radius:12px!important;font-weight:700}
 .pinbox{margin-top:8px;background:#fffaeb;border:1.5px solid #fedf89;border-radius:12px;padding:10px 12px;color:#93370d;font-size:14.5px}
 .pdr.k-pin{border-left-color:#f79009}
+.pinb{display:block;width:fit-content;margin-top:4px;background:#fffaeb;border:1px solid #fedf89;color:#b54708;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:700;line-height:1.6}
 
 :root{--acc:#1565c0}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15)}
@@ -724,7 +725,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 66</footer>
+<footer>Developed by <b>NNB</b> · Version 67</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3314,7 +3315,7 @@ setTimeout(() => {
 /* ---------- v66: 📌 પેન્ડિંગમાં રાખો (હિસાબ સેવ કર્યા વગર) ---------- */
 const PINK = 'tl_batata_pin_v1';
 let PIN = (() => { try{ return JSON.parse(localStorage.getItem(PINK) || '{}') || {}; }catch(e){ return {}; } })();
-const pinSave = () => { try{ localStorage.setItem(PINK, JSON.stringify(PIN)); }catch(e){} };
+let pinSave = () => { try{ localStorage.setItem(PINK, JSON.stringify(PIN)); }catch(e){} };
 function pinRender(){
   const t = $('editTag'); if (!t) return; let b = $('pinBar'); if (!b){ t.insertAdjacentHTML('afterend', '<div id="pinBar"></div>'); b = $('pinBar'); }
   if (!curId){ b.innerHTML = ''; return; }
@@ -3348,6 +3349,21 @@ document.addEventListener('click', e => {
 });
 setState = (o => function(){ const r = o.apply(this, arguments); try{ pinRender(); }catch(_){} return r; })(setState);
 showEditTag = (o => function(){ const r = o.apply(this, arguments); try{ pinRender(); }catch(_){} return r; })(showEditTag);
+
+/* ---------- v67: 📌 પેન્ડિંગ લેબલ બધી યાદીમાં ---------- */
+const PINSEL = '[data-dopen],[data-open],[data-hit],[data-shit],[data-fedit]';
+function pinBadges(){
+  document.querySelectorAll('.pinb').forEach(b => { const h = b.closest(PINSEL); const id = h && (h.dataset.dopen || h.dataset.open || h.dataset.hit || h.dataset.shit || h.dataset.fedit); if (!id || !PIN[id]) b.remove(); });
+  document.querySelectorAll(PINSEL).forEach(el => {
+    if (el.closest('#pinDList') || el.querySelector('.pinb') || el.style.display === 'none') return;
+    const id = el.dataset.dopen || el.dataset.open || el.dataset.hit || el.dataset.shit || el.dataset.fedit; if (!id || !PIN[id]) return;
+    const host = el.querySelector('small') || el.querySelector('.s') || el;
+    host.insertAdjacentHTML('beforeend', '<span class="pinb" title="' + esc(PIN[id].note || '') + '">📌 કામ પેન્ડિંગ' + (PIN[id].note ? ': ' + esc(PIN[id].note.length > 40 ? PIN[id].note.slice(0, 40) + '…' : PIN[id].note) : '') + '</span>');
+  });
+}
+let pinT = 0;
+new MutationObserver(() => { if (pinT) return; pinT = requestAnimationFrame(() => { pinT = 0; try{ pinBadges(); }catch(e){} }); }).observe(document.body, {childList:true, subtree:true});
+pinSave = (o => function(){ o(); setTimeout(pinBadges, 0); })(pinSave);
 
 function putRecs(a){ try{ syncLinks(a); }catch(e){ console.error(e); } try{ localStorage.setItem(RKEY, JSON.stringify(a)); return true; }catch(e){ toast('ફોનમાં સેવ થઈ શક્યું નહીં'); return false; } }
 function getState(){
