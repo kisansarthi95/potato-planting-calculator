@@ -1,5 +1,5 @@
 // Germination field — ઑફલાઇન કેશ (Developed by NNB)
-const CACHE = 'germ-field-v2';
+const CACHE = 'germ-field-v3';
 const FILES = ['./', './index.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

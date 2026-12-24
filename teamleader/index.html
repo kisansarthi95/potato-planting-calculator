@@ -486,6 +486,18 @@ footer b{color:#475467}
 .gbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:#16803c;color:#fff!important;text-decoration:none;font-weight:700;font-size:15.5px;box-shadow:var(--sh)}
 .gbtn.adm{background:#fff;color:#16803c!important;border:1.5px solid #16803c}
 .gbtn.fv{background:#1570ef}
+.nm-bg{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:9999;display:flex;align-items:flex-start}
+.nm-bg[hidden]{display:none}
+.nm{background:#fff;width:min(86vw,340px);height:100%;padding:14px 12px;box-shadow:8px 0 24px rgba(16,24,40,.2);display:flex;flex-direction:column;gap:6px;overflow:auto}
+.nm-h{font-weight:800;font-size:18px;padding:4px 6px 10px;border-bottom:1px solid var(--ln);margin-bottom:4px}
+.nm-i{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:12px;text-decoration:none;color:var(--t);font-weight:700;font-size:15.5px;border:1px solid transparent}
+.nm-i:active{background:#f2f4f7}
+.nm-i.on{background:var(--accl,#ecfdf3);border-color:var(--acc);color:var(--acc)}
+.nm-e{font-size:20px;width:28px;text-align:center}
+.nm-e svg.ic{margin:0;width:22px;height:22px}
+.nm-c{margin-left:auto;font-size:12px;font-weight:700}
+.nm-sep{height:1px;background:var(--ln);margin:6px 0}
+.nm-x{margin-top:auto;min-height:44px;border:1px solid var(--ln2);background:#fff;border-radius:12px;font-weight:700}
 
 :root{--acc:#1565c0}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15)}
@@ -574,7 +586,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15
   <button class="out" id="farmBack" style="margin:0 0 10px">← પાછા</button>
   <div id="farmBody"></div>
 </div>
-<div id="dashView"><div class="card gcard"><h2>🌱 Field Visit / Germination</h2><p class="hint" style="margin:0 0 8px">ખેડૂતની વિગત આ હિસાબમાંથી આપોઆપ મળશે (ફક્ત વાંચવા). Germination માં લખેલું અહીંના હિસાબમાં નથી જતું.</p><div class="gbtns"><a class="gbtn fv" href="../fieldvisit/?r=tl">📷 Field Visit (GPS ફોટા)</a><a class="gbtn" href="../germination/field/?r=tl">🌱 Germination — Field Entry</a><a class="gbtn adm" href="../germination/admin/?r=tl">📊 Germination — Admin / Report</a></div></div>
+<div id="dashView">
   <div class="card">
     <h2>📊 ડેશબોર્ડ <small id="dashMeta" style="font-size:13px;color:var(--m);font-weight:400"></small></h2>
     <select id="dfFile" class="fsel" aria-label="કઈ ફાઇલ"></select>
@@ -733,7 +745,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 70</footer>
+<footer>Developed by <b>NNB</b> · Version 71</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>
@@ -3903,5 +3915,5 @@ if (location.protocol === 'https:' || location.hostname === 'localhost'){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
-</body>
+<div id="nnbMenu" class="nm-bg" hidden><div class="nm"><div class="nm-h">મેનુ</div><a class="nm-i on" href="./"><span class="nm-e">🧮</span>બટાકા વાવેતર હિસાબ<b class="nm-c">✔ અહીં છો</b></a><a class="nm-i" href="../fieldvisit/?r=tl"><span class="nm-e">📷</span>Field Visit (GPS ફોટા)</a><a class="nm-i" href="../germination/field/?r=tl"><span class="nm-e">🌱</span>Germination — Field Entry</a><a class="nm-i" href="../germination/admin/?r=tl"><span class="nm-e">📊</span>Germination — Admin / Report</a><div class="nm-sep"></div><a class="nm-i" href="../"><span class="nm-e">🏠</span>મુખ્ય પેજ (Role બદલો)</a><button class="nm-x" type="button">બંધ કરો</button></div></div><script>(function(){var m=document.getElementById('nnbMenu'),h=document.getElementById('homeBtn');if(!m||!h)return;h.setAttribute('aria-label','મેનુ');h.innerHTML='☰';h.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();m.hidden=false;},true);m.addEventListener('click',function(e){if(e.target===m||e.target.closest('.nm-x')||e.target.closest('.nm-i.on')){e.preventDefault();m.hidden=true;}});})();</script></body>
 </html>
