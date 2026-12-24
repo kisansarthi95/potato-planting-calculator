@@ -87,6 +87,9 @@ footer b{color:var(--g2)}
 }
 .addbox{margin-top:6px;padding:8px;border:2px solid var(--g);border-radius:10px;background:var(--gl)}
 .addbox input{margin-bottom:0}
+.pctc .pl{font-size:17px;padding:8px 10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pctc .pl b{font-size:19px}.pctc .pl.g{background:#ecfdf3;color:#067647}.pctc .pl.r{background:#fef3f2;color:#b42318}.pctc .pl.o{background:#f2f4f7;color:#344054}
+details.fulld>summary{font-weight:700;cursor:pointer;padding:4px 0}details.fulld .card{box-shadow:none;border:1px solid #eee;margin:8px 0}
 </style>
 </head>
 <body>
@@ -516,6 +519,8 @@ function viewReport(id){
     <div id="viewPhBtns"></div>` : `<div class="banner" style="margin-top:10px">📝 આ રિપોર્ટ હજુ Save થયો નથી. Edit માં જઈને <b>💾 Save Report</b> દબાવો — પછી જ મોકલી શકાશે.</div>`}
     <button class="btn-o wide" data-act="editReport">✏️ Edit (બદલો / Sample ઉમેરો)</button>
   </div>
+  ${pctCard(r)}
+  <details class="card fulld"><summary>📄 ભરેલી બધી વિગત જુઓ</summary>
   <div class="card"><h2>રિપોર્ટ વિગત</h2>${kv([['Complaint No.', r.complaintNo ? (r.prefix || '') + r.complaintNo : ''], ['Report Date', dmy(r.date)],
     ['Vendor Name', r.vendor], ['Territory', r.territory], ['TI Name', r.tiName], ['Team Leader', r.teamLeader],
     ['Vendor Employee', r.vendorEmp], ['Company Employee', r.companyEmp]])}</div>
@@ -530,6 +535,7 @@ function viewReport(id){
       ${rows}
     </table></div></div>
   ${r.remarks ? `<div class="card"><h2>Remarks</h2><p style="margin:0">${esc(r.remarks)}</p></div>` : ''}
+  </details>
   <button class="btn wide" data-act="editReport">✏️ Edit (બદલો / Sample ઉમેરો)</button>`;
   show('view');
   PREP = {rid:null, p:null};
@@ -666,7 +672,7 @@ function updateReportCalc(){
     });
     const el = $('sc_' + s.id); if (!el) return;
     el.innerHTML = c.empty ? '<span class="muted">Piece ની સંખ્યા લખો</span>' :
-      `<b>Total Piece = ${fmtN(c.total)}</b>` +
+      `<b>Total Piece = ${fmtN(c.total)}</b>` + (c.total > 0 ? (p => ` · 🌱 Good <b>${fp(p[0])}%</b> · Rot ${fp(p[1])}% · NS ${fp(p[2])}% · Blind ${fp(p[3])}%`)(pct4([c.good, c.rot, c.ns, c.blind], c.total)) : '') +
       c.errs.map(e => `<div class="warn">⚠ ${esc(e)}</div>`).join('');
   });
 }
@@ -674,6 +680,27 @@ function touch(){ const r = DB.reports[cur.reportId]; if (r){ r.updated = Date.n
 
 /* ================= SHARE TEXT ================= */
 let PHCOUNT = {};
+function pct4(vals, total){
+  if (!(total > 0)) return null;
+  const scale = 10000, raw = vals.map(v => v / total * scale), fl = raw.map(Math.floor);
+  let rest = scale - fl.reduce((a, b) => a + b, 0);
+  raw.map((x, i) => [x - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(o => { if (rest > 0){ fl[o[1]]++; rest--; } });
+  return fl.map(x => x / 100);
+}
+function repPct(r){
+  const T = {good:0, rot:0, ns:0, blind:0, n:0};
+  r.samples.forEach(s => { const c = sampleCalc(s); if (c.empty) return; T.good += c.good; T.rot += c.rot; T.ns += c.ns; T.blind += c.blind; T.n++; });
+  T.total = T.good + T.rot + T.ns + T.blind; T.pct = pct4([T.good, T.rot, T.ns, T.blind], T.total); return T;
+}
+const fp = x => (Math.round(x * 100) / 100).toFixed(2);
+function pctCard(r){
+  const T = repPct(r), p = T.pct;
+  if (!p) return '<div class="card pctc"><h2>📊 ટકાવારી</h2><p class="muted">Sample માં Piece ની સંખ્યા લખો — ટકા આપોઆપ નીકળશે.</p></div>';
+  return `<div class="card pctc"><h2>📊 ટકાવારી (${T.n} Sample · કુલ ${fmtN(T.total)} Piece)</h2>
+    <div class="pl g">🌱 Germination (Good) <b>${fp(p[0])}%</b></div>
+    <div class="pl r">🟤 Rottage <b>${fp(p[1])}%</b></div>
+    <div class="pl o">⚪ Not Sprout <b>${fp(p[2])}%</b> · Blind <b>${fp(p[3])}%</b></div></div>`;
+}
 function waText(r){
   const f = DB.farmers[r.farmerCode] || {};
   const L = [];
