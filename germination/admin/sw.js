@@ -1,5 +1,5 @@
 // Germination admin — ઑફલાઇન કેશ (Developed by NNB)
-const CACHE = 'germ-admin-v3';
+const CACHE = 'germ-admin-v4';
 const FILES = ['./', './index.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

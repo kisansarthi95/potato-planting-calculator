@@ -1,5 +1,5 @@
 // Field Visit — ઑફલાઇન કેશ (Developed by NNB)
-const CACHE = 'fieldvisit-v2';
+const CACHE = 'fieldvisit-v3';
 const FILES = ['./', './index.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

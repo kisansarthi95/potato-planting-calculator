@@ -1342,18 +1342,30 @@ show('home');
   function dmy(s){ var m = String(s).match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function find(q){ q = ck(q); if (q.replace(/\D/g, '').length < 4) return []; var R = recs(); var ex = R.filter(function(r){ return ck(r.code) === q; }); if (ex.length) return ex; return R.filter(function(r){ return ck(r.code).split('/')[0] === q.split('/')[0]; }); }
   function $(id){ return document.getElementById(id); }
-  function fill(r){
-    var set = function(id, v){ var e = $(id); if (e && v && !String(e.value || '').trim()) e.value = v; };
+  function fill(r, force){
+    var set = function(id, v){ var e = $(id); if (e && v && (force || !String(e.value || '').trim())) e.value = v; };
+    if (force) set('f_code', String(r.code || '').replace(/^FV/i, ''));
     set('f_name', r.name);
-    var sel = function(id, v){ var e = $(id); if (!e || !v || e.value) return; var o = [].slice.call(e.options).find(function(x){ return x.value.toUpperCase().replace(/\s+/g, '') === String(v).toUpperCase().replace(/\s+/g, ''); });
+    var sel = function(id, v){ var e = $(id); if (!e || !v || (e.value && !force)) return; var o = [].slice.call(e.options).find(function(x){ return x.value.toUpperCase().replace(/\s+/g, '') === String(v).toUpperCase().replace(/\s+/g, ''); });
       if (!o){ o = document.createElement('option'); o.value = v; o.textContent = v; var add = [].slice.call(e.options).find(function(x){ return x.value === '__add'; }); e.insertBefore(o, add || null); } e.value = o.value; e.dispatchEvent(new Event('change', {bubbles:true})); };
     sel('f_village', r.vill); sel('f_variety', r.variety);
     var b = bags(r); if (b) set('f_totalBags', String(b)); ['f_name','f_totalBags','f_sowingDate','f_plantDate','f_plots','f_mobile'].forEach(function(i){ var e = $(i); if (e) e.dispatchEvent(new Event('input', {bubbles:true})); });
     var s = sow(r); if (s){ set('f_sowingDate', s); set('f_plantDate', s); if ($('f_cuttingDate') && $('f_sowingDate')) $('f_cuttingDate').max = $('f_sowingDate').value; }
-    var np = (r.plots || []).filter(function(p){ return p && p.s !== 'rem'; }).length; if (np && $('f_plots') && (!$('f_plots').value || $('f_plots').value === '1')) $('f_plots').value = String(np);
+    var np = (r.plots || []).filter(function(p){ return p && p.s !== 'rem'; }).length; if (np && $('f_plots') && (force || !$('f_plots').value || $('f_plots').value === '1')) $('f_plots').value = String(np);
     set('f_mobile', String(r.mobile || '').replace(/\D/g, '').slice(-10));
-    var n = $('bkNote'); if (n) n.innerHTML = '✓ બટાકા હિસાબમાંથી ભર્યું: ' + es(r.code) + ' · ' + es(r.name || '') + ' — ખાલી ખાનાં જ ભર્યાં, તપાસીને સેવ કરો';
+    ['bkName','bkVill'].forEach(function(i){ if (force && $(i)) $(i).innerHTML = ''; }); var n = $('bkNote') || $('bkMsg'); if (n) n.innerHTML = '✓ બટાકા હિસાબમાંથી ભર્યું: ' + es(r.code) + ' · ' + es(r.name || '') + ' — ખાલી ખાનાં જ ભર્યાં, તપાસીને સેવ કરો';
   }
+  function nz(x){ return String(x || '').toLowerCase().replace(/[^a-z0-9\u0A80-\u0AFF]/g, ''); }
+  function card(r, i, tag){ var s2 = sow(r); return '<button type="button" class="bkh" data-' + tag + '="' + i + '"><b>' + es(r.code) + ' · ' + es(r.name || '') + '</b><small>' + es(r.vill || '') + ' · ' + es(r.variety || '') + ' · ' + bags(r) + ' બેગ' + (s2 ? ' · વાવેતર ' + dmy(s2) : '') + '</small></button>'; }
+  function list(box, L, head, tag){ box._L = L; box.innerHTML = L.length ? '<div class="bkn">' + head + '</div><div class="bkl">' + L.slice(0, 150).map(function(r, i){ return card(r, i, tag); }).join('') + '</div>' + (L.length > 150 ? '<div class="bkn">…બીજા ' + (L.length - 150) + '</div>' : '') : ''; }
+  function sortN(L){ return L.sort(function(a, b){ return String(a.name || '').localeCompare(String(b.name || '')) || String(a.code || '').localeCompare(String(b.code || '')); }); }
+  function nameRun(){ var b = $('bkName'), q = nz($('f_name') && $('f_name').value); if (!b) return; if (q.length < 2 || ($('f_code') && $('f_code').readOnly)){ b.innerHTML = ''; return; }
+    var L = sortN(recs().filter(function(r){ return nz(r.name).indexOf(q) >= 0; })); list(b, L, L.length ? '🔍 નામથી ' + L.length + ' રેકોર્ડ મળ્યા — દબાવો એટલે બધું ભરાશે:' : 'બટાકા હિસાબમાં આ નામ નથી', 'bkn2'); }
+  function villRun(){ var b = $('bkVill'), e = $('f_village'); if (!b || !e) return; var v = nz(e.value); if (!v || e.value === '__add' || ($('f_code') && $('f_code').readOnly)){ b.innerHTML = ''; return; }
+    var L = sortN(recs().filter(function(r){ return nz(r.vill) === v; })); list(b, L, L.length ? '📍 ' + es(e.value) + ' ગામના ' + L.length + ' રેકોર્ડ — ખેડૂત પસંદ કરો:' : 'બટાકા હિસાબમાં આ ગામના ખેડૂત નથી', 'bkv'); if (L.length) b.scrollIntoView({block:'nearest'}); }
+  function addOpts(){ [['f_village', 'vill'], ['f_variety', 'variety']].forEach(function(x){ var e = $(x[0]); if (!e) return; var have = {}; [].slice.call(e.options).forEach(function(o){ have[nz(o.value)] = 1; });
+      var add = [].slice.call(e.options).find(function(o){ return o.value === '__add'; }), seen = {};
+      recs().map(function(r){ return String(r[x[1]] || '').trim(); }).filter(Boolean).sort().forEach(function(v){ var k = nz(v); if (have[k] || seen[k]) return; seen[k] = 1; var o = document.createElement('option'); o.value = v; o.textContent = v; e.insertBefore(o, add || null); }); }); }
   function show(){
     var c = $('f_code'), box = $('bkHits'); if (!c || !box) return;
     if (c.readOnly){ box.innerHTML = ''; return; }
@@ -1364,7 +1376,7 @@ show('home');
   }
   function init(){
     var css = document.createElement('style');
-    css.textContent = '#bkTop{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#ecfdf3;border-bottom:1px solid #abefc6;padding:6px 12px;font:600 13.5px system-ui,sans-serif;color:#067647}.bkn{font-size:13px;color:#475467;margin:6px 0 4px}.bkn.ok{color:#067647;font-weight:600}.bkh{display:block;width:100%;text-align:left;background:#f6fef9;border:1.5px solid #abefc6;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;color:#101828}.bkh small{display:block;color:#475467;font-weight:500;margin-top:2px}';
+    css.textContent = '#bkTop{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#ecfdf3;border-bottom:1px solid #abefc6;padding:6px 12px;font:600 13.5px system-ui,sans-serif;color:#067647}.bkn{font-size:13px;color:#475467;margin:6px 0 4px}.bkn.ok{color:#067647;font-weight:600}.bkh{display:block;width:100%;text-align:left;background:#f6fef9;border:1.5px solid #abefc6;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;color:#101828}._x{}.bkl{max-height:300px;overflow:auto;border:1px solid #e4e7ec;border-radius:10px;padding:2px 6px}.bkh small{display:block;color:#475467;font-weight:500;margin-top:2px}';
     document.head.appendChild(css);
     var n = recs().length, app = APP[ROLE], base = location.pathname.replace(/(germination\/(field|admin)|fieldvisit)\/.*$/, ''), rq = ROLE ? '?r=' + ROLE : '';
     var here = /fieldvisit\//.test(location.pathname) ? 'fv' : /germination\/admin\//.test(location.pathname) ? 'ga' : 'gf';
@@ -1376,9 +1388,16 @@ show('home');
       '<div class="nm-sep"></div><a class="nm-i" href="' + base + '"><span class="nm-e">🏠</span>મુખ્ય પેજ (Role બદલો)</a><button class="nm-x" type="button">બંધ કરો</button></div></div>');
     $('bkMenuBtn').addEventListener('click', function(){ $('bkMenu').hidden = false; });
     $('bkMenu').addEventListener('click', function(e){ var t = e.target; if (t === $('bkMenu') || t.closest('.nm-x') || t.closest('.nm-i.on')){ e.preventDefault(); $('bkMenu').hidden = true; } });
-    var c = $('f_code'); if (c){ c.insertAdjacentHTML('afterend', '<div id="bkHits"></div>'); c.addEventListener('input', show); }
-    document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-bk]'); if (!b) return; var L = $('bkHits')._L || []; var r = L[+b.dataset.bk]; if (r) fill(r); });
-    document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('[data-act]'); if (a && /newFarmer|editFarmer/.test(a.dataset.act)) setTimeout(show, 50); });
+    var c = $('f_code'); if (c){ c.insertAdjacentHTML('afterend', '<div id="bkHits"></div>'); ['input','keyup','change'].forEach(function(ev){ c.addEventListener(ev, show); }); }
+    var fn = $('f_name'); if (fn){ fn.insertAdjacentHTML('afterend', '<div id="bkMsg" class="bkn ok"></div><div id="bkName"></div>'); ['input','keyup'].forEach(function(ev){ fn.addEventListener(ev, nameRun); }); }
+    var fvl = $('f_village'); if (fvl){ var cell = fvl.parentNode, g = cell && cell.parentNode; var host = (g && getComputedStyle(g).display === 'grid') ? cell : fvl; host.insertAdjacentHTML('afterend', '<div id="bkVill" style="grid-column:1/-1"></div>'); fvl.addEventListener('change', villRun); }
+    var hb = $('bkHits'); if (hb && c){ var cc = c.parentNode, gg = cc && cc.parentNode; if (gg && getComputedStyle(gg).display === 'grid'){ cc.insertAdjacentElement('afterend', hb); hb.style.gridColumn = '1/-1'; } }
+    document.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('[data-bk],[data-bkn2],[data-bkv]'); if (!t) return;
+      if (t.dataset.bk != null){ var r = ($('bkHits')._L || [])[+t.dataset.bk]; if (r) fill(r, true); }
+      else if (t.dataset.bkn2 != null){ var r2 = ($('bkName')._L || [])[+t.dataset.bkn2]; if (r2) fill(r2, true); }
+      else { var r3 = ($('bkVill')._L || [])[+t.dataset.bkv]; if (r3) fill(r3, true); }
+      var m = $('bkMsg'); if (m) m.scrollIntoView({block:'nearest'}); });
+    document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('[data-act]'); if (a && /newFarmer|editFarmer/.test(a.dataset.act)) setTimeout(function(){ var m = $('bkMsg'); if (m) m.innerHTML = ''; addOpts(); show(); nameRun(); villRun(); }, 60); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
