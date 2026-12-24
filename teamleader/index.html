@@ -485,6 +485,7 @@ footer b{color:#475467}
 .gbtns{display:grid;gap:8px}
 .gbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:#16803c;color:#fff!important;text-decoration:none;font-weight:700;font-size:15.5px;box-shadow:var(--sh)}
 .gbtn.adm{background:#fff;color:#16803c!important;border:1.5px solid #16803c}
+.gbtn.fv{background:#1570ef}
 
 :root{--acc:#1565c0}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15)}
@@ -573,7 +574,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15
   <button class="out" id="farmBack" style="margin:0 0 10px">← પાછા</button>
   <div id="farmBody"></div>
 </div>
-<div id="dashView"><div class="card gcard"><h2>🌱 Germination રિપોર્ટ</h2><p class="hint" style="margin:0 0 8px">ખેડૂતની વિગત આ હિસાબમાંથી આપોઆપ મળશે (ફક્ત વાંચવા). Germination માં લખેલું અહીંના હિસાબમાં નથી જતું.</p><div class="gbtns"><a class="gbtn" href="../germination/field/?r=tl">🌱 Germination — Field Entry</a><a class="gbtn adm" href="../germination/admin/?r=tl">📊 Germination — Admin / Report</a></div></div>
+<div id="dashView"><div class="card gcard"><h2>🌱 Field Visit / Germination</h2><p class="hint" style="margin:0 0 8px">ખેડૂતની વિગત આ હિસાબમાંથી આપોઆપ મળશે (ફક્ત વાંચવા). Germination માં લખેલું અહીંના હિસાબમાં નથી જતું.</p><div class="gbtns"><a class="gbtn fv" href="../fieldvisit/?r=tl">📷 Field Visit (GPS ફોટા)</a><a class="gbtn" href="../germination/field/?r=tl">🌱 Germination — Field Entry</a><a class="gbtn adm" href="../germination/admin/?r=tl">📊 Germination — Admin / Report</a></div></div>
   <div class="card">
     <h2>📊 ડેશબોર્ડ <small id="dashMeta" style="font-size:13px;color:var(--m);font-weight:400"></small></h2>
     <select id="dfFile" class="fsel" aria-label="કઈ ફાઇલ"></select>
@@ -732,7 +733,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(21,101,192,.15
 </div>
 </div>
 </main>
-<footer>Developed by <b>NNB</b> · Version 69</footer>
+<footer>Developed by <b>NNB</b> · Version 70</footer>
 <div id="mapView">
   <div class="mh">📥 Excel કૉલમ મેચ કરો<small id="mapTitle"></small></div>
   <div style="padding:10px"><div class="card" id="mapBody"></div></div>

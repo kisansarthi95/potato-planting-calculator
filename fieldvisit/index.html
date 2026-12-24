@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Visit Camera</title>
+<style>
+:root{--g:#1b7a3a;--g2:#145c2c;--gl:#e8f5ec;--gb:#cfe8d7;--r:#c62828;--rl:#fdecea;--t:#1d2b22;--m:#55665b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Gujarati","Nirmala UI","Shruti",system-ui,sans-serif;background:#f3f9f5;color:var(--t);font-size:17px;line-height:1.45}
+header{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;display:flex;align-items:center;gap:5px;padding:9px}
+header h1{font-size:17px;margin:0;flex:1;line-height:1.2}
+header button{background:#ffffff22;color:#fff;border:1px solid #ffffff66;padding:6px 8px;font-size:18px;min-height:40px;min-width:42px}
+main{max-width:720px;margin:0 auto;padding:10px 10px 20px}
+.card{background:#fff;border:1px solid var(--gb);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 10px;color:var(--g2)}
+h3{font-size:16px;margin:14px 0 8px;color:var(--g2)}
+label{display:block;font-size:14px;color:var(--m);margin:0 0 3px}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:1.5px solid #b5d4bf;border-radius:8px;background:#fff;color:var(--t);min-height:48px}
+textarea{min-height:110px}
+input.bad,select.bad{border-color:var(--r);background:var(--rl)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+button,a.btnlink{font:inherit;border:0;border-radius:8px;padding:10px 14px;min-height:46px;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn{background:var(--g);color:#fff;font-weight:700}
+.btn-o{background:#fff;color:var(--g);border:1.5px solid var(--g);font-weight:700}
+.btn-r{background:#fff;color:var(--r);border:1.5px solid var(--r);font-weight:700}
+.btn-wa{background:#25d366;color:#fff;font-weight:800}
+.wide{width:100%;font-size:18px;min-height:54px;margin-top:8px}
+.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.cam{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;margin-top:8px;border-radius:10px;background:var(--g);color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+.cam.alt{background:#fff;color:var(--g);border:2px dashed var(--g);font-size:16px;min-height:48px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.res{border:1.5px solid var(--gb);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fbfefc;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.res b{color:var(--g2)}
+.res .sub{font-size:14px;color:var(--m)}
+.res .dist{font-weight:800;color:var(--g2);white-space:nowrap}
+.res.near{border-color:var(--g);background:var(--gl)}
+.here{background:var(--g);color:#fff;border-radius:12px;padding:12px;margin-bottom:12px;cursor:pointer}
+.here b{font-size:19px}
+.ptab{width:100%;border-collapse:collapse;font-size:16px}
+.ptab td{padding:6px 4px;border-bottom:1px dashed var(--gb);vertical-align:top}
+.ptab td:first-child{color:var(--m);width:40%}
+.ptab td:last-child{font-weight:700}
+.plot{border:1.5px solid var(--gb);border-radius:10px;padding:8px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.plot.ok{border-color:var(--g);background:#fbfefc}
+.plot.no{border-color:#e7b9b9;background:#fffafa}
+.plot.cur{outline:3px solid #25d366}
+.plot .t{font-weight:800}
+.plot .s{font-size:13px;color:var(--m)}
+.days{display:inline-block;background:var(--g);color:#fff;border-radius:20px;padding:2px 12px;font-weight:800}
+.loc{font-size:14px;color:var(--m);display:flex;gap:8px;align-items:center;justify-content:space-between}
+.banner{background:#fff3cd;color:#6b4e00;border:1px solid #e8c96a;border-radius:10px;padding:10px;margin-bottom:12px;font-size:15px}
+.banner.red{background:var(--rl);color:var(--r);border-color:#e7b9b9}
+.banner.ok{background:var(--gl);color:var(--g2);border-color:var(--gb)}
+.prev img{width:100%;border-radius:8px;margin-bottom:8px;border:1px solid #ccc;display:block}
+.vis{border-bottom:1px dashed var(--gb);padding:6px 0;font-size:15px}
+.muted{color:var(--m);font-size:14px}
+.hidden{display:none!important}
+.addbox{margin-top:6px;padding:8px;border:2px solid var(--g);border-radius:10px;background:var(--gl)}
+table.mini{width:100%;border-collapse:collapse;font-size:13px}
+table.mini th,table.mini td{border:1px solid #ccc;padding:4px}
+table.mini th{background:var(--gl)}
+footer{text-align:center;padding:16px 10px 30px;color:var(--m);font-size:14px}
+footer b{color:var(--g2)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:24px;font-size:15px;z-index:50;display:none;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>ફિલ્ડ વિઝિટ કેમેરા<br><small style="font-size:12px;font-weight:400">Field Visit Camera</small></h1>
+  <button data-act="home" aria-label="હોમ">🏠</button>
+  <button data-act="farmers" aria-label="ખેડૂત">👨‍🌾</button>
+  <button data-act="report" aria-label="રિપોર્ટ / Excel">📊</button>
+  <button data-act="data" aria-label="ડેટા">💾</button>
+</header>
+<main>
+<div id="storeWarn" class="banner red hidden"></div>
+
+<!-- HOME -->
+<section id="s-home">
+  <div class="card"><div class="loc"><span id="locTxt">📍 Location શોધાય છે…</span><button class="btn-o sm" data-act="refreshLoc">🔄</button></div></div>
+  <div id="hereBox"></div>
+  <div class="card">
+    <h2>📍 નજીકના પ્લોટ</h2>
+    <div id="nearList" class="muted">Location મળે એટલે નજીકના ખેડૂત/પ્લોટ અહીં દેખાશે.</div>
+  </div>
+  <div class="card">
+    <h2>🔍 ખેડૂત શોધો</h2>
+    <input id="q" placeholder="નામ / ગામ / કોડ / મોબાઇલ" autocomplete="off">
+    <div id="qList" style="margin-top:8px"></div>
+    <button class="btn-o wide" data-act="newFarmer">+ નવો ખેડૂત ઉમેરો</button>
+  </div>
+  <div class="card">
+    <h2>📷 પહેલાં ફોટો, પછી ખેડૂત</h2>
+    <p class="muted" style="margin-top:-6px">ફોનનું GPS ન મળે ત્યારે: ફોટો પાડો, ફોટાના Location પરથી નજીકના ખેડૂત બતાવશે.</p>
+    <label class="cam alt">📷 ફોટો પાડો<input type="file" accept="image/*" capture="environment" data-cam="free" hidden></label>
+  </div>
+</section>
+
+<!-- FARMER DETAIL -->
+<section id="s-detail" class="hidden"></section>
+
+<!-- VISIT -->
+<section id="s-visit" class="hidden">
+  <div id="visitPick"></div>
+  <div class="card" id="visitCard"></div>
+</section>
+
+<!-- FARMERS LIST -->
+<section id="s-farmers" class="hidden">
+  <div class="card">
+    <h2>બધા ખેડૂત <span class="muted" id="fCount"></span></h2>
+    <input id="fq" placeholder="નામ / ગામ / કોડ / મોબાઇલ" autocomplete="off">
+    <div id="fList" style="margin-top:8px"></div>
+    <button class="btn wide" data-act="newFarmer">+ નવો ખેડૂત ઉમેરો</button>
+    <button class="btn-o wide" data-act="data">📤 ઘણા ખેડૂત એક સાથે (Bulk Upload)</button>
+  </div>
+</section>
+
+<!-- FARMER FORM -->
+<section id="s-fform" class="hidden">
+  <div class="card">
+    <h2 id="fTitle">નવો ખેડૂત</h2>
+    <div class="grid">
+      <div class="full"><label>ખેડૂતનું નામ *</label><input id="f_name"></div>
+      <div><label>ગામ *</label><select id="f_village" data-list="village"></select></div>
+      <div><label>વેરાઈટી *</label><select id="f_variety" data-list="variety"></select></div>
+      <div><label>વાવેતર તારીખ *</label><input id="f_plantDate" type="date"></div>
+      <div><label>કુલ પ્લોટ *</label><input id="f_plots" type="number" min="1" max="200" inputmode="numeric"></div>
+      <div><label>Farmer Code</label><input id="f_code" inputmode="numeric"></div>
+      <div><label>મોબાઇલ</label><input id="f_mobile" inputmode="tel"></div>
+    </div>
+    <p class="muted">દરેક પ્લોટનું Location ખેડૂતની વિગતમાં, તે પ્લોટ પર ઊભા રહીને એક વાર સેવ કરવાનું છે.</p>
+    <div id="fMsg"></div>
+    <div class="row2"><button class="btn-o" data-act="cancelFarmer">રદ કરો</button><button class="btn" data-act="saveFarmer">💾 Save</button></div>
+    <button class="btn-r wide hidden" id="delFarmerBtn" data-act="delFarmer">🗑️ ખેડૂત ડિલીટ કરો</button>
+  </div>
+</section>
+
+<!-- REPORT / EXCEL -->
+<section id="s-report" class="hidden">
+  <div class="card">
+    <h2>📊 વિઝિટ રિપોર્ટ (Excel)</h2>
+    <label>કઈ વિઝિટ?</label>
+    <select id="exRange">
+      <option value="today">આજની</option>
+      <option value="yesterday">ગઈકાલની</option>
+      <option value="week">છેલ્લા 7 દિવસ</option>
+      <option value="month">આ મહિનો</option>
+      <option value="all">બધી</option>
+      <option value="custom">તારીખથી – તારીખ સુધી</option>
+    </select>
+    <div class="grid hidden" id="exCustom" style="margin-top:8px">
+      <div><label>તારીખથી</label><input type="date" id="exFrom"></div>
+      <div><label>તારીખ સુધી</label><input type="date" id="exTo"></div>
+    </div>
+    <div id="exSummary" style="margin-top:10px"></div>
+    <button class="btn-wa wide" data-act="shareExcel">WhatsApp પર મોકલો (Excel + સારાંશ)</button>
+    <div class="row2"><button class="btn-o" data-act="dlExcel">📥 Excel Download</button><button class="btn-o" data-act="copySummary">📋 સારાંશ Copy</button></div>
+    <p class="muted">Excel માં 3 શીટ: Summary, Visits (દરેક વિઝિટ), Farmers (બધા ખેડૂત અને પ્લોટ).</p>
+  </div>
+</section>
+
+<!-- DATA -->
+<section id="s-data" class="hidden">
+  <div class="card">
+    <h2>📤 ઘણા ખેડૂત એક સાથે (Bulk Upload)</h2>
+    <p class="muted" style="margin-top:-6px">Excel (.xlsx) કે CSV ફાઇલ. કૉલમ: <b>Farmer Name, Village</b>, Farmer Code, Mobile, Total Plots, Variety, Planting Date. પહેલેથી હોય તે ખેડૂત (Code કે નામ+ગામથી) અપડેટ થાય — દા.ત. ફક્ત કુલ પ્લોટ બદલવા.</p>
+    <button class="btn-o wide" data-act="tplDl">📄 નમૂનાની Excel (Template) Download</button>
+    <button class="btn wide" data-act="bulkPick">📤 Excel / CSV પસંદ કરો</button>
+    <input type="file" id="bulkFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+    <div id="bulkRes"></div>
+  </div>
+  <div class="card">
+    <h2>ડેટા અને બેકઅપ</h2>
+    <p id="dataStats" class="muted"></p>
+    <button class="btn wide" data-act="backup">⬇️ Backup (JSON)</button>
+    <button class="btn-o wide" data-act="restore">⬆️ Restore (JSON)</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+    <p class="muted">Restore થી જૂના ખેડૂત કે વિઝિટ ભૂંસાતાં નથી — ફક્ત નવા ઉમેરાય છે.</p>
+    <button class="btn-r wide" data-act="clear">🗑️ બધો ડેટા કાઢો</button>
+  </div>
+  <div class="card">
+    <h2>📍 Location (GPS) ચકાસો</h2>
+    <button class="btn-o wide" data-act="geoTest">📍 Location ચકાસો</button>
+    <div id="geoRes" class="muted" style="margin-top:8px"></div>
+    <label style="margin-top:10px">આટલા મીટરની અંદરનો પ્લોટ "નજીક" ગણાશે</label>
+    <input id="nearM" inputmode="numeric">
+  </div>
+</section>
+</main>
+<footer>Developed by <b>NNB</b> · Visit Version 5</footer>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= STORAGE ================= */
+const KEY = 'field_visit_camera_v1';
+const VARIETIES = ['Santana TechniCo','Santana IBF','Santana Hill','Santana IBF Punjab','Frysona TechniCo','Innovator IBF','Kennebec'];
+let DB = {farmers:{}, visits:[], settings:{lists:{village:[], variety:VARIETIES.slice()}, nearM:300, lastBackup:0}};
+let storageOK = true;
+function migrate(){
+  const L = DB.settings.lists = DB.settings.lists || {};
+  L.village = L.village || []; L.variety = L.variety || [];
+  VARIETIES.slice().reverse().forEach(v => { if (!L.variety.some(x => norm(x) === norm(v))) L.variety.unshift(v); });
+  Object.values(DB.farmers).forEach(f => {
+    if (!Array.isArray(f.plots)){ f.plots = (f.points || []).map((p, i) => ({no:i + 1, lat:p.lat, lon:p.lon, acc:p.acc, at:p.at})); delete f.points; }
+    if (!f.plots.length) f.plots = [{no:1}];
+    f.plots.forEach((p, i) => { p.no = i + 1; });
+    if (f.village && !L.village.some(x => norm(x) === norm(f.village))) L.village.push(f.village);
+  });
+  DB.visits.forEach(v => { if (!v.id) v.id = 'v' + v.at.toString(36); });
+}
+function load(){
+  try{
+    localStorage.setItem('__t', '1'); localStorage.removeItem('__t');
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d){ DB.farmers = d.farmers || {}; DB.visits = d.visits || []; DB.settings = Object.assign(DB.settings, d.settings || {}); }
+  }catch(e){ storageOK = false; }
+  migrate(); if (storageOK) save();   // store old data in the new (plots) format
+  try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+}
+function save(){
+  if (!storageOK) return;
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ storageOK = false; showStoreWarn(); }
+}
+window.addEventListener('storage', e => { if (e.key === KEY && e.newValue){ try{ const d = JSON.parse(e.newValue); DB.farmers = d.farmers || {}; DB.visits = d.visits || []; DB.settings = Object.assign(DB.settings, d.settings || {}); migrate(); if (cur.screen === 'home') renderHome(); }catch(err){} } });
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
+const digits = s => String(s == null ? '' : s).replace(/[\u0AE6-\u0AEF]/g, d => d.charCodeAt(0) - 0x0AE6);
+let idc = 0; const uid = p => p + Date.now().toString(36) + (++idc).toString(36);
+const p2 = n => String(n).padStart(2, '0');
+function isoOf(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function today(){ return isoOf(new Date()); }
+function dmy(s){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : (s || ''); }
+const hm = ms => { const d = new Date(ms); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${p2(h)}:${p2(d.getMinutes())} ${ap}`; };
+function toast(m){ const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2800); }
+function showStoreWarn(){ const w = $('storeWarn'); w.classList.remove('hidden'); w.innerHTML = '⚠ આ રીતે ખોલેલી ફાઇલમાં ડેટા ફોનમાં સેવ થઈ શકતો નથી. ફાઇલ ફોનમાં <b>Download</b> કરીને Chrome થી ખોલો, અને 💾 Backup લેતા રહો.'; }
+function daysSince(plant, ms){
+  if (!plant) return null;
+  const d = new Date(ms || Date.now()); const t0 = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const [y, m, dd] = plant.split('-').map(Number); return Math.round((t0 - Date.UTC(y, m - 1, dd)) / 864e5);
+}
+function distM(a, b){
+  const R = 6371000, rad = x => x * Math.PI / 180;
+  const dLa = rad(b.lat - a.lat), dLo = rad(b.lon - a.lon);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmtDist = m => m == null ? '' : m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km';
+const hasLoc = p => p && p.lat != null && p.lon != null;
+const mapUrl = p => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
+const dirUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
+function plotDists(f, here){ return here ? f.plots.filter(hasLoc).map(p => ({p, d:distM(here, p)})).sort((a, b) => a.d - b.d) : []; }
+function nearestPlot(f, here){ const l = plotDists(f, here); return l.length ? l[0] : null; }
+function allNear(here){
+  const out = [];
+  if (here) Object.values(DB.farmers).forEach(f => f.plots.forEach(p => { if (hasLoc(p)) out.push({f, p, d:distM(here, p)}); }));
+  return out.sort((a, b) => a.d - b.d);
+}
+const plotLbl = (f, no) => f.plots.length > 1 ? `Plot ${no}` : '';
+function optionsHtml(list, val){
+  const items = DB.settings.lists[list] || [];
+  let h = '<option value="">— પસંદ કરો —</option>';
+  items.forEach(o => { h += `<option value="${esc(o)}"${o === val ? ' selected' : ''}>${esc(o)}</option>`; });
+  if (val && !items.includes(val)) h += `<option value="${esc(val)}" selected>${esc(val)}</option>`;
+  return h + '<option value="__add">➕ નવું ઉમેરો…</option>';
+}
+function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+
+/* ================= PHOTO + GPS ENGINE (same as germination app) ================= */
+function loadImg(blob){
+  return new Promise((res, rej) => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = e => { URL.revokeObjectURL(u); rej(e); }; im.src = u; });
+}
+const toJpeg = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
+async function shrink(file){
+  const im = await loadImg(file), MAX = 1600;
+  const k = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return toJpeg(c, 0.85);
+}
+
+/* ---------- location: phone GPS, else the GPS saved inside the photo (EXIF) ---------- */
+const GEO = {pos:null, at:0, err:'', pending:null};
+function startGeo(fresh){
+  if (GEO.pending && !fresh) return GEO.pending;
+  GEO.pending = new Promise(res => {
+    if (!navigator.geolocation){ GEO.err = 'આ બ્રાઉઝરમાં GPS સુવિધા નથી'; GEO.pending = null; return res(null); }
+    try{
+      navigator.geolocation.getCurrentPosition(p => {
+        GEO.pos = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, src:'phone'}; GEO.at = Date.now(); GEO.err = ''; GEO.pending = null; res(GEO.pos);
+      }, e => {
+        GEO.err = e.code === 1 ? 'Location ની મંજૂરી મળી નથી (કે આ રીતે ખોલેલી ફાઇલમાં ફોન GPS આપતો નથી)' : e.code === 3 ? 'GPS માં સમય વધુ લાગ્યો' : 'GPS મળ્યું નહીં';
+        GEO.pending = null; res(null);
+      }, {enableHighAccuracy:true, timeout:20000, maximumAge:fresh ? 0 : 60000});
+    }catch(e){ GEO.err = 'GPS ચાલુ થઈ શક્યું નહીં'; GEO.pending = null; res(null); }
+  });
+  return GEO.pending;
+}
+async function geoNow(fresh){
+  if (!fresh && GEO.pos && Date.now() - GEO.at < 60000) return GEO.pos;
+  return await startGeo(fresh);
+}
+async function readExif(file){
+  try{
+    const buf = await file.slice(0, 256 * 1024).arrayBuffer(), v = new DataView(buf);
+    if (v.getUint16(0) !== 0xFFD8) return {};
+    let o = 2;
+    while (o < v.byteLength - 10){
+      const m = v.getUint16(o); if ((m & 0xFF00) !== 0xFF00) break;
+      const len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) return parseTiff(v, o + 10);
+      o += 2 + len;
+    }
+  }catch(e){}
+  return {};
+}
+function parseTiff(v, t){
+  const le = v.getUint16(t) === 0x4949, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+  const SZ = {1:1, 2:1, 3:2, 4:4, 5:8, 7:1, 9:4, 10:8};
+  const ifd = off => { const n = u16(t + off), tg = {}; for (let i = 0; i < n; i++){ const e = t + off + 2 + i * 12; tg[u16(e)] = {type:u16(e + 2), count:u32(e + 4), vo:e + 8}; } return tg; };
+  const ptr = g => (SZ[g.type] || 1) * g.count > 4 ? t + u32(g.vo) : g.vo;
+  const rat = p => u32(p) / (u32(p + 4) || 1);
+  const out = {}, i0 = ifd(u32(t + 4));
+  if (i0[0x8825]){
+    const g = ifd(u32(i0[0x8825].vo));
+    if (g[2] && g[4]){
+      const dms = p => rat(p) + rat(p + 8) / 60 + rat(p + 16) / 3600;
+      let lat = dms(ptr(g[2])), lon = dms(ptr(g[4]));
+      const ref = k => g[k] ? String.fromCharCode(v.getUint8(g[k].vo)) : '';
+      if (ref(1) === 'S') lat = -lat; if (ref(3) === 'W') lon = -lon;
+      if (isFinite(lat) && isFinite(lon) && (lat || lon)) out.gps = {lat, lon, acc:null, src:'photo'};
+    }
+  }
+  if (i0[0x8769]){
+    const ex = ifd(u32(i0[0x8769].vo)), d = ex[0x9003] || ex[0x9004];
+    if (d){ const p = ptr(d); let s = ''; for (let i = 0; i < 19; i++) s += String.fromCharCode(v.getUint8(p + i));
+      const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(s); if (m) out.time = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime(); }
+  }
+  return out;
+}
+// address + small map need internet; the photo is kept even if these fail
+async function fetchT(url, ms){ const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms); try{ return await fetch(url, {signal:ac.signal}); } finally { clearTimeout(t); } }
+async function enrich(rec){
+  if (rec.mapBlob && !rec.mapSrc){ rec.mapBlob = null; }   // old OpenStreetMap tiles could be an 'access blocked' picture
+  if (!rec.loc || (rec.addr1 && rec.mapBlob) || navigator.onLine === false) return rec;
+  const {lat, lon} = rec.loc;
+  if (!rec.addr1){
+    try{
+      const r = await fetchT(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=en&lat=${lat}&lon=${lon}`, 7000);
+      if (r.ok){ const j = await r.json(), a = j.address || {};
+        rec.addr1 = [a.state_district || a.county || a.city || a.town || a.village, a.state, a.country].filter(Boolean).join(', ');
+        rec.addr2 = j.display_name || ''; }
+    }catch(e){}
+  }
+  if (!rec.mapBlob){
+    // satellite map like a GPS camera: 4 tiles joined so the point sits in the middle
+    for (const src of MAP_SOURCES){
+      try{
+        const z = src.z, n = 2 ** z, xt = (lon + 180) / 360 * n, la = lat * Math.PI / 180;
+        const yt = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n;
+        const fx = Math.floor(xt - 0.5), fy = Math.floor(yt - 0.5);
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512; const cx = c.getContext('2d');
+        for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]){
+          const r = await fetchT(src.url(z, fx + dx, fy + dy), 8000);
+          if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) throw new Error('tile');
+          const im = await loadImg(await r.blob());
+          if (im.naturalWidth < 200) throw new Error('tile');
+          cx.drawImage(im, dx * 256, dy * 256, 256, 256);
+        }
+        rec.mapBlob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+        rec.mapPx = (xt - fx) * 256; rec.mapPy = (yt - fy) * 256; rec.mapT = 512; rec.mapSrc = src.credit;
+        break;
+      }catch(e){ rec.mapBlob = null; }
+    }
+  }
+  return rec;
+}
+const MAP_SOURCES = [
+  {credit:'Esri, Maxar', z:17, url:(z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`},
+  {credit:'© CARTO © OSM', z:16, url:(z, x, y) => `https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`}
+];
+function fmtStamp(ms){
+  const d = new Date(ms), p2 = n => String(n).padStart(2, '0');
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  const off = -d.getTimezoneOffset(), sg = off >= 0 ? '+' : '-', oa = Math.abs(off);
+  return `${days[d.getDay()]}, ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(h)}:${p2(d.getMinutes())} ${ap} GMT ${sg}${p2(Math.floor(oa / 60))}:${p2(oa % 60)}`;
+}
+
+
+/* ---------- NNB logo / badge drawn on photos ---------- */
+function nnbLogo(x, X, Y, s){
+  const r = s * 0.24; x.save();
+  x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + s, Y, X + s, Y + s, r); x.arcTo(X + s, Y + s, X, Y + s, r); x.arcTo(X, Y + s, X, Y, r); x.arcTo(X, Y, X + s, Y, r); x.closePath();
+  const g = x.createLinearGradient(X, Y, X + s, Y + s); g.addColorStop(0, '#34a853'); g.addColorStop(1, '#0d4f25'); x.fillStyle = g; x.fill();
+  x.lineWidth = Math.max(1, s * 0.05); x.strokeStyle = 'rgba(255,255,255,0.85)'; x.stroke();
+  // small location pin as the accent
+  const px = X + s * 0.79, py = Y + s * 0.2, pr = s * 0.12;
+  x.fillStyle = '#ffd54a'; x.beginPath(); x.arc(px, py, pr, Math.PI, 0); x.lineTo(px, py + pr * 1.9); x.closePath(); x.fill();
+  x.fillStyle = '#0d4f25'; x.beginPath(); x.arc(px, py, pr * 0.42, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `900 ${Math.round(s * 0.4)}px Arial,Helvetica,sans-serif`; x.fillText('NNB', X + s / 2, Y + s * 0.6);
+  x.restore();
+}
+function nnbBadge(x, text, rightX, topY, h){
+  x.save();
+  x.font = `700 ${Math.round(h * 0.5)}px Arial,Helvetica,sans-serif`;
+  const tw = x.measureText(text).width, w = h * 0.12 + h * 0.76 + h * 0.3 + tw + h * 0.4;
+  x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillRect(rightX - w, topY, w, h);
+  nnbLogo(x, rightX - w + h * 0.12, topY + h * 0.12, h * 0.76);
+  x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'middle';
+  x.fillText(text, rightX - w + h * 1.18, topY + h / 2);
+  x.restore();
+  return w;
+}
+
+async function labelPhoto(blob, lines, rec){
+  const im = await loadImg(blob), W = im.naturalWidth, H = im.naturalHeight;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const FONTS = '"Noto Sans Gujarati","Nirmala UI",Arial,sans-serif';
+  let fs = Math.max(18, Math.round(Math.min(W, H) * 0.042));
+  const pad = Math.round(fs * 0.5);
+  const fontOf = (i, z) => `${i === 0 ? 800 : 600} ${i === 0 ? z : Math.round(z * 0.85)}px ${FONTS}`;
+  const widest = z => Math.max(...lines.map((t, i) => { x.font = fontOf(i, z); return x.measureText(t).width; }));
+  while (widest(fs) + pad * 2 > W && fs > 12) fs--;          // keep the label inside the photo
+  const lh = fs * 1.3, w = widest(fs) + pad * 2, h = pad * 2 + lh * lines.length;
+  x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect(0, 0, Math.min(W, w), h);
+  x.fillStyle = '#fff'; x.textBaseline = 'top';
+  lines.forEach((t, i) => { x.font = fontOf(i, fs); x.fillText(t, pad, pad + i * lh); });
+
+  if (rec && rec.mode === 'cam' && rec.loc) await drawGpsStrip(x, W, H, rec, FONTS);
+
+  return toJpeg(c, 0.88);
+}
+// bottom strip like a GPS camera: small map (if online), address, Lat/Long, date-time
+async function drawGpsStrip(x, W, H, rec, FONTS){
+  const fs = Math.max(14, Math.round(Math.min(W, H) * 0.03)), pad = Math.round(fs * 0.7), m = Math.round(fs * 0.6);
+  let map = null; if (rec.mapBlob && rec.mapSrc){ try{ map = await loadImg(rec.mapBlob); }catch(e){} }
+  const lines = [];
+  if (rec.addr1) lines.push({t:rec.addr1, z:Math.round(fs * 1.35), b:800});
+  const boxX0 = m;
+  const textW = () => W - m - (boxX0 + pad) - pad - (map ? mapS + m : 0);
+  let mapS = 0;
+  const L2 = [];
+  if (rec.addr2) L2.push(rec.addr2);
+  L2.push(`Lat ${rec.loc.lat.toFixed(6)}°  Long ${rec.loc.lon.toFixed(6)}°` + (rec.loc.acc ? `  (±${Math.round(rec.loc.acc)} m)` : ''));
+  L2.push(fmtStamp(rec.time || rec.created));
+  L2.push('Location: ' + (rec.loc.src === 'phone' ? 'Phone GPS' : 'Photo GPS'));
+  // measure height first (map size follows the text block height)
+  const wrapT = (t, z, b, maxW) => { x.font = `${b} ${z}px ${FONTS}`; const out = []; let ln = ''; String(t).split(' ').forEach(wd => { const tt = ln ? ln + ' ' + wd : wd; if (x.measureText(tt).width > maxW && ln){ out.push(ln); ln = wd; } else ln = tt; }); if (ln) out.push(ln); return out; };
+  const build = maxW => { const out = []; lines.forEach(l => wrapT(l.t, l.z, l.b, maxW).forEach(t => out.push({t, z:l.z, b:l.b}))); L2.forEach(t => wrapT(t, fs, 600, maxW).forEach(tt => out.push({t:tt, z:fs, b:600}))); return out; };
+  let rows = build(W * 0.6);
+  const blockH = () => rows.reduce((a, r) => a + r.z * 1.3, 0) + pad * 2;
+  if (map){ mapS = Math.min(Math.round(blockH()), Math.round(W * 0.28)); }
+  rows = build(textW()); if (map) mapS = Math.min(Math.round(blockH()), Math.round(W * 0.28));
+  const bh = blockH(), y0 = H - bh - m;
+  const tx0 = boxX0 + (map ? mapS + m : 0);
+  if (map){
+    // crop around the point so the pin is in the middle
+    const T = rec.mapT || 256, C = T / 2;
+    const sx = Math.max(0, Math.min(T - C, rec.mapPx - C / 2)), sy = Math.max(0, Math.min(T - C, rec.mapPy - C / 2));
+    x.drawImage(map, sx, sy, C, C, boxX0, H - mapS - m, mapS, mapS);
+    const px = boxX0 + (rec.mapPx - sx) / C * mapS, py = H - mapS - m + (rec.mapPy - sy) / C * mapS;
+    x.fillStyle = '#d32f2f'; x.beginPath(); x.arc(px, py - fs * 0.6, fs * 0.45, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.moveTo(px - fs * 0.32, py - fs * 0.45); x.lineTo(px + fs * 0.32, py - fs * 0.45); x.lineTo(px, py); x.fill();
+    x.font = `600 ${Math.round(fs * 0.55)}px ${FONTS}`; x.fillStyle = 'rgba(255,255,255,0.85)'; x.fillRect(boxX0, H - m - fs * 0.8, mapS, fs * 0.8);
+    x.fillStyle = '#333'; x.textBaseline = 'middle'; x.fillText(rec.mapSrc || '', boxX0 + 4, H - m - fs * 0.4);
+  }
+  x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillRect(tx0, y0, W - m - tx0, bh);
+  { const bh2 = Math.round(fs * 1.45); nnbBadge(x, 'GPS Map Camera · Developed by NNB', W - m, y0 - bh2 - Math.round(m * 0.4), bh2); }
+  x.fillStyle = '#fff'; x.textBaseline = 'top';
+  let yy = y0 + pad;
+  rows.forEach(r => { x.font = `${r.b} ${r.z}px ${FONTS}`; x.fillText(r.t, tx0 + pad, yy); yy += r.z * 1.3; });
+}
+
+
+
+
+/* ---------- "➕ નવું ઉમેરો" without popups (works in any viewer) ---------- */
+function inlineAdd(anchor, list, label, done, cancel){
+  const old = anchor.parentNode.querySelector('.addbox'); if (old){ old.querySelector('input').focus(); return; }
+  const box = document.createElement('div'); box.className = 'addbox';
+  box.innerHTML = `<input placeholder="${esc(label)}" autocomplete="off"><div class="row2"><button type="button" class="btn-o" data-x="c">રદ</button><button type="button" class="btn" data-x="a">✔ ઉમેરો</button></div>`;
+  anchor.insertAdjacentElement('afterend', box);
+  const inp = box.querySelector('input'); inp.focus();
+  const finish = ok => {
+    const name = inp.value.trim();
+    if (ok && !name){ inp.classList.add('bad'); inp.focus(); return; }
+    box.remove();
+    if (!ok){ if (cancel) cancel(); return; }
+    const arr = DB.settings.lists[list];
+    const v = arr.find(x => norm(x) === norm(name)) || name;
+    if (!arr.includes(v)) arr.push(v);
+    save(); done(v); toast('ઉમેરાયું ✓ ' + v);
+  };
+  box.addEventListener('click', e => { const x = e.target.dataset && e.target.dataset.x; if (x){ e.stopPropagation(); finish(x === 'a'); } });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); finish(true); } });
+}
+function selectAdd(sel, label, onValue){
+  const list = sel.dataset.list, prev = sel.dataset.prev || '';
+  sel.value = prev;
+  inlineAdd(sel, list, label, v => { sel.innerHTML = optionsHtml(list, v); sel.value = v; sel.dataset.prev = v; sel.classList.remove('bad'); if (onValue) onValue(v); });
+}
+document.addEventListener('change', e => { const t = e.target; if (t.tagName === 'SELECT' && t.dataset.list && t.value !== '__add') t.dataset.prev = t.value; }, true);
+document.addEventListener('focusin', e => { const t = e.target; if (t.tagName === 'SELECT' && t.dataset.list && t.dataset.prev === undefined) t.dataset.prev = t.value === '__add' ? '' : t.value; });
+
+
+
+/* ================= XLSX WRITE / READ (no library) ================= */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u){ let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipBlob(files, type){
+  const enc = new TextEncoder(), parts = [], cd = []; let off = 0;
+  for (const f of files){
+    const nm = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true);
+    h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cd.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const size = cd.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cd, new Uint8Array(e.buffer)], {type});
+}
+const xesc = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const colName = i => { let s = ''; i++; while (i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+function makeXlsx(sheets){
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const files = [];
+  files.push({name:'[Content_Types].xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`});
+  files.push({name:'_rels/.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RNS}/officeDocument" Target="xl/workbook.xml"/></Relationships>`});
+  files.push({name:'xl/workbook.xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="${RNS}"><sheets>${sheets.map((s, i) => `<sheet name="${xesc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`});
+  files.push({name:'xl/_rels/workbook.xml.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${RNS}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${RNS}/styles" Target="styles.xml"/></Relationships>`});
+  files.push({name:'xl/styles.xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF145C2C"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F5EC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`});
+  sheets.forEach((s, si) => {
+    const cols = (s.widths || []).map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+    const rows = s.rows.map((row, ri) => {
+      const st = (s.style && s.style[ri]) || (s.head === ri ? 1 : (s.grid && ri > s.head ? 2 : 0));
+      return `<row r="${ri + 1}">` + row.map((v, ci) => {
+        const ref = colName(ci) + (ri + 1), sa = st ? ` s="${st}"` : '';
+        if (v === null || v === undefined || v === '') return st ? `<c r="${ref}"${sa}/>` : '';
+        if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${sa}><v>${v}</v></c>`;
+        return `<c r="${ref}" t="inlineStr"${sa}><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;
+      }).join('') + '</row>';
+    }).join('');
+    const freeze = s.head != null ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${s.head + 1}" topLeftCell="A${s.head + 2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` : '';
+    files.push({name:`xl/worksheets/sheet${si + 1}.xml`, data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}">${freeze}${cols ? `<cols>${cols}</cols>` : ''}<sheetData>${rows}</sheetData></worksheet>`});
+  });
+  return zipBlob(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+async function unzip(buf){
+  const v = new DataView(buf); let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip');
+  const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const out = {}, dec = new TextDecoder();
+  for (let i = 0; i < n; i++){
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(buf, p + 46, nl)); p += 46 + nl + xl + cl;
+    const start = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true);
+    out[name] = {method, data:new Uint8Array(buf, start, csize)};
+  }
+  return out;
+}
+async function unzipText(entry){
+  if (!entry) return '';
+  let data = entry.data;
+  if (entry.method === 8){
+    if (typeof DecompressionStream === 'undefined') throw new Error('nodecomp');
+    const s = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    data = new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  return new TextDecoder().decode(data);
+}
+async function readXlsx(file){
+  const z = await unzip(await file.arrayBuffer());
+  const P = t => new DOMParser().parseFromString(t, 'application/xml');
+  const all = (doc, tag) => Array.from(doc.getElementsByTagNameNS('*', tag));
+  let sheetPath = Object.keys(z).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)))[0];
+  try{
+    const wb = P(await unzipText(z['xl/workbook.xml'])), first = all(wb, 'sheet')[0];
+    const rid = first && (first.getAttribute('r:id') || first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+    const rels = P(await unzipText(z['xl/_rels/workbook.xml.rels']));
+    const rel = all(rels, 'Relationship').find(r => r.getAttribute('Id') === rid);
+    if (rel){ let t = rel.getAttribute('Target').replace(/^\//, ''); if (!t.startsWith('xl/')) t = 'xl/' + t; if (z[t]) sheetPath = t; }
+  }catch(e){}
+  const ss = z['xl/sharedStrings.xml'] ? all(P(await unzipText(z['xl/sharedStrings.xml'])), 'si').map(si => all(si, 't').map(t => t.textContent).join('')) : [];
+  const sh = P(await unzipText(z[sheetPath]));
+  const rows = [];
+  all(sh, 'row').forEach(r => {
+    const ri = parseInt(r.getAttribute('r'), 10) - 1, arr = [];
+    all(r, 'c').forEach((c, k) => {
+      const ref = c.getAttribute('r') || '', letters = (ref.match(/^[A-Z]+/) || [''])[0];
+      let ci = k; if (letters){ ci = 0; for (const ch of letters) ci = ci * 26 + ch.charCodeAt(0) - 64; ci--; }
+      const t = c.getAttribute('t'), vEl = all(c, 'v')[0];
+      let val = '';
+      if (t === 's') val = ss[parseInt(vEl ? vEl.textContent : '0', 10)] || '';
+      else if (t === 'inlineStr') val = all(c, 't').map(x => x.textContent).join('');
+      else if (vEl) val = t === 'str' || t === 'b' ? vEl.textContent : (isNaN(+vEl.textContent) ? vEl.textContent : +vEl.textContent);
+      arr[ci] = val;
+    });
+    rows[isNaN(ri) ? rows.length : ri] = arr;
+  });
+  return rows.filter(Boolean);
+}
+function readCsv(text){
+  text = text.replace(/^\uFEFF/, '');
+  const sep = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i + 1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep){ row.push(cell); cell = ''; }
+    else if (ch === '\n'){ row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+
+/* ================= STATE ================= */
+const cur = {screen:'home', fid:null, plotNo:null, here:null, photos:[], note:'', editId:null, backTo:'home', bulk:null};
+
+/* ================= NAV ================= */
+function show(scr){
+  cur.screen = scr;
+  ['home','detail','visit','farmers','fform','report','data'].forEach(s => $('s-' + s).classList.toggle('hidden', s !== scr));
+  window.scrollTo(0, 0);
+  if (scr === 'home') renderHome();
+  if (scr === 'farmers') renderFarmers();
+  if (scr === 'report') renderReport();
+  if (scr === 'data') renderData();
+}
+
+/* ================= HOME ================= */
+function nearLine(x){
+  const days = daysSince(x.f.plantDate);
+  return `<div class="res ${x.d <= DB.settings.nearM ? 'near' : ''}" data-act="openF" data-id="${x.f.id}" data-no="${x.p.no}">
+    <div><b>${esc(x.f.name)}</b>${x.f.plots.length > 1 ? ` · <b>Plot ${x.p.no}</b>` : ''}<div class="sub">${esc(x.f.village)} · ${esc(x.f.variety || '—')}${days != null ? ` · ${days} day` : ''}</div></div>
+    <span class="dist">${fmtDist(x.d)}</span></div>`;
+}
+function farmerLine(f){
+  const n = nearestPlot(f, cur.here), days = daysSince(f.plantDate), set = f.plots.filter(hasLoc).length;
+  return `<div class="res" data-act="openF" data-id="${f.id}" ${n ? `data-no="${n.p.no}"` : ''}>
+    <div><b>${esc(f.name)}</b>${f.code ? ` <span class="muted">(${esc(f.code)})</span>` : ''}<div class="sub">${esc(f.village)} · ${esc(f.variety || '—')}${days != null ? ` · ${days} day` : ''} · ${f.plots.length} પ્લોટ${set < f.plots.length ? ` <b style="color:#c62828">(${f.plots.length - set} Location બાકી)</b>` : ''}</div></div>
+    ${n ? `<span class="dist">${fmtDist(n.d)}</span>` : ''}</div>`;
+}
+function renderHome(){
+  const t = $('locTxt');
+  t.textContent = cur.here ? `📍 ${cur.here.lat.toFixed(5)}, ${cur.here.lon.toFixed(5)} (±${Math.round(cur.here.acc || 0)} m)` : (GEO.pending ? '📍 Location શોધાય છે…' : '📍 ફોનનું GPS મળ્યું નથી' + (GEO.err ? ' — ' + GEO.err : ''));
+  const list = allNear(cur.here), near = list.filter(x => x.d <= DB.settings.nearM);
+  $('hereBox').innerHTML = near.length ? `<div class="here" data-act="openF" data-id="${near[0].f.id}" data-no="${near[0].p.no}">📍 તમે અહીં છો:<br><b>${esc(near[0].f.name)}${near[0].f.plots.length > 1 ? ' — Plot ' + near[0].p.no : ''}</b><br>${esc(near[0].f.village)} · ${fmtDist(near[0].d)} — ખોલવા ટેપ કરો</div>` : '';
+  $('nearList').innerHTML = !cur.here ? '<span class="muted">ફોનનું GPS મળે એટલે નજીકના પ્લોટ દેખાશે.</span>'
+    : near.length ? near.slice(0, 10).map(nearLine).join('')
+    : `<span class="muted">${DB.settings.nearM} m ની અંદર કોઈ પ્લોટ સેવ નથી.</span>` + (list.length ? '<div class="muted" style="margin-top:6px">સૌથી નજીક:</div>' + list.slice(0, 3).map(nearLine).join('') : '');
+  renderSearch();
+}
+function renderSearch(){
+  const q = norm(digits($('q').value)), box = $('qList');
+  if (!q){ box.innerHTML = ''; return; }
+  const list = Object.values(DB.farmers).filter(f => [f.name, f.village, f.code, f.mobile, f.variety].some(v => norm(v).includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+  box.innerHTML = list.length ? list.slice(0, 30).map(farmerLine).join('') : `<span class="muted">કોઈ ખેડૂત ન મળ્યો.</span> <button class="btn-o sm" data-act="newFarmer" data-pre="${esc($('q').value.trim())}">+ નવો ખેડૂત</button>`;
+}
+async function refreshLoc(fresh){
+  if (fresh) GEO.pos = null;
+  if (cur.screen === 'home') renderHome();
+  const p = await geoNow(fresh);
+  if (p) cur.here = p;
+  if (cur.screen === 'home') renderHome();
+  if (cur.screen === 'detail') renderDetail();
+}
+
+/* ================= FARMER DETAIL ================= */
+function openFarmer(id, no){
+  const f = DB.farmers[id]; if (!f) return;
+  cur.fid = id;
+  if (no) cur.plotNo = +no;
+  else { const n = nearestPlot(f, cur.here); cur.plotNo = n ? n.p.no : 1; }
+  show('detail'); renderDetail();
+}
+function renderDetail(){
+  const f = DB.farmers[cur.fid]; if (!f) return show('home');
+  if (!f.plots.some(p => p.no === cur.plotNo)) cur.plotNo = 1;
+  const days = daysSince(f.plantDate), visits = DB.visits.filter(v => v.fid === f.id).sort((a, b) => b.at - a.at);
+  const miss = !f.variety || !f.plantDate;
+  const plots = f.plots.map(p => {
+    const d = hasLoc(p) && cur.here ? distM(cur.here, p) : null;
+    return `<div class="plot ${hasLoc(p) ? 'ok' : 'no'} ${p.no === cur.plotNo ? 'cur' : ''}" data-act="pickPlot" data-no="${p.no}">
+      <div><div class="t">${p.no === cur.plotNo ? '✔ ' : ''}Plot ${p.no}</div>
+      <div class="s">${hasLoc(p) ? `📍 ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}${p.acc ? ' ±' + Math.round(p.acc) + ' m' : ''}${d != null ? ' · અહીંથી <b>' + fmtDist(d) + '</b>' : ''}` : '<b style="color:#c62828">📍 Location બાકી</b>'}</div></div>
+      <div style="display:flex;gap:6px">${hasLoc(p) ? `<a class="btnlink btn-o sm" href="${dirUrl(p)}" target="_blank">🗺️</a>` : ''}
+      <button class="${hasLoc(p) ? 'btn-o' : 'btn'} sm" data-act="savePlot" data-no="${p.no}">📍 ${hasLoc(p) ? 'સુધારો' : 'અહીં છું — સેવ'}</button></div></div>`;
+  }).join('');
+  $('s-detail').innerHTML = `
+  <button class="btn-o wide" style="margin:0 0 12px" data-act="home">← પાછા</button>
+  <div class="card">
+    <h2 style="font-size:21px;margin-bottom:4px">${esc(f.name)}</h2>
+    ${days != null ? `<span class="days">આજે ${days} day</span>` : ''}
+    <table class="ptab" style="margin-top:8px">
+      ${f.code ? `<tr><td>Farmer Code</td><td>${esc(f.code)}</td></tr>` : ''}
+      <tr><td>ગામ</td><td>${esc(f.village)}</td></tr>
+      <tr><td>વેરાઈટી</td><td>${esc(f.variety || '—')}</td></tr>
+      <tr><td>વાવેતર તારીખ</td><td>${dmy(f.plantDate) || '—'}</td></tr>
+      ${f.mobile ? `<tr><td>મોબાઇલ</td><td><a href="tel:${esc(f.mobile)}">${esc(f.mobile)}</a></td></tr>` : ''}
+      <tr><td>કુલ પ્લોટ</td><td>${f.plots.length} (Location સેવ: ${f.plots.filter(hasLoc).length})</td></tr>
+      <tr><td>કુલ વિઝિટ</td><td>${visits.length}${visits.length ? ' · છેલ્લી ' + dmy(isoOf(new Date(visits[0].at))) : ''}</td></tr>
+    </table>
+    ${miss ? '<div class="banner" style="margin:8px 0 0">વેરાઈટી / વાવેતર તારીખ બાકી છે — ✏️ વિગત બદલો માંથી ભરો, તો ફોટામાં દિવસ આવશે.</div>' : ''}
+    <button class="btn-o wide" data-act="editFarmer" data-id="${f.id}">✏️ વિગત બદલો</button>
+  </div>
+  <div class="card">
+    <h2>પ્લોટ અને Location</h2>
+    <p class="muted" style="margin-top:-6px">જે પ્લોટ પર ઊભા હો તે પ્લોટમાં "અહીં છું — સેવ" દબાવો. વિઝિટ માટે પ્લોટ પર ટેપ કરીને પસંદ કરો.</p>
+    ${plots}
+  </div>
+  <div class="card">
+    <h2>📷 વિઝિટ — ${esc(f.name)}${f.plots.length > 1 ? ' · Plot ' + cur.plotNo : ''}</h2>
+    <label class="cam">📷 ફોટો પાડો<input type="file" accept="image/*" capture="environment" data-cam="farmer" hidden></label>
+    <label class="cam alt">🖼️ Gallery માંથી ફોટો<input type="file" accept="image/*" multiple data-cam="farmer" hidden></label>
+  </div>
+  <div class="card">
+    <h2>જૂની વિઝિટ (${visits.length})</h2>
+    ${visits.length ? visits.slice(0, 15).map(v => `<div class="vis"><b>${dmy(isoOf(new Date(v.at)))} ${hm(v.at)}</b>${v.plot && f.plots.length > 1 ? ' · Plot ' + v.plot : ''}${v.days != null ? ' · ' + v.days + ' day' : ''}${v.photos ? ' · 📷 ' + v.photos : ''}${v.distM != null ? ' · ' + fmtDist(v.distM) + ' પ્લોટથી' : ''}${v.note ? `<div class="muted">${esc(v.note)}</div>` : ''}</div>`).join('') : '<p class="muted">હજુ કોઈ વિઝિટ નથી.</p>'}
+  </div>`;
+}
+async function savePlotHere(no){
+  const f = DB.farmers[cur.fid]; if (!f) return;
+  const p = f.plots.find(x => x.no === +no); if (!p) return;
+  toast('ચોક્કસ Location શોધાય છે…'); GEO.pos = null;
+  const g = await geoNow(true);
+  if (!g){ alert('ફોનનું GPS મળ્યું નહીં.\n(' + (GEO.err || '') + ')\n\nબીજો રસ્તો: આ પ્લોટ પર ફોટો પાડો, પછી "આ જગ્યા Plot ' + no + ' તરીકે સેવ કરો" દબાવો.'); return; }
+  cur.here = g;
+  if (hasLoc(p) && !confirm(`Plot ${no} નું Location પહેલેથી સેવ છે (અહીંથી ${fmtDist(distM(g, p))}).\nનવા Location થી બદલવું છે?`)) return;
+  const other = f.plots.filter(x => x.no !== p.no && hasLoc(x)).find(x => distM(g, x) < 15);
+  if (other && !confirm(`આ જગ્યા Plot ${other.no} ની બહુ નજીક છે (${fmtDist(distM(g, other))}). છતાં Plot ${no} તરીકે સેવ કરવી છે?`)) return;
+  Object.assign(p, {lat:g.lat, lon:g.lon, acc:g.acc, at:Date.now()});
+  save(); renderDetail(); toast(`Plot ${no} નું Location સેવ થયું ✓ (±${Math.round(g.acc)} m)`);
+  if (g.acc > 50) alert('GPS ની ચોકસાઈ ±' + Math.round(g.acc) + ' m છે. ખુલ્લામાં 1 મિનિટ રાહ જોઈ ફરી "સુધારો" દબાવશો તો વધુ ચોક્કસ થશે.');
+}
+
+/* ================= VISIT: photo → stamp → send ================= */
+const NOLOC = 'આ ફોટામાં Location (GPS) મળ્યું નથી — ફોટો લીધો નથી.\n\n1. ફોનમાં Location ચાલુ કરો.\n2. ફોનના કેમેરાના Settings માં "Location tags / Save location" ચાલુ કરો.\n3. ફરી ફોટો પાડો.';
+async function takePhotos(files, from){
+  if (!files.length) return;
+  if (from === 'free'){ cur.fid = null; cur.plotNo = null; }
+  toast('ફોટો તૈયાર થાય છે…');
+  let noLoc = 0;
+  for (const file of files){
+    try{
+      const ex = await readExif(file);
+      const loc = ex.gps || await geoNow();
+      if (!loc){ noLoc++; continue; }
+      const blob = await shrink(file);
+      const rec = {mode:'cam', loc, time:ex.time || Date.now(), created:Date.now()};
+      cur.photos.push({blob, rec});
+      if (loc.src === 'phone' || !cur.here) cur.here = loc;
+      enrich(rec).then(() => { if (cur.screen === 'visit') renderVisit(); });
+    }catch(e){ toast('આ ફોટો ખોલી શકાયો નહીં'); }
+  }
+  if (noLoc) alert(NOLOC + (GEO.err ? '\n\n(ફોનનો જવાબ: ' + GEO.err + ')' : ''));
+  if (cur.photos.length){
+    if (!cur.fid){ // photo first: pick the nearest plot automatically if one is clearly here
+      const loc = cur.photos[0].rec.loc, near = allNear(loc).filter(x => x.d <= DB.settings.nearM);
+      if (near.length === 1){ cur.fid = near[0].f.id; cur.plotNo = near[0].p.no; }
+    }
+    show('visit'); renderVisit();
+  }
+}
+function caption(f, ms, note){
+  const d = daysSince(f.plantDate, ms), L = [f.name];
+  if (f.code) L.push('F. Code: ' + f.code);
+  L.push(f.village + (plotLbl(f, cur.plotNo) ? ' · ' + plotLbl(f, cur.plotNo) : ''));
+  L.push(`${f.variety || ''}  ${d != null ? d + ' day' : ''}`.trim());
+  if (note) L.push(note);
+  return L.join('\n');
+}
+async function stamped(f, p, i, n){
+  const d = daysSince(f.plantDate, p.rec.time);
+  const top = [f.name + (f.code ? ' · F. Code ' + f.code : ''), f.village + (plotLbl(f, cur.plotNo) ? ' · ' + plotLbl(f, cur.plotNo) : ''),
+    `${f.variety || ''}${d != null ? ' · ' + d + ' day' : ''}` + (n > 1 ? `  (Photo ${i + 1}/${n})` : '')];
+  return labelPhoto(p.blob, top, p.rec);
+}
+let visitURLs = [];
+async function renderVisit(){
+  const f = DB.farmers[cur.fid], card = $('visitCard'), pick = $('visitPick');
+  const loc = cur.photos[0] && cur.photos[0].rec.loc;
+  if (!f){
+    const list = allNear(loc);
+    const seen = new Set(), rows = [];
+    list.forEach(x => { rows.push(nearLine(x)); seen.add(x.f.id); });
+    Object.values(DB.farmers).filter(x => !seen.has(x.id)).sort((a, b) => a.name.localeCompare(b.name)).forEach(x => rows.push(`<div class="res" data-act="pickV" data-id="${x.id}" data-no="1"><div><b>${esc(x.name)}</b><div class="sub">${esc(x.village)} · Location સેવ નથી</div></div></div>`));
+    pick.innerHTML = `<div class="card"><h2>આ ફોટો કયા ખેડૂત/પ્લોટનો છે?</h2><p class="muted" style="margin-top:-6px">ફોટાના Location પરથી નજીકના પ્લોટ ઉપર છે.</p>
+      ${rows.slice(0, 15).join('').replace(/data-act="openF"/g, 'data-act="pickV"') || '<p class="muted">હજુ કોઈ ખેડૂત સેવ નથી.</p>'}
+      <button class="btn-o wide" data-act="newFarmerHere">+ નવો ખેડૂત ઉમેરો</button></div>`;
+    card.innerHTML = `<button class="btn-r wide" data-act="cancelVisit">✕ રદ કરો</button>`;
+    return;
+  }
+  pick.innerHTML = '';
+  const plot = f.plots.find(p => p.no === cur.plotNo) || f.plots[0];
+  const dist = loc && hasLoc(plot) ? distM(loc, plot) : null;
+  const pl = plotLbl(f, plot.no) || 'ખેતર';
+  let warn;
+  if (!hasLoc(plot)) warn = `<div class="banner">📍 ${pl} નું Location હજુ સેવ નથી. <button class="btn sm" data-act="savePlotFromPhoto">આ જગ્યા ${pl} તરીકે સેવ કરો</button></div>`;
+  else if (dist > DB.settings.nearM){
+    const other = nearestPlot(f, loc);
+    warn = `<div class="banner red">⚠ આ ફોટો ${esc(pl)} થી <b>${fmtDist(dist)}</b> દૂર છે.${other && other.p.no !== plot.no && other.d <= DB.settings.nearM ? ` આ જગ્યા <b>Plot ${other.p.no}</b> ની નજીક છે — <button class="btn sm" data-act="switchPlot" data-no="${other.p.no}">Plot ${other.p.no} કરો</button>` : ' ખેડૂત/પ્લોટ બરાબર છે?'}</div>`;
+  } else warn = `<div class="banner ok">✅ ${esc(pl)} થી ${fmtDist(dist)} — Location મેળ ખાય છે</div>`;
+  const plotSel = f.plots.length > 1 ? `<label>પ્લોટ</label><select id="vPlot">${f.plots.map(p => `<option value="${p.no}"${p.no === plot.no ? ' selected' : ''}>Plot ${p.no}${hasLoc(p) && loc ? ' — ' + fmtDist(distM(loc, p)) : hasLoc(p) ? '' : ' (Location બાકી)'}</option>`).join('')}</select>` : '';
+  card.innerHTML = `<h2>${esc(f.name)}</h2>${warn}${plotSel}<div class="prev" id="prevImgs" style="margin-top:8px"><p class="muted">ફોટો તૈયાર થાય છે…</p></div>
+    <label class="cam alt">📷 + બીજો ફોટો<input type="file" accept="image/*" capture="environment" data-cam="more" hidden></label>
+    <label style="margin-top:10px">નોંધ (વૈકલ્પિક)</label><input id="vNote" value="${esc(cur.note || '')}" placeholder="જેમ કે: પાણી આપવું, રોગ દેખાયો…">
+    <label style="margin-top:10px">WhatsApp લખાણ</label><textarea id="vText">${esc(caption(f, cur.photos[0] ? cur.photos[0].rec.time : Date.now(), cur.note))}</textarea>
+    <button class="btn-wa wide" data-act="sendWa">WhatsApp પર મોકલો (ફોટો + લખાણ)</button>
+    <div class="row2"><button class="btn-o" data-act="dlVisit">📥 ફોટો Download</button><button class="btn-o" data-act="copyVisit">📋 લખાણ Copy</button></div>
+    <button class="btn-r wide" data-act="cancelVisit">✕ રદ કરો / નવી વિઝિટ</button>`;
+  visitURLs.forEach(u => URL.revokeObjectURL(u)); visitURLs = [];
+  const files = await visitFiles();
+  const box = $('prevImgs'); if (!box) return;
+  box.innerHTML = '';
+  files.forEach((fl, i) => { const u = URL.createObjectURL(fl); visitURLs.push(u); const im = new Image(); im.src = u; box.appendChild(im);
+    const del = document.createElement('button'); del.className = 'btn-r sm'; del.style.margin = '-4px 0 10px'; del.textContent = '✕ આ ફોટો કાઢો'; del.dataset.act = 'delVisitPhoto'; del.dataset.i = i; box.appendChild(del); });
+}
+async function visitFiles(){
+  const f = DB.farmers[cur.fid]; if (!f) return [];
+  const out = [], key = f.id + '|' + cur.plotNo;
+  for (let i = 0; i < cur.photos.length; i++){
+    const p = cur.photos[i];
+    if (!p.file || p.key !== key || p.hasAddr !== !!p.rec.addr1 || p.hasMap !== !!p.rec.mapBlob || p.n !== cur.photos.length){
+      p.file = new File([await stamped(f, p, i, cur.photos.length)], `Visit_${(f.code || f.name).replace(/[^\w\u0A80-\u0AFF-]+/g, '_')}${f.plots.length > 1 ? '_Plot' + cur.plotNo : ''}_${dmy(today()).replace(/\//g, '-')}_${i + 1}.jpg`, {type:'image/jpeg'});
+      p.key = key; p.hasAddr = !!p.rec.addr1; p.hasMap = !!p.rec.mapBlob; p.n = cur.photos.length;
+    }
+    out.push(p.file);
+  }
+  return out;
+}
+function logVisit(f, how){
+  const ph = cur.photos[0], loc = ph && ph.rec.loc, plot = f.plots.find(p => p.no === cur.plotNo) || f.plots[0];
+  if (cur.loggedKey === (cur.visitId || '')){ // same visit sent again: update, do not duplicate
+    const v = DB.visits.find(x => x.id === cur.visitId); if (v){ v.sent = (v.sent || 1) + 1; v.note = cur.note || ''; save(); return; }
+  }
+  const v = {id:uid('v'), at:ph ? ph.rec.time : Date.now(), loggedAt:Date.now(), fid:f.id, name:f.name, code:f.code || '', mobile:f.mobile || '', village:f.village,
+    variety:f.variety || '', plantDate:f.plantDate || '', days:daysSince(f.plantDate, ph ? ph.rec.time : Date.now()), plot:plot.no, totalPlots:f.plots.length,
+    lat:loc ? loc.lat : null, lon:loc ? loc.lon : null, acc:loc ? loc.acc : null, src:loc ? loc.src : '', distM:loc && hasLoc(plot) ? Math.round(distM(loc, plot)) : null,
+    address:ph ? (ph.rec.addr2 || ph.rec.addr1 || '') : '', note:cur.note || '', photos:cur.photos.length, how};
+  DB.visits.push(v); cur.visitId = v.id; cur.loggedKey = v.id;
+  if (DB.visits.length > 20000) DB.visits = DB.visits.slice(-20000);
+  f.lastVisit = Date.now(); save();
+}
+async function sendWa(){
+  const f = DB.farmers[cur.fid]; if (!f) return;
+  const text = $('vText').value.trim(), files = await visitFiles();
+  try{
+    if (files.length && navigator.canShare && navigator.canShare({files})){
+      await navigator.share({files, text}); logVisit(f, 'whatsapp');
+      toast('વિઝિટ સેવ થઈ ✓ WhatsApp માં લખાણ ન દેખાય તો "📋 લખાણ Copy" થી મોકલો');
+      return;
+    }
+  }catch(e){ if (e && e.name === 'AbortError') return; }
+  alert('આ રીતે ખોલેલી ફાઇલમાંથી ફોટો સીધો WhatsApp માં જઈ શકતો નથી.\n\nહવે ફોટો Download થશે અને લખાણ WhatsApp માં ખૂલશે — ફોટો ત્યાં જાતે જોડો.\n(ફાઇલ ફોનમાં Download કરી Chrome થી ખોલશો તો સીધું જશે.)');
+  await dlVisit(true);
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  logVisit(f, 'whatsapp-text');
+}
+async function dlVisit(silent){
+  const f = DB.farmers[cur.fid];
+  for (const fl of await visitFiles()){ download(fl, fl.name); await new Promise(r => setTimeout(r, 400)); }
+  if (!silent && f){ logVisit(f, 'download'); toast('ફોટો Download થયો — વિઝિટ સેવ થઈ ✓'); }
+}
+function copyText(t){
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast('Copy થયું ✓'); }catch(e){} ta.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('Copy થયું ✓'), fb); else fb();
+}
+function cancelVisit(){ const back = cur.fid; cur.photos = []; cur.note = ''; cur.visitId = null; cur.loggedKey = null; visitURLs.forEach(u => URL.revokeObjectURL(u)); visitURLs = []; back && DB.farmers[back] ? openFarmer(back, cur.plotNo) : show('home'); }
+
+/* ================= FARMERS ================= */
+function renderFarmers(){
+  const q = norm(digits($('fq').value)), all = Object.values(DB.farmers);
+  $('fCount').textContent = `(${all.length})`;
+  const list = all.filter(f => !q || [f.name, f.village, f.code, f.mobile, f.variety].some(v => norm(v).includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+  $('fList').innerHTML = list.length ? list.slice(0, 300).map(farmerLine).join('') + (list.length > 300 ? '<p class="muted">પહેલા 300 બતાવ્યા — શોધમાં વધુ લખો.</p>' : '') : '<p class="muted">કોઈ ખેડૂત નથી.</p>';
+}
+function farmerForm(id, opts){
+  opts = opts || {};
+  const f = id ? DB.farmers[id] : {};
+  cur.editId = id || null; cur.backTo = opts.backTo || (id ? 'detail' : 'home'); cur.newPoint = opts.point || null;
+  $('fTitle').textContent = id ? 'ખેડૂત વિગત બદલો' : 'નવો ખેડૂત';
+  $('f_name').value = f.name || opts.name || ''; $('f_code').value = f.code || ''; $('f_mobile').value = f.mobile || '';
+  $('f_plantDate').value = f.plantDate || ''; $('f_plantDate').max = today(); $('f_plots').value = f.plots ? f.plots.length : 1;
+  $('f_village').innerHTML = optionsHtml('village', f.village || ''); $('f_variety').innerHTML = optionsHtml('variety', f.variety || '');
+  ['f_name','f_village','f_variety','f_plantDate','f_plots'].forEach(i => $(i).classList.remove('bad'));
+  $('fMsg').innerHTML = ''; $('delFarmerBtn').classList.toggle('hidden', !id);
+  show('fform');
+}
+function resizePlots(f, n){
+  const plots = f.plots || [];
+  if (n > plots.length){ for (let i = plots.length; i < n; i++) plots.push({no:i + 1}); }
+  else if (n < plots.length){
+    const drop = plots.slice(n), withLoc = drop.filter(hasLoc);
+    if (withLoc.length && !confirm(`${withLoc.map(p => 'Plot ' + p.no).join(', ')} નું Location સેવ છે. કુલ પ્લોટ ${n} કરતાં એ નીકળી જશે. ચાલુ રાખવું છે?`)) return false;
+    plots.length = n;
+  }
+  f.plots = plots; return true;
+}
+function saveFarmer(){
+  const d = {name:$('f_name').value.trim(), village:$('f_village').value, variety:$('f_variety').value, plantDate:$('f_plantDate').value, code:digits($('f_code').value).trim(), mobile:digits($('f_mobile').value).trim()};
+  ['village','variety'].forEach(k => { if (d[k] === '__add') d[k] = ''; });
+  const n = parseInt(digits($('f_plots').value), 10);
+  const E = [];
+  [['name','f_name','નામ'],['village','f_village','ગામ'],['variety','f_variety','વેરાઈટી'],['plantDate','f_plantDate','વાવેતર તારીખ']].forEach(([k, id, l]) => { const bad = !d[k]; $(id).classList.toggle('bad', bad); if (bad) E.push(l + ' ફરજિયાત છે'); });
+  if (!(n >= 1 && n <= 200)){ E.push('કુલ પ્લોટ 1 થી 200 વચ્ચે લખો'); $('f_plots').classList.add('bad'); }
+  if (d.plantDate && d.plantDate > today()){ E.push('વાવેતર તારીખ આજ પછીની ન હોઈ શકે'); $('f_plantDate').classList.add('bad'); }
+  const dup = Object.values(DB.farmers).find(f => f.id !== cur.editId && ((d.code && f.code === d.code) || (norm(f.name) === norm(d.name) && norm(f.village) === norm(d.village))));
+  if (dup && d.code && dup.code === d.code) E.push(`આ Farmer Code (${d.code}) "${dup.name}" માટે પહેલેથી છે`);
+  if (E.length){ $('fMsg').innerHTML = '<div class="banner red" style="margin-top:8px"><b>Save થયું નથી:</b><ul style="margin:6px 0 0;padding-left:20px">' + E.map(e => `<li>${esc(e)}</li>`).join('') + '</ul></div>'; return; }
+  if (dup && !confirm(`"${dup.name}" (${dup.village}) નામનો ખેડૂત પહેલેથી છે. છતાં નવો ઉમેરવો છે?`)) return;
+  const id = cur.editId || uid('f');
+  const f = Object.assign({}, DB.farmers[id] || {created:Date.now(), plots:[]}, d, {id, updated:Date.now()});
+  f.plots = (f.plots || []).map(p => Object.assign({}, p));
+  if (!resizePlots(f, n)) return;
+  if (cur.newPoint && f.plots[0] && !hasLoc(f.plots[0])) Object.assign(f.plots[0], cur.newPoint);
+  DB.farmers[id] = f; save(); toast('ખેડૂત સેવ થયો ✓');
+  if (cur.backTo === 'visit'){ cur.fid = id; cur.plotNo = 1; show('visit'); renderVisit(); }
+  else openFarmer(id, cur.plotNo && cur.fid === id ? cur.plotNo : 1);
+}
+
+/* ================= REPORT / EXCEL ================= */
+function rangeOf(){
+  const r = $('exRange').value, now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let from, to = d0.getTime() + 864e5, label;
+  if (r === 'today'){ from = d0.getTime(); label = dmy(today()); }
+  else if (r === 'yesterday'){ from = d0.getTime() - 864e5; to = d0.getTime(); label = dmy(isoOf(new Date(from))); }
+  else if (r === 'week'){ from = d0.getTime() - 6 * 864e5; label = dmy(isoOf(new Date(from))) + ' થી ' + dmy(today()); }
+  else if (r === 'month'){ from = new Date(now.getFullYear(), now.getMonth(), 1).getTime(); label = dmy(isoOf(new Date(from))) + ' થી ' + dmy(today()); }
+  else if (r === 'custom'){
+    const a = $('exFrom').value || today(), b = $('exTo').value || today();
+    from = new Date(a + 'T00:00:00').getTime(); to = new Date(b + 'T00:00:00').getTime() + 864e5; label = dmy(a) + ' થી ' + dmy(b);
+  } else { from = 0; label = 'બધી વિઝિટ'; }
+  return {from, to, label, key:r};
+}
+function visitsIn(rg){ return DB.visits.filter(v => v.at >= rg.from && v.at < rg.to).sort((a, b) => a.at - b.at); }
+function vf(v){ // visit fields, falling back to the farmer for old records
+  const f = DB.farmers[v.fid] || {};
+  return {name:v.name || f.name || '', code:v.code != null ? v.code : (f.code || ''), mobile:v.mobile != null ? v.mobile : (f.mobile || ''), village:v.village || f.village || '',
+    variety:v.variety || f.variety || '', plantDate:v.plantDate || f.plantDate || '', days:v.days, plot:v.plot || 1, totalPlots:v.totalPlots || (f.plots ? f.plots.length : 1)};
+}
+function summaryText(rg, list){
+  const farmers = new Map(), villages = new Map();
+  list.forEach(v => { const x = vf(v); const k = v.fid || x.name; if (!farmers.has(k)) farmers.set(k, {x, n:0, plots:new Set(), days:x.days}); const e = farmers.get(k); e.n++; e.plots.add(x.plot); e.days = x.days; villages.set(x.village, (villages.get(x.village) || 0) + 1); });
+  const L = ['*Field Visit Report*', 'સમય: ' + rg.label, `કુલ વિઝિટ: *${list.length}*`, `કુલ ખેડૂત: *${farmers.size}*`];
+  if (villages.size) L.push('ગામ: ' + [...villages.entries()].map(([k, n]) => `${k} (${n})`).join(', '));
+  L.push('');
+  let i = 0;
+  farmers.forEach(e => { i++; L.push(`${i}. ${e.x.name} – ${e.x.village}${e.x.totalPlots > 1 ? ' – Plot ' + [...e.plots].sort((a, b) => a - b).join(',') : ''}${e.days != null ? ' – ' + e.days + ' day' : ''}${e.n > 1 ? ' (' + e.n + ' વિઝિટ)' : ''}`); });
+  L.push(''); L.push('_Developed by NNB_');
+  return L.join('\n');
+}
+function renderReport(){
+  $('exCustom').classList.toggle('hidden', $('exRange').value !== 'custom');
+  const rg = rangeOf(), list = visitsIn(rg), fset = new Set(list.map(v => v.fid));
+  $('exSummary').innerHTML = `<div class="banner ok" style="margin:0"><b>${esc(rg.label)}</b><br>કુલ વિઝિટ: <b>${list.length}</b> · કુલ ખેડૂત: <b>${fset.size}</b> · ફોટા: <b>${list.reduce((a, v) => a + (v.photos || 0), 0)}</b></div>` +
+    (list.length ? `<table class="mini" style="margin-top:8px"><tr><th>સમય</th><th>ખેડૂત</th><th>ગામ</th><th>પ્લોટ</th><th>દિવસ</th></tr>${list.slice(-30).reverse().map(v => { const x = vf(v); return `<tr><td>${dmy(isoOf(new Date(v.at))).slice(0, 5)} ${hm(v.at)}</td><td>${esc(x.name)}</td><td>${esc(x.village)}</td><td>${x.plot}</td><td>${x.days != null ? x.days : ''}</td></tr>`; }).join('')}</table>` : '<p class="muted">આ સમયમાં કોઈ વિઝિટ નથી.</p>');
+}
+function buildExcel(rg, list){
+  const fset = new Set(list.map(v => v.fid));
+  const vill = new Map(); list.forEach(v => { const x = vf(v); vill.set(x.village, (vill.get(x.village) || 0) + 1); });
+  const sum = [['Field Visit Report'], [], ['સમય (Period)', rg.label], ['બનાવ્યો (Generated)', dmy(today()) + ' ' + hm(Date.now())], ['કુલ વિઝિટ (Total Visits)', list.length], ['કુલ ખેડૂત (Farmers Visited)', fset.size],
+    ['કુલ ફોટા (Photos)', list.reduce((a, v) => a + (v.photos || 0), 0)], ['કુલ નોંધાયેલા ખેડૂત (Registered)', Object.keys(DB.farmers).length], [], ['ગામ (Village)', 'વિઝિટ (Visits)']];
+  const head2 = sum.length - 1;
+  [...vill.entries()].sort((a, b) => b[1] - a[1]).forEach(([k, n]) => sum.push([k, n]));
+  sum.push([]); const head3 = sum.length; sum.push(['ખેડૂત (Farmer)', 'F. Code', 'ગામ (Village)', 'પ્લોટ (Plots)', 'વિઝિટ (Visits)', 'Days']);
+  const byF = new Map(); list.forEach(v => { const x = vf(v); const k = v.fid || x.name; if (!byF.has(k)) byF.set(k, {x, n:0, plots:new Set()}); const e = byF.get(k); e.n++; e.plots.add(x.plot); e.x = x; });
+  byF.forEach(e => sum.push([e.x.name, e.x.code, e.x.village, [...e.plots].sort((a, b) => a - b).join(', '), e.n, e.x.days != null ? e.x.days : '']));
+  sum.push([]); sum.push(['Developed by NNB']);
+  const style = {0:3}; style[head2] = 1; style[head3] = 1;
+  const vh = ['Sr', 'Date', 'Time', 'Farmer Name', 'F. Code', 'Mobile', 'Village', 'Variety', 'Planting Date', 'Days', 'Plot', 'Total Plots', 'Latitude', 'Longitude', 'GPS Accuracy (m)', 'Distance from Plot (m)', 'Location Source', 'Address', 'Note', 'Photos', 'Google Maps'];
+  const vrows = [vh].concat(list.map((v, i) => { const x = vf(v); return [i + 1, dmy(isoOf(new Date(v.at))), hm(v.at), x.name, x.code, x.mobile, x.village, x.variety, dmy(x.plantDate), x.days != null ? x.days : '', x.plot, x.totalPlots,
+    v.lat != null ? +v.lat.toFixed(6) : '', v.lon != null ? +v.lon.toFixed(6) : '', v.acc != null ? Math.round(v.acc) : '', v.distM != null ? v.distM : '', v.src === 'phone' ? 'Phone GPS' : v.src === 'photo' ? 'Photo GPS' : '', v.address || '', v.note || '', v.photos || '', v.lat != null ? mapUrl(v) : '']; }));
+  const fh = ['Farmer Name', 'F. Code', 'Mobile', 'Village', 'Variety', 'Planting Date', 'Days Today', 'Total Plots', 'Plots with Location', 'Plot Locations (Plot: Lat, Long)', 'Total Visits', 'Last Visit'];
+  const frows = [fh].concat(Object.values(DB.farmers).sort((a, b) => a.name.localeCompare(b.name)).map(f => { const vs = DB.visits.filter(v => v.fid === f.id); const last = vs.length ? Math.max(...vs.map(v => v.at)) : null;
+    return [f.name, f.code || '', f.mobile || '', f.village, f.variety || '', dmy(f.plantDate), daysSince(f.plantDate) != null ? daysSince(f.plantDate) : '', f.plots.length, f.plots.filter(hasLoc).length,
+      f.plots.filter(hasLoc).map(p => `P${p.no}: ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`).join(' | '), vs.length, last ? dmy(isoOf(new Date(last))) : '']; }));
+  return makeXlsx([
+    {name:'Summary', rows:sum, widths:[34, 24, 18, 14, 14, 10], style},
+    {name:'Visits', rows:vrows, head:0, grid:true, widths:[5, 11, 9, 26, 10, 13, 14, 18, 12, 6, 6, 8, 11, 11, 10, 12, 12, 40, 26, 7, 42]},
+    {name:'Farmers', rows:frows, head:0, grid:true, widths:[26, 10, 13, 14, 18, 12, 9, 9, 10, 50, 9, 11]}
+  ]);
+}
+function excelName(rg){ return `Field_Visit_${rg.key === 'all' ? 'All' : rg.label.replace(/[^\d]+/g, '-').replace(/^-|-$/g, '')}.xlsx`; }
+async function shareExcel(){
+  const rg = rangeOf(), list = visitsIn(rg);
+  if (!list.length && !confirm('આ સમયમાં કોઈ વિઝિટ નથી. છતાં (ખાલી) રિપોર્ટ મોકલવો છે?')) return;
+  const text = summaryText(rg, list), blob = buildExcel(rg, list);
+  const file = new File([blob], excelName(rg), {type:blob.type});
+  try{
+    if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text}); return; }
+  }catch(e){ if (e && e.name === 'AbortError') return; }
+  download(file, file.name);
+  alert('આ ફોનમાંથી Excel સીધી WhatsApp માં જોડાતી નથી.\n\nExcel ફાઇલ Download થઈ ગઈ છે, અને સારાંશ WhatsApp માં ખૂલે છે.\nWhatsApp માં 📎 → Document → Downloads માંથી "' + file.name + '" જોડી દો.');
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+/* ================= BULK UPLOAD ================= */
+const BULK_COLS = [['village', /village|gam\b|ગામ/i], ['code', /code|કોડ/i], ['mobile', /mobile|phone|contact|મોબાઇલ|ફોન/i], ['plots', /plot|પ્લોટ/i], ['variety', /variety|વેરાઈટી|જાત/i], ['plantDate', /plant|sowing|date|વાવેતર|તારીખ/i], ['name', /name|નામ|farmer|ખેડૂત/i]];
+function excelDate(v){
+  if (v === '' || v == null) return '';
+  if (typeof v === 'number' && v > 20000 && v < 80000) return isoOf(new Date(Math.round((v - 25569) * 864e5) + new Date().getTimezoneOffset() * 60000));
+  const s = digits(String(v)).trim();
+  let m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/.exec(s); if (m){ let y = m[3]; if (y.length === 2) y = '20' + y; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+  m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  return '';
+}
+async function bulkRead(file){
+  const box = $('bulkRes'); box.innerHTML = '<p class="muted">ફાઇલ વંચાય છે…</p>';
+  let rows;
+  try{
+    if (/\.csv$/i.test(file.name) || /csv|text/.test(file.type)) rows = readCsv(await file.text());
+    else rows = await readXlsx(file);
+  }catch(e){ box.innerHTML = `<div class="banner red">ફાઇલ વાંચી શકાઈ નહીં${e.message === 'nodecomp' ? ' (આ બ્રાઉઝર Excel ખોલી શકતું નથી — CSV તરીકે Save કરીને આપો, કે Chrome વાપરો)' : ''}. નમૂનાની Excel ભરીને ફરી પ્રયત્ન કરો.</div>`; return; }
+  rows = rows.map(r => (r || []).map(c => c == null ? '' : c));
+  const hi = rows.findIndex(r => r.some(c => /name|નામ/i.test(String(c))) && r.some(c => /village|ગામ/i.test(String(c))));
+  if (hi < 0){ box.innerHTML = '<div class="banner red">પહેલી લાઇનમાં "Farmer Name" અને "Village" કૉલમ મળી નથી. નમૂનાની Excel વાપરો.</div>'; return; }
+  const map = {};
+  rows[hi].forEach((h, ci) => { const t = String(h); for (const [k, re] of BULK_COLS){ if (map[k] == null && re.test(t)){ map[k] = ci; break; } } });
+  const items = [], errs = [];
+  rows.slice(hi + 1).forEach((r, k) => {
+    const g = key => map[key] == null ? '' : r[map[key]];
+    const it = {name:String(g('name')).trim(), village:String(g('village')).trim(), code:digits(String(g('code'))).trim().replace(/\.0$/, ''), mobile:digits(String(g('mobile'))).replace(/[^\d+]/g, ''),
+      plots:parseInt(digits(String(g('plots'))), 10) || null, variety:String(g('variety')).trim(), plantDate:excelDate(g('plantDate'))};
+    if (!it.name && !it.village && !it.code) return;
+    if (!it.name || !it.village){ errs.push(`લાઇન ${hi + k + 2}: નામ અને ગામ ફરજિયાત`); return; }
+    if (it.plots != null && (it.plots < 1 || it.plots > 200)){ errs.push(`લાઇન ${hi + k + 2}: પ્લોટ 1–200`); it.plots = null; }
+    const ex = Object.values(DB.farmers).find(f => (it.code && f.code === it.code) || (norm(f.name) === norm(it.name) && norm(f.village) === norm(it.village)));
+    it.ex = ex ? ex.id : null; items.push(it);
+  });
+  cur.bulk = items;
+  const nNew = items.filter(i => !i.ex).length, nUp = items.length - nNew;
+  box.innerHTML = `<div class="banner ok" style="margin-top:8px">કુલ <b>${items.length}</b> ખેડૂત મળ્યા — નવા: <b>${nNew}</b>, અપડેટ થશે: <b>${nUp}</b>${errs.length ? `<br><span style="color:#c62828">${errs.length} લાઇન છોડી: ${esc(errs.slice(0, 5).join('; '))}${errs.length > 5 ? '…' : ''}</span>` : ''}</div>
+    <table class="mini"><tr><th>નામ</th><th>ગામ</th><th>કોડ</th><th>પ્લોટ</th><th></th></tr>${items.slice(0, 20).map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.village)}</td><td>${esc(i.code)}</td><td>${i.plots || ''}</td><td>${i.ex ? 'અપડેટ' : 'નવો'}</td></tr>`).join('')}</table>
+    ${items.length > 20 ? `<p class="muted">… અને ${items.length - 20} વધુ</p>` : ''}
+    ${items.length ? '<button class="btn wide" data-act="bulkApply">✔ આ ખેડૂત સેવ કરો</button>' : ''}`;
+}
+function bulkApply(){
+  const items = cur.bulk || []; let added = 0, upd = 0, kept = 0;
+  const L = DB.settings.lists;
+  items.forEach(it => {
+    const addL = (k, v) => { if (v && !L[k].some(x => norm(x) === norm(v))) L[k].push(v); };
+    addL('village', it.village); addL('variety', it.variety);
+    if (it.ex && DB.farmers[it.ex]){
+      const f = DB.farmers[it.ex];
+      ['name','village','code','mobile','variety','plantDate'].forEach(k => { if (it[k]) f[k] = it[k]; });
+      if (it.plots){
+        if (it.plots >= f.plots.length) resizePlots(f, it.plots);
+        else { const extra = f.plots.slice(it.plots); if (extra.some(hasLoc)) kept++; else f.plots.length = it.plots; }
+      }
+      f.updated = Date.now(); upd++;
+    } else {
+      const id = uid('f');
+      DB.farmers[id] = {id, name:it.name, village:it.village, code:it.code, mobile:it.mobile, variety:it.variety, plantDate:it.plantDate, plots:[], created:Date.now(), updated:Date.now()};
+      resizePlots(DB.farmers[id], it.plots || 1); added++;
+    }
+  });
+  save(); cur.bulk = null;
+  $('bulkRes').innerHTML = `<div class="banner ok" style="margin-top:8px">✔ ${added} નવા ખેડૂત ઉમેરાયા, ${upd} અપડેટ થયા.${kept ? `<br>${kept} ખેડૂતમાં પ્લોટ ઓછા નથી કર્યા કારણ કે એ પ્લોટનું Location સેવ છે.` : ''}<br>હવે દરેક પ્લોટ પર જઈને "અહીં છું — સેવ" દબાવી Location સેવ કરો.</div>`;
+  toast('Bulk upload પૂરું ✓');
+}
+function templateXlsx(){
+  return makeXlsx([{name:'Farmers', head:0, grid:true, widths:[28, 16, 12, 14, 11, 18, 16],
+    rows:[['Farmer Name', 'Village', 'Farmer Code', 'Mobile', 'Total Plots', 'Variety', 'Planting Date (dd/mm/yyyy)'],
+      ['Punambhai Babubhai Patel', 'Berna', '304560', '9876543210', 3, 'Santana TechniCo', '15/11/2026'],
+      ['Manubhai Iswarbhai Patel', 'Chhadarda', '256008', '', 1, 'Santana IBF', '20/11/2026']]}]);
+}
+
+/* ================= DATA ================= */
+function renderData(){
+  $('dataStats').innerHTML = `કુલ <b>${Object.keys(DB.farmers).length}</b> ખેડૂત · <b>${Object.values(DB.farmers).reduce((a, f) => a + f.plots.length, 0)}</b> પ્લોટ · <b>${DB.visits.length}</b> વિઝિટ.<br>છેલ્લો Backup: <b>${DB.settings.lastBackup ? new Date(DB.settings.lastBackup).toLocaleString('en-IN') : 'હજુ લીધો નથી'}</b>`;
+  $('nearM').value = DB.settings.nearM;
+}
+function backup(){
+  DB.settings.lastBackup = Date.now(); save();
+  download(new Blob([JSON.stringify({app:'field-visit-camera', version:5, exported:new Date().toISOString(), farmers:DB.farmers, visits:DB.visits, settings:DB.settings}, null, 1)], {type:'application/json'}), `Field_Visit_Backup_${today()}.json`);
+  renderData(); toast('Backup download થયો ✓');
+}
+function restore(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d; try{ d = JSON.parse(rd.result); }catch(e){ alert('આ ફાઇલ સાચો Backup નથી.'); return; }
+    if (!d || typeof d.farmers !== 'object'){ alert('આ ફાઇલમાં ખેડૂત ડેટા નથી.'); return; }
+    const add = Object.keys(d.farmers).filter(k => !DB.farmers[k]);
+    const have = new Set(DB.visits.map(v => v.id || (v.fid + v.at)));
+    const nv = (d.visits || []).filter(v => !have.has(v.id || (v.fid + v.at)));
+    if (!confirm(`Backup માં ${Object.keys(d.farmers).length} ખેડૂત, ${(d.visits || []).length} વિઝિટ છે.\nનવા ઉમેરાશે: ${add.length} ખેડૂત, ${nv.length} વિઝિટ. જૂનું બદલાશે નહીં.\nRestore કરવું છે?`)) return;
+    add.forEach(k => { DB.farmers[k] = d.farmers[k]; });
+    nv.forEach(v => DB.visits.push(v));
+    if (d.settings && d.settings.lists) ['village','variety'].forEach(k => (d.settings.lists[k] || []).forEach(v => { if (!DB.settings.lists[k].includes(v)) DB.settings.lists[k].push(v); }));
+    migrate(); save(); renderData(); toast(`${add.length} ખેડૂત, ${nv.length} વિઝિટ ઉમેરાઈ`);
+  };
+  rd.readAsText(file);
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('label.cam')) startGeo(); }, true);
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') renderSearch();
+  if (t.id === 'fq') renderFarmers();
+  if (t.id === 'vNote'){ cur.note = t.value; const f = DB.farmers[cur.fid]; if (f) $('vText').value = caption(f, cur.photos[0] ? cur.photos[0].rec.time : Date.now(), cur.note); }
+  if (t.id === 'nearM'){ const n = parseInt(digits(t.value), 10); if (n > 0){ DB.settings.nearM = n; save(); } }
+  if (t.id === 'exFrom' || t.id === 'exTo') renderReport();
+  if (/^f_/.test(t.id)) t.classList.remove('bad');
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.cam){ const fl = Array.from(t.files || []); const from = t.dataset.cam; t.value = ''; takePhotos(fl, from); return; }
+  if (t.tagName === 'SELECT' && t.dataset.list && t.value === '__add'){ selectAdd(t, t.dataset.list === 'village' ? 'નવા ગામનું નામ લખો' : 'નવી વેરાઈટીનું નામ લખો'); return; }
+  if (t.id === 'vPlot'){ cur.plotNo = +t.value; cur.loggedKey = null; renderVisit(); return; }
+  if (t.id === 'exRange'){ renderReport(); return; }
+  if (t.id === 'restoreFile' && t.files[0]){ restore(t.files[0]); t.value = ''; }
+  if (t.id === 'bulkFile' && t.files[0]){ bulkRead(t.files[0]); t.value = ''; }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  switch (a){
+    case 'home': show('home'); refreshLoc(false); break;
+    case 'farmers': show('farmers'); break;
+    case 'report': show('report'); break;
+    case 'data': show('data'); break;
+    case 'refreshLoc': refreshLoc(true); break;
+    case 'openF': openFarmer(b.dataset.id, b.dataset.no); break;
+    case 'pickPlot': if (e.target.closest('button,a')) break; cur.plotNo = +b.dataset.no; renderDetail(); break;
+    case 'savePlot': savePlotHere(b.dataset.no); break;
+    case 'pickV': cur.fid = b.dataset.id; cur.plotNo = +(b.dataset.no || 1); renderVisit(); break;
+    case 'switchPlot': cur.plotNo = +b.dataset.no; cur.loggedKey = null; renderVisit(); break;
+    case 'newFarmer': farmerForm(null, {name:b.dataset.pre || ''}); break;
+    case 'newFarmerHere': { const l = cur.photos[0] && cur.photos[0].rec.loc; farmerForm(null, {point:l ? {lat:l.lat, lon:l.lon, acc:l.acc, at:Date.now()} : null, backTo:'visit'}); break; }
+    case 'editFarmer': farmerForm(b.dataset.id, {backTo:'detail'}); break;
+    case 'cancelFarmer': cur.backTo === 'visit' ? (show('visit'), renderVisit()) : (cur.editId ? openFarmer(cur.editId, cur.plotNo) : show('home')); break;
+    case 'saveFarmer': saveFarmer(); break;
+    case 'delFarmer':
+      if (cur.editId && confirm('આ ખેડૂત કાયમ માટે ડિલીટ કરવો છે? (જૂની વિઝિટ રિપોર્ટમાં રહેશે)')){ delete DB.farmers[cur.editId]; cur.fid = null; save(); show('farmers'); toast('ખેડૂત ડિલીટ થયો'); }
+      break;
+    case 'savePlotFromPhoto': {
+      const f = DB.farmers[cur.fid], l = cur.photos[0] && cur.photos[0].rec.loc, p = f && (f.plots.find(x => x.no === cur.plotNo) || f.plots[0]);
+      if (p && l){ Object.assign(p, {lat:l.lat, lon:l.lon, acc:l.acc, at:Date.now()}); save(); toast(`Plot ${p.no} નું Location સેવ થયું ✓`); renderVisit(); }
+      break;
+    }
+    case 'delVisitPhoto': cur.photos.splice(+b.dataset.i, 1); cur.photos.length ? renderVisit() : cancelVisit(); break;
+    case 'sendWa': sendWa(); break;
+    case 'dlVisit': dlVisit(false); break;
+    case 'copyVisit': copyText($('vText').value); break;
+    case 'cancelVisit': cancelVisit(); break;
+    case 'shareExcel': shareExcel(); break;
+    case 'dlExcel': { const rg = rangeOf(); download(buildExcel(rg, visitsIn(rg)), excelName(rg)); toast('Excel Download થઈ ✓'); break; }
+    case 'copySummary': { const rg = rangeOf(); copyText(summaryText(rg, visitsIn(rg))); break; }
+    case 'tplDl': download(templateXlsx(), 'Farmers_Template.xlsx'); toast('નમૂનાની Excel Download થઈ'); break;
+    case 'bulkPick': $('bulkFile').click(); break;
+    case 'bulkApply': bulkApply(); break;
+    case 'backup': backup(); break;
+    case 'restore': $('restoreFile').click(); break;
+    case 'clear':
+      if (confirm('બધા ખેડૂત અને વિઝિટ ભૂંસાઈ જશે. પહેલાં Backup લીધો છે?') && confirm('ખાતરી છે?')){ DB.farmers = {}; DB.visits = []; save(); renderData(); toast('ડેટા ભૂંસાયો'); }
+      break;
+    case 'geoTest':
+      $('geoRes').textContent = 'GPS શોધાય છે… (20 સેકન્ડ સુધી)';
+      GEO.pos = null; startGeo(true).then(p => {
+        $('geoRes').innerHTML = p ? `✅ <b>Phone GPS મળ્યું</b>: ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)} (±${Math.round(p.acc)} m)<br>નજીકના પ્લોટ આપોઆપ દેખાશે.`
+          : `⚠️ <b>Phone GPS મળ્યું નહીં</b>: ${esc(GEO.err)}<br>ફોનના કેમેરામાં "Location tags" ચાલુ રાખો — ફોટાના Location પરથી ખેડૂત શોધાશે.`;
+      });
+      break;
+  }
+});
+window.addEventListener('popstate', () => {});
+
+/* ================= START ================= */
+load();
+if (!storageOK) showStoreWarn();
+show('home');
+refreshLoc(false);
+})();
+</script>
+<script>/* NNB: બટાકા હિસાબમાંથી ખેડૂત વિગત — ફક્ત વાંચવા (હિસાબનો ડેટા ક્યારેય બદલાતો નથી) */
+(function(){
+  var ROLE = (new URLSearchParams(location.search).get('r') || localStorage.getItem('germ_role') || '').toLowerCase();
+  try{ if (ROLE) localStorage.setItem('germ_role', ROLE); }catch(e){}
+  var KEYS = {ag:'batata_records_v1', tl:'tl_batata_records_v1', mg:'mg_batata_records_v1'};
+  var APP = {ag:'agronomist', tl:'teamleader', mg:'manager'};
+  var order = [KEYS[ROLE], KEYS.tl, KEYS.mg, KEYS.ag].filter(function(k, i, a){ return k && a.indexOf(k) === i; });
+  function recs(){ for (var i = 0; i < order.length; i++){ try{ var a = JSON.parse(localStorage.getItem(order[i]) || '[]'); if (Array.isArray(a) && a.length) return a; }catch(e){} } return []; }
+  function ck(s){ return String(s == null ? '' : s).toUpperCase().replace(/\s+/g, '').replace(/^FV/, ''); }
+  function es(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
+  function bags(r){ if (r.res && isFinite(r.res.net)) return Math.round(r.res.net); var g = (r.bags || []).reduce(function(a, b){ return a + num(b && b.v != null ? b.v : b); }, 0); return Math.round(g); }
+  function iso(s){ var m = String(s || '').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (m){ var y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); } m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : ''; }
+  function sow(r){ var d = (r.plots || []).filter(function(p){ return p && p.s !== 'rem' && p.x && p.x.date; }).map(function(p){ return iso(p.x.date); }).filter(Boolean).sort(); return d.length ? d[Math.floor((d.length - 1) / 2)] : ''; }
+  function dmy(s){ var m = String(s).match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function find(q){ q = ck(q); if (q.replace(/\D/g, '').length < 4) return []; var R = recs(); var ex = R.filter(function(r){ return ck(r.code) === q; }); if (ex.length) return ex; return R.filter(function(r){ return ck(r.code).split('/')[0] === q.split('/')[0]; }); }
+  function $(id){ return document.getElementById(id); }
+  function fill(r){
+    var set = function(id, v){ var e = $(id); if (e && v && !String(e.value || '').trim()) e.value = v; };
+    set('f_name', r.name);
+    var sel = function(id, v){ var e = $(id); if (!e || !v || e.value) return; var o = [].slice.call(e.options).find(function(x){ return x.value.toUpperCase().replace(/\s+/g, '') === String(v).toUpperCase().replace(/\s+/g, ''); });
+      if (!o){ o = document.createElement('option'); o.value = v; o.textContent = v; var add = [].slice.call(e.options).find(function(x){ return x.value === '__add'; }); e.insertBefore(o, add || null); } e.value = o.value; e.dispatchEvent(new Event('change', {bubbles:true})); };
+    sel('f_village', r.vill); sel('f_variety', r.variety);
+    var b = bags(r); if (b) set('f_totalBags', String(b)); ['f_name','f_totalBags','f_sowingDate','f_plantDate','f_plots','f_mobile'].forEach(function(i){ var e = $(i); if (e) e.dispatchEvent(new Event('input', {bubbles:true})); });
+    var s = sow(r); if (s){ set('f_sowingDate', s); set('f_plantDate', s); if ($('f_cuttingDate') && $('f_sowingDate')) $('f_cuttingDate').max = $('f_sowingDate').value; }
+    var np = (r.plots || []).filter(function(p){ return p && p.s !== 'rem'; }).length; if (np && $('f_plots') && (!$('f_plots').value || $('f_plots').value === '1')) $('f_plots').value = String(np);
+    set('f_mobile', String(r.mobile || '').replace(/\D/g, '').slice(-10));
+    var n = $('bkNote'); if (n) n.innerHTML = '✓ બટાકા હિસાબમાંથી ભર્યું: ' + es(r.code) + ' · ' + es(r.name || '') + ' — ખાલી ખાનાં જ ભર્યાં, તપાસીને સેવ કરો';
+  }
+  function show(){
+    var c = $('f_code'), box = $('bkHits'); if (!c || !box) return;
+    if (c.readOnly){ box.innerHTML = ''; return; }
+    var L = find(c.value); if (!L.length){ box.innerHTML = c.value.trim().length >= 4 ? '<div class="bkn">બટાકા હિસાબમાં આ કોડ નથી — જાતે લખો</div>' : ''; return; }
+    box.innerHTML = '<div class="bkn">📂 બટાકા હિસાબમાં મળ્યું — દબાવો એટલે ખાલી ખાનાં ભરાશે:</div>' + L.slice(0, 8).map(function(r, i){
+      var s = sow(r); return '<button type="button" class="bkh" data-bk="' + i + '"><b>' + es(r.code) + ' · ' + es(r.name || '') + '</b><small>' + es(r.vill || '') + ' · ' + es(r.variety || '') + ' · ' + bags(r) + ' બેગ' + (s ? ' · વાવેતર ' + dmy(s) : '') + '</small></button>'; }).join('') + '<div id="bkNote" class="bkn ok"></div>';
+    box._L = L; if (L.length === 1) fill(L[0]);
+  }
+  function init(){
+    var css = document.createElement('style');
+    css.textContent = '#bkTop{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#ecfdf3;border-bottom:1px solid #abefc6;padding:6px 12px;font:600 13.5px system-ui,sans-serif;color:#067647}#bkTop a{color:#fff;background:#16803c;border-radius:999px;padding:5px 12px;text-decoration:none;white-space:nowrap}.bkn{font-size:13px;color:#475467;margin:6px 0 4px}.bkn.ok{color:#067647;font-weight:600}.bkh{display:block;width:100%;text-align:left;background:#f6fef9;border:1.5px solid #abefc6;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;color:#101828}.bkh small{display:block;color:#475467;font-weight:500;margin-top:2px}';
+    document.head.appendChild(css);
+    var n = recs().length, app = APP[ROLE];
+    document.body.insertAdjacentHTML('afterbegin', '<div id="bkTop"><span>🔗 બટાકા હિસાબ: ' + n + ' રેકોર્ડ (ફક્ત વાંચવા)</span>' + '<a href="' + location.pathname.replace(/(germination\/(field|admin)|fieldvisit)\/.*$/, '') + (app ? app + '/' : '') + '">← હિસાબ એપ</a>' + '</div>');
+    var c = $('f_code'); if (c){ c.insertAdjacentHTML('afterend', '<div id="bkHits"></div>'); c.addEventListener('input', show); }
+    document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-bk]'); if (!b) return; var L = $('bkHits')._L || []; var r = L[+b.dataset.bk]; if (r) fill(r); });
+    document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('[data-act]'); if (a && /newFarmer|editFarmer/.test(a.dataset.act)) setTimeout(show, 50); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body>
+</html>
