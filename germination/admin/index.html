@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed Germination Report — Admin</title>
+<style>
+:root{--g:#1b7a3a;--g2:#145c2c;--gl:#e8f5ec;--gb:#cfe8d7;--r:#c62828;--rl:#fdecea;--t:#1d2b22;--m:#55665b;--b:#0d2a8a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Gujarati","Nirmala UI","Shruti",system-ui,sans-serif;background:#f3f9f5;color:var(--t);font-size:17px;line-height:1.45}
+header{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;display:flex;align-items:center;gap:6px;padding:10px}
+header h1{font-size:18px;margin:0;flex:1;line-height:1.2}
+header button{background:#ffffff22;color:#fff;border:1px solid #ffffff66;padding:8px 10px;font-size:15px;min-height:40px}
+main{max-width:760px;margin:0 auto;padding:10px 10px 20px}
+.card{background:#fff;border:1px solid var(--gb);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:19px;margin:0 0 10px;color:var(--g2)}
+h3{font-size:16px;margin:14px 0 8px;color:var(--g2)}
+label{display:block;font-size:14px;color:var(--m);margin:0 0 3px}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:1.5px solid #b5d4bf;border-radius:8px;background:#fff;color:var(--t);min-height:48px}
+textarea{min-height:80px}
+input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px #1b7a3a33}
+input.bad,select.bad,textarea.bad{border-color:var(--r);background:var(--rl)}
+#bedBox.bad{outline:2px solid var(--r);border-radius:8px;padding:4px}
+input[readonly]{background:#f2f2f2;color:#555}
+input.big{font-size:20px;min-height:56px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+button{font:inherit;border:0;border-radius:8px;padding:10px 14px;min-height:46px;cursor:pointer;touch-action:manipulation}
+.btn{background:var(--g);color:#fff;font-weight:700}
+.btn-o{background:#fff;color:var(--g);border:1.5px solid var(--g);font-weight:700}
+.btn-r{background:#fff;color:var(--r);border:1.5px solid var(--r);font-weight:700}
+.btn-wa{background:#25d366;color:#fff;font-weight:700}
+.wide{width:100%;font-size:18px;min-height:54px;margin-top:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.res{border:1.5px solid var(--gb);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fbfefc;cursor:pointer}
+.res b{color:var(--g2)}
+.res .sub{font-size:14px;color:var(--m)}
+.ptab{width:100%;border-collapse:collapse;font-size:16px}
+.ptab td{padding:6px 4px;border-bottom:1px dashed var(--gb);vertical-align:top}
+.ptab td:first-child{color:var(--m);width:42%}
+.ptab td:last-child{font-weight:700}
+.rep{border:1.5px solid var(--gb);border-radius:10px;padding:10px;margin-bottom:8px}
+.rep .top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.chipb{background:#fff;color:var(--g2);border:2px solid var(--gb);font-weight:700;min-height:44px;padding:6px 14px;margin:0 6px 6px 0}
+.chipb.on{background:var(--g);color:#fff;border-color:var(--g)}
+.backbar{width:100%;margin-bottom:12px;font-size:17px}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;font-weight:700}
+.badge.d{background:#fff3cd;color:#8a6100}.badge.s{background:var(--gl);color:var(--g2)}
+.sample{border:2px solid var(--gb);border-radius:10px;padding:10px;margin-bottom:10px;background:#fbfefc}
+.sample .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sample .hd b{font-size:18px;color:var(--g2)}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sgrid input{text-align:center;font-size:19px;font-weight:700;padding:8px 4px}
+.calc{margin-top:8px;font-size:14px;background:var(--gl);padding:6px 8px;border-radius:6px}
+.warn{color:var(--r);font-size:14px;margin-top:4px;font-weight:600}
+.del{background:var(--rl);color:var(--r);font-weight:700;min-height:40px;padding:6px 12px}
+table.sum{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
+table.sum th,table.sum td{border:1px solid #bbb;padding:6px 3px}
+table.sum th{background:var(--gl)}
+.fbox{background:var(--gl);border-radius:10px;padding:10px;margin-bottom:12px}
+.fbox b{color:var(--g2)}
+details>summary{cursor:pointer;font-weight:700;color:var(--g2);font-size:17px;padding:4px 0}
+details[open]>summary{margin-bottom:8px}
+.banner{background:#fff3cd;color:#6b4e00;border:1px solid #e8c96a;border-radius:10px;padding:10px;margin-bottom:12px;font-size:15px}
+.banner.red{background:var(--rl);color:var(--r);border-color:#e7b9b9}
+.prev img{width:100%;border:1px solid #ccc;border-radius:6px;margin-bottom:8px;background:#fff}
+.status{font-size:13px;color:var(--m);text-align:right;margin-top:4px}
+.mode{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:6px}
+.mode.n{background:#1b7a3a;color:#fff}.mode.c{background:#0d47a1;color:#fff}
+footer{text-align:center;padding:16px 10px 30px;color:var(--m);font-size:14px}
+footer b{color:var(--g2)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:24px;font-size:15px;z-index:50;display:none;max-width:90%;text-align:center}
+.hidden{display:none!important}
+.muted{color:var(--m);font-size:14px}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  #printArea img{width:100%;display:block;page-break-after:always;break-after:page}
+  @page{size:A4 landscape;margin:0}
+}
+.addbox{margin-top:6px;padding:8px;border:2px solid var(--g);border-radius:10px;background:var(--gl)}
+.addbox input{margin-bottom:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>બીજ ઉગાવો રિપોર્ટ<br><small style="font-size:12px;font-weight:400">Seed Germination Report</small></h1>
+  <button data-act="home">🏠 હોમ</button>
+  <button data-act="data">💾 ડેટા</button>
+</header>
+
+<main>
+<div id="storeWarn" class="banner red hidden"></div>
+<div id="backupWarn" class="banner hidden"></div>
+
+<!-- HOME / SEARCH -->
+<section id="s-home">
+  <button class="btn wide" style="margin:0 0 12px;background:#0d47a1" data-act="importScr">📋 WhatsApp લખાણ પેસ્ટ કરો (Import)</button>
+  <div class="card">
+    <h2>ખેડૂત શોધો (Farmer Search)</h2>
+    <input id="q" class="big" placeholder="Farmer Code / નામ / ગામ લખો" autocomplete="off">
+    <p class="muted" style="margin:6px 0 0">કોડ, નામ કે ગામ — કોઈ પણ એક લખો. અધૂરું લખશો તો પણ મળશે.</p>
+  </div>
+  <div id="results"></div>
+  <button class="btn wide" data-act="newFarmer">+ નવો ખેડૂત ઉમેરો (Add New Farmer)</button>
+</section>
+
+<!-- FARMER VIEW -->
+<section id="s-farmer" class="hidden"></section>
+
+<!-- FARMER FORM -->
+<section id="s-fform" class="hidden">
+  <div class="card">
+    <h2 id="fformTitle">નવો ખેડૂત</h2>
+    <div class="grid">
+      <div class="full"><label>Farmer Code *</label><input id="f_code" class="big" autocomplete="off"></div>
+      <div class="full"><label>Farmer Name (ખેડૂતનું નામ) *</label><input id="f_name"></div>
+      <div><label>Village (ગામ) *</label><select id="f_village" data-list="village"></select></div>
+      <div><label>Variety (જાત) *</label><select id="f_variety" data-list="variety"></select></div>
+      <div><label>Total Bags (કુલ બેગ) *</label><input id="f_totalBags" inputmode="decimal"></div>
+      <div><label>Problem Bags (પ્રોબ્લેમ બેગ) *</label><input id="f_problemBags" inputmode="decimal"></div>
+      <div><label>Sowing Date (વાવેતર) *</label><input id="f_sowingDate" type="date"></div>
+      <div><label>Cutting Date (કટિંગ) *</label><input id="f_cuttingDate" type="date"></div>
+      <p class="muted full" style="margin:0">કટિંગ હંમેશા વાવેતર પહેલાં (કે તે જ દિવસે) થાય — વાવેતર પછીની તારીખ નહીં ચાલે.</p>
+    </div>
+    <div id="fformMsg" class="warn"></div>
+    <div class="row2">
+      <button class="btn-o" data-act="cancelFarmer">રદ કરો</button>
+      <button class="btn" data-act="saveFarmer">💾 Save</button>
+    </div>
+  </div>
+</section>
+
+<!-- REPORT EDITOR -->
+<section id="s-report" class="hidden"></section>
+
+<!-- PREVIEW -->
+<section id="s-view" class="hidden"></section>
+
+<section id="s-import" class="hidden">
+  <button class="btn-o backbar" data-act="home">← મુખ્ય સ્ક્રીન પર પાછા</button>
+  <div class="card">
+    <h2>WhatsApp લખાણ પેસ્ટ કરો</h2>
+    <p class="muted">ફિલ્ડ એપમાંથી આવેલો આખો મેસેજ અહીં પેસ્ટ કરો. એક સાથે ઘણા રિપોર્ટ પણ પેસ્ટ કરી શકાય.</p>
+    <button class="btn-o wide" data-act="pasteClip">📋 Clipboard માંથી પેસ્ટ</button>
+    <textarea id="impText" style="min-height:220px;margin-top:8px;font-size:15px" placeholder="*Seed Germination Report* ... અહીં પેસ્ટ કરો"></textarea>
+    <div class="row2"><button class="btn-r" data-act="impClear">ખાલી કરો</button><button class="btn" data-act="impCheck">🔍 વાંચો / તપાસો</button></div>
+  </div>
+  <div id="impResult"></div>
+</section>
+
+<section id="s-preview" class="hidden">
+  <div class="card">
+    <h2>રિપોર્ટ (Report)</h2>
+    <div class="prev" id="prevImgs"></div>
+    <button class="btn wide" data-act="dlPng">🖼️ Download Image (PNG)</button>
+    <button class="btn wide" data-act="dlPdf">📄 Download PDF</button>
+    <button class="btn-wa wide" data-act="shareWa">WhatsApp પર મોકલો (ફોટો સાથે)</button>
+    <button class="btn-o wide" data-act="shareWaText">WhatsApp — ફક્ત લખાણ</button>
+    <button class="btn-o wide" data-act="print">🖨️ Print</button>
+    <button class="btn-o wide" data-act="backReport">← રિપોર્ટમાં પાછા</button>
+    <p class="muted">WhatsApp ખુલ્યા પછી Send તમારે જાતે દબાવવાનું રહેશે.</p>
+  </div>
+</section>
+
+<!-- DATA -->
+<section id="s-data" class="hidden">
+  <button class="btn-o backbar" data-act="home">← મુખ્ય સ્ક્રીન પર પાછા</button>
+  <div class="card">
+    <h2>ડેટા અને બેકઅપ</h2>
+    <p id="dataStats" class="muted"></p>
+    <button class="btn wide" data-act="backup">⬇️ Backup Data (JSON)</button>
+    <button class="btn-o wide" data-act="restore">⬆️ Restore Data (JSON)</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+    <p class="muted">Restore કરવાથી જૂનો ડેટા ભૂંસાતો નથી. ફક્ત નવા ખેડૂત અને નવા રિપોર્ટ ઉમેરાય છે. જે Farmer Code પહેલેથી હોય તે બદલાતો નથી.</p>
+    <button class="btn-r wide" data-act="clear">🗑️ Clear All Data</button>
+  </div>
+  <div class="card">
+    <h2>Complaint No. સીરીઝ</h2>
+    <p class="muted">નવી સીરીઝ મળે ત્યારે પહેલો નંબર અહીં લખો. દરેક નવા રિપોર્ટમાં નંબર એક પછી એક આપોઆપ આવશે.</p>
+    <div class="grid">
+      <div class="full"><label>Complaint No. Prefix</label><input data-set="prefix"></div>
+      <div><label>આગલો નંબર (Next No.)</label><input data-set="nextNo" inputmode="numeric"></div>
+      <div><label>સીરીઝ છેલ્લો નંબર (વૈકલ્પિક)</label><input data-set="seriesEnd" inputmode="numeric"></div>
+      <div><label>Area (Meter) — દરેક Sample</label><input data-set="area" inputmode="decimal"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>યાદી (Dropdown Lists)</h2>
+    <p class="muted">અહીં ઉમેરેલાં નામ રિપોર્ટમાં પસંદ કરી શકાશે. છેલ્લે પસંદ કરેલું નામ નવા રિપોર્ટમાં આપોઆપ આવશે.</p>
+    <div id="listsBox"></div>
+    <button class="btn-o wide" data-act="home">← મુખ્ય સ્ક્રીન પર પાછા</button>
+  </div>
+</section>
+</main>
+
+<footer>Developed by <b>NNB</b> · Admin Version 13</footer>
+<div id="printArea"></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= STORAGE ================= */
+const KEY = 'seed_germination_db_v1';
+const LISTS = {village:'Village (ગામ)', bedSize:'Bed Size', variety:'Variety (જાત)', vendor:'Vendor Name', territory:'Territory', tiName:'TI Name', teamLeader:'Team Leader', companyEmp:'Company Employee Name'};
+const BUILTIN_VARIETIES = ['Santana TechniCo', 'Santana IBF', 'Santana Hill', 'Santana IBF Punjab', 'Frysona TechniCo', 'Innovator IBF', 'Kennebec'];
+const DEF_LISTS = {village:[], bedSize:['30×2'], variety:BUILTIN_VARIETIES.slice(), vendor:['Vashist Agro'], territory:['Himmatnagar'], tiName:['Vinodbhai Senta'], teamLeader:['Nayan Bhut'], companyEmp:['Nayan Bhut']};
+const DEF_SETTINGS = {prefix:'26-27/Post-G/', vendor:'', territory:'', tiName:'', teamLeader:'', companyEmp:'', manualTotal:false, lastBackup:0,
+  area:'3', nextNo:'', seriesEnd:'', lists:null};
+function fixSettings(){
+  const st = DB.settings;
+  if (!st.lists || typeof st.lists !== 'object') st.lists = JSON.parse(JSON.stringify(DEF_LISTS));
+  Object.keys(LISTS).forEach(k => { if (!Array.isArray(st.lists[k])) st.lists[k] = (DEF_LISTS[k] || []).slice(); });
+  // fixed company varieties are always in the list
+  BUILTIN_VARIETIES.slice().reverse().forEach(v => { if (!st.lists.variety.some(x => norm(x) === norm(v))) st.lists.variety.unshift(v); });
+  // every village already used by a saved farmer is in the list
+  Object.values(DB.farmers).forEach(f => { const v = String(f.village || '').trim(); if (v && !st.lists.village.some(x => norm(x) === norm(v))) st.lists.village.push(v); });
+  // one-time: remove the old short names that were replaced by the corrected names
+  if (!st.oldVarietiesRemoved){
+    st.lists.variety = st.lists.variety.filter(v => !['snt itc','snt ibf'].includes(norm(v)));
+    st.oldVarietiesRemoved = true;
+  }
+  if (st.area === '' || st.area == null) st.area = '3';
+}
+let DB = {farmers:{}, reports:{}, settings:{...DEF_SETTINGS}};
+let storageOK = true;
+
+function load(){
+  try{
+    localStorage.setItem('__t', '1'); localStorage.removeItem('__t');
+    const raw = localStorage.getItem(KEY);
+    if (raw){
+      const d = JSON.parse(raw);
+      DB.farmers = d.farmers || {}; DB.reports = d.reports || {};
+      DB.settings = Object.assign({}, DEF_SETTINGS, d.settings || {});
+      fixSettings();
+    }
+  }catch(e){ storageOK = false; }
+  try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+}
+let saveT = null, lastSaved = null, dirty = false;
+function save(){
+  clearTimeout(saveT); dirty = false;
+  if (!storageOK) return;
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); lastSaved = new Date(); updateSaveStatus(); }
+  catch(e){ storageOK = false; showStoreWarn(); }
+}
+function saveSoon(){ dirty = true; clearTimeout(saveT); saveT = setTimeout(save, 300); }
+function flush(){ if (dirty) save(); }
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+// another tab changed the data: take the newer copy instead of overwriting it
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try{
+    const d = JSON.parse(e.newValue);
+    DB.farmers = d.farmers || {}; DB.reports = d.reports || {}; DB.settings = Object.assign({}, DEF_SETTINGS, d.settings || {}); fixSettings();
+    if (cur.screen === 'home') renderResults();
+    else if (cur.screen === 'report' && DB.reports[cur.reportId]) openReport(cur.reportId, cur.isNew);
+    else if (cur.screen === 'farmer' && DB.farmers[cur.code]) openFarmer(cur.code);
+    toast('ડેટા બીજી ટેબમાંથી અપડેટ થયો');
+  }catch(err){}
+});
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
+const digits = s => String(s == null ? '' : s).replace(/[\u0AE6-\u0AEF]/g, d => d.charCodeAt(0) - 0x0AE6).replace(/[\u0966-\u096F]/g, d => d.charCodeAt(0) - 0x0966);
+function today(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function dmy(s){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : (s || ''); }
+function pnum(v){
+  const s = digits(v).trim();
+  if (s === '') return {v:0, empty:true};
+  if (!/^\d+(\.\d+)?$/.test(s)) return {v:0, err:true};
+  return {v:Number(s)};
+}
+const fmtN = n => (Math.round(n * 100) / 100).toLocaleString('en-IN', {maximumFractionDigits:2});
+const fmtP = n => n == null ? '—' : n.toFixed(2);
+let idc = 0;
+const uid = p => p + Date.now().toString(36) + (++idc).toString(36);
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2500);
+}
+function showStoreWarn(){
+  const w = $('storeWarn');
+  w.classList.remove('hidden');
+  w.innerHTML = '⚠ આ રીતે ખોલેલી ફાઇલમાં ડેટા ફોનમાં સેવ થઈ શકતો નથી. ફાઇલને ફોનમાં <b>Download</b> કરીને Chrome થી ખોલો. ત્યાં સુધી કામ પૂરું થાય એટલે <b>💾 ડેટા → Backup</b> જરૂર લો.';
+}
+function updateSaveStatus(){
+  const el = $('saveStatus');
+  if (el && lastSaved) el.textContent = '✓ આપોઆપ સેવ થયું ' + lastSaved.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+}
+
+/* ================= CALCULATIONS ================= */
+// largest-remainder rounding so the four percentages add up to exactly 100.00
+function pct4(vals, total){
+  if (!(total > 0)) return null;
+  const scale = 100 * 100;
+  const raw = vals.map(v => v / total * scale);
+  const fl = raw.map(Math.floor);
+  let rest = scale - fl.reduce((a, b) => a + b, 0);
+  const order = raw.map((r, i) => [r - fl[i], i]).sort((a, b) => b[0] - a[0]);
+  for (let k = 0; k < order.length && rest > 0; k++, rest--) fl[order[k][1]]++;
+  return fl.map(x => x / 100);
+}
+function sampleCalc(s){
+  const g = pnum(s.good), r = pnum(s.rot), n = pnum(s.ns), b = pnum(s.blind), a = pnum(s.area), mt = pnum(s.mtotal);
+  const total = g.v + r.v + n.v + b.v;
+  const errs = [];
+  if (g.err || r.err || n.err || b.err || a.err) errs.push('ફક્ત આંકડા લખો (0 કે તેથી વધુ)');
+  let mismatch = false;
+  if (DB.settings.manualTotal && !mt.empty){
+    if (mt.err) errs.push('Total Piece અમાન્ય');
+    else if (mt.v !== total){ mismatch = true; errs.push(`Total Piece ${fmtN(mt.v)} લખ્યું છે, પણ ચાર વિભાગનો સરવાળો ${fmtN(total)} છે`); }
+  }
+  return {good:g.v, rot:r.v, ns:n.v, blind:b.v, area:a.v, hasArea:!a.empty && !a.err, total, pct:pct4([g.v, r.v, n.v, b.v], total), errs, mismatch,
+    empty:g.empty && r.empty && n.empty && b.empty};
+}
+function calcTotals(rep){
+  const T = {area:0, hasArea:false, total:0, good:0, rot:0, ns:0, blind:0};
+  rep.samples.forEach(s => {
+    const c = sampleCalc(s);
+    T.good += c.good; T.rot += c.rot; T.ns += c.ns; T.blind += c.blind;
+    if (c.hasArea){ T.area += c.area; T.hasArea = true; }
+  });
+  T.total = T.good + T.rot + T.ns + T.blind;
+  T.pct = pct4([T.good, T.rot, T.ns, T.blind], T.total);
+  return T;
+}
+function dap(rep, f){
+  if (!f || !f.sowingDate || !rep.date) return '';
+  const d = Math.round((Date.parse(rep.date) - Date.parse(f.sowingDate)) / 864e5);
+  return isFinite(d) ? String(d) : '';
+}
+
+/* ================= NAVIGATION ================= */
+const cur = {screen:'home', code:null, reportId:null, isNew:false, editCode:null, pages:null};
+let popping = false;
+const PARENT = {preview:'report', import:'home', view:'farmer', report:'farmer', fform:'home', farmer:'home', data:'home'};
+function show(scr){
+  if (!popping && scr !== cur.screen && scr !== 'home'){ try{ history.pushState({s:scr}, ''); }catch(e){} }
+  cur.screen = scr;
+  ['home','farmer','fform','report','view','import','preview','data'].forEach(s => $('s-' + s).classList.toggle('hidden', s !== scr));
+  window.scrollTo(0, 0);
+  if (scr === 'home') renderResults();
+  if (scr === 'data') renderData();
+}
+
+/* ================= SEARCH / HOME ================= */
+function farmerReports(code){
+  return Object.values(DB.reports).filter(r => r.farmerCode === code)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.created - a.created);
+}
+function profileTable(f){
+  const rows = [['Farmer Code', f.code], ['Farmer Name', f.name], ['Village', f.village], ['Variety', f.variety],
+    ['Total Bags', f.totalBags], ['Problem Bags', f.problemBags], ['Sowing Date', dmy(f.sowingDate)], ['Cutting Date', dmy(f.cuttingDate)]];
+  return '<table class="ptab">' + rows.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v) || '—'}</td></tr>`).join('') + '</table>';
+}
+function reportsHtml(code){
+  const list = farmerReports(code);
+  if (!list.length) return '<p class="muted">હજુ કોઈ રિપોર્ટ નથી.</p>';
+  return list.map(r => {
+    const T = calcTotals(r);
+    return `<div class="rep"><div class="top"><div><b>${dmy(r.date)}</b> ${r.complaintNo ? '· Complaint ' + esc(r.complaintNo) : ''}<br>
+      <span class="muted">${r.samples.length} Sample · Total ${fmtN(T.total)} · Good ${T.pct ? fmtP(T.pct[0]) + '%' : '—'}</span></div>
+      <div><span class="badge ${r.status === 'saved' ? 's' : 'd'}">${r.status === 'saved' ? 'Saved' : 'Draft'}</span></div></div>
+      <div class="row2"><button class="btn" data-act="${r.status === 'saved' ? 'viewReport' : 'openReport'}" data-id="${r.id}">${r.status === 'saved' ? '👁️ જુઓ' : 'ચાલુ રાખો'}</button>
+      <button class="btn-r" data-act="delReport" data-id="${r.id}">ડિલીટ</button></div></div>`;
+  }).join('');
+}
+function farmerCard(f){
+  const n = farmerReports(f.code).length;
+  return `<div class="res" data-act="openFarmer" data-code="${esc(f.code)}"><b>${esc(f.code)}</b> — ${esc(f.name)}<div class="sub">${esc(f.village || '—')} · ${esc(f.variety || '—')} · ${n} રિપોર્ટ</div></div>`;
+}
+function renderResults(){
+  const box = $('results');
+  const raw = $('q').value, q = norm(digits(raw));
+  const all = Object.values(DB.farmers);
+  if (!q){
+    const recent = Object.values(DB.reports).sort((a, b) => b.updated - a.updated).slice(0, 8);
+    box.innerHTML = `<div class="card"><h2>તાજેતરના રિપોર્ટ</h2><p class="muted">કુલ ${all.length} ખેડૂત · ${Object.keys(DB.reports).length} રિપોર્ટ સેવ છે</p>` +
+      (recent.length ? recent.map(r => { const f = DB.farmers[r.farmerCode] || {};
+        return `<div class="res" data-act="${r.status === 'saved' ? 'viewReport' : 'openReport'}" data-id="${r.id}"><b>${esc(r.farmerCode)}</b> — ${esc(f.name || '')}<div class="sub">${dmy(r.date)} · ${r.samples.length} Sample · <span class="badge ${r.status === 'saved' ? 's' : 'd'}">${r.status === 'saved' ? 'Saved' : 'Draft'}</span></div></div>`; }).join('')
+        : '<p class="muted">હજુ કોઈ રિપોર્ટ નથી. ઉપર ખેડૂત શોધો કે નવો ખેડૂત ઉમેરો.</p>') + '</div>';
+    return;
+  }
+  const list = all.filter(f => [f.code, f.name, f.village].some(v => norm(digits(v)).includes(q)))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const exact = DB.farmers[digits(raw).trim()];
+  let h = '';
+  if (exact){
+    h += `<div class="card"><h2>✔ ખેડૂત મળ્યો</h2>${profileTable(exact)}
+      <button class="btn wide" data-act="newReport" data-code="${esc(exact.code)}">+ નવો રિપોર્ટ (New Report)</button>
+      <button class="btn-o wide" data-act="editFarmer" data-code="${esc(exact.code)}">✏️ ખેડૂત વિગત બદલો</button>
+      <h3>જૂના રિપોર્ટ (Report History)</h3>${reportsHtml(exact.code)}</div>`;
+    const others = list.filter(f => f.code !== exact.code);
+    if (others.length) h += `<div class="card"><h2>બીજા મળતા ખેડૂત</h2>${others.map(farmerCard).join('')}</div>`;
+  } else if (list.length){
+    h += `<div class="card"><h2>${list.length} ખેડૂત મળ્યા</h2>${list.map(farmerCard).join('')}</div>`;
+  } else {
+    h += `<div class="card"><h2>કોઈ ખેડૂત ન મળ્યો</h2><p class="muted">"${esc(raw)}" નામ/કોડ/ગામ સાથે કોઈ ખેડૂત સેવ નથી.</p>
+      <button class="btn wide" data-act="newFarmer" data-pre="${esc(raw.trim())}">+ નવો ખેડૂત ઉમેરો</button></div>`;
+  }
+  box.innerHTML = h;
+}
+
+/* ================= FARMER ================= */
+function openFarmer(code){
+  const f = DB.farmers[code]; if (!f) return;
+  cur.code = code;
+  $('s-farmer').innerHTML = `<button class="btn-o backbar" data-act="home">← શોધ પર પાછા</button><div class="card"><h2>ખેડૂત વિગત</h2>${profileTable(f)}
+    <button class="btn-o wide" data-act="editFarmer" data-code="${esc(code)}">✏️ ખેડૂત વિગત બદલો (Edit)</button></div>
+    <div class="card"><button class="btn wide" data-act="newReport" data-code="${esc(code)}">+ નવો રિપોર્ટ (New Report)</button>
+    <h3>જૂના રિપોર્ટ (Report History)</h3>${reportsHtml(code)}</div>`;
+  show('farmer');
+}
+const FF = ['code','name','village','variety','totalBags','problemBags','sowingDate','cuttingDate'];
+function farmerForm(code, pre){
+  cur.editCode = code || null;
+  const f = code ? DB.farmers[code] : {};
+  FF.forEach(k => { if (k !== 'variety' && k !== 'village') $('f_' + k).value = f[k] || ''; });
+  $('f_variety').innerHTML = optionsHtml('variety', f.variety || '');
+  $('f_village').innerHTML = optionsHtml('village', f.village || '');
+  $('f_cuttingDate').max = f.sowingDate || '';
+  FF.forEach(k => $('f_' + k).classList.remove('bad'));
+  if (!code && pre){ if (/^\d+$/.test(digits(pre))) $('f_code').value = digits(pre); else $('f_name').value = pre; }
+  $('f_code').readOnly = !!code;
+  $('fformTitle').textContent = code ? 'ખેડૂત વિગત બદલો (Edit Farmer)' : 'નવો ખેડૂત (New Farmer)';
+  $('fformMsg').innerHTML = '';
+  show('fform');
+  if (!code) $(pre && /^\d+$/.test(digits(pre)) ? 'f_name' : 'f_code').focus();
+}
+function saveFarmer(){
+  const d = {};
+  FF.forEach(k => { d[k] = $('f_' + k).value.trim(); });
+  if (d.variety === '__add') d.variety = '';
+  if (d.village === '__add') d.village = '';
+  d.code = digits(d.code);
+  const msg = $('fformMsg');
+  FF.forEach(k => $('f_' + k).classList.remove('bad'));
+  const fe = farmerErrors(d);
+  if (fe.E.length){
+    fe.bad.forEach(k => $('f_' + k).classList.add('bad'));
+    msg.innerHTML = '<div class="banner red" style="margin-top:8px"><b>Save થયું નથી:</b><ul style="margin:6px 0 0;padding-left:20px">' + fe.E.map(e => `<li>${esc(e)}</li>`).join('') + '</ul></div>';
+    return;
+  }
+  if (!cur.editCode){
+    if (DB.farmers[d.code]){
+      msg.innerHTML = `આ Farmer Code (${esc(d.code)}) પહેલેથી સેવ છે: <b>${esc(DB.farmers[d.code].name)}</b>. જૂની વિગત બદલાઈ નથી.
+        <button class="btn-o wide" data-act="openFarmer" data-code="${esc(d.code)}">એ ખેડૂત ખોલો</button>`;
+      return;
+    }
+    const same = Object.values(DB.farmers).find(f => norm(f.name) === norm(d.name) && norm(f.village) === norm(d.village));
+    if (same && !confirm(`આ નામ અને ગામનો ખેડૂત પહેલેથી છે (Code ${same.code}). છતાં નવો ખેડૂત ઉમેરવો છે?`)) return;
+    d.created = Date.now();
+  } else {
+    d.created = DB.farmers[cur.editCode].created || Date.now();
+  }
+  d.updated = Date.now();
+  DB.farmers[d.code] = d;
+  save();
+  toast('ખેડૂત સેવ થયો ✓');
+  openFarmer(d.code);
+}
+
+/* ================= DROPDOWNS ================= */
+function optionsHtml(list, val){
+  const items = DB.settings.lists[list] || [];
+  let h = `<option value="">— પસંદ કરો —</option>`;
+  items.forEach(o => { h += `<option value="${esc(o)}"${o === val ? ' selected' : ''}>${esc(o)}</option>`; });
+  if (val && !items.includes(val)) h += `<option value="${esc(val)}" selected>${esc(val)}</option>`;
+  h += `<option value="__add">➕ નવું ઉમેરો…</option>`;
+  return h;
+}
+function addToList(list, sel){
+  const name = (prompt(`નવું ${LISTS[list]} લખો:`) || '').trim();
+  if (!name) return null;
+  const arr = DB.settings.lists[list];
+  const found = arr.find(x => norm(x) === norm(name));
+  if (!found) arr.push(name);
+  save();
+  return found || name;
+}
+
+/* ================= IMPORT (paste WhatsApp text) ================= */
+let IMP = [];
+const toISO = v => { const m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/.exec(String(v).trim()); if (!m) return ''; let y = m[3]; if (y.length === 2) y = '20' + y; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; };
+const FKEYS = {'f. code':'code','f code':'code','farmer code':'code','farmer name':'name','village':'village','variety':'variety','total bags':'totalBags','problem bags':'problemBags','sowing date':'sowingDate','cutting date':'cuttingDate'};
+const RKEYS = {'date':'date','vendor name':'vendor','territory':'territory','ti name':'tiName','team leader':'teamLeader','vendor employee':'vendorEmp','company employee':'companyEmp',
+  'vehicle number':'vehicle','seed date':'seedDate','cs name / lot no':'lot','cs name / lot number':'lot','tracking no':'tracking','sowing time':'sowingTime','depth':'depth','bed size':'bedSize',
+  'per acre bags':'perAcreBags','1st irrigation date':'irrDate','irrigation time':'irrTime'};
+const DATEF = ['sowingDate','cuttingDate','date','seedDate','irrDate'];
+const SKEYS = {'good piece':'good','rottage piece':'rot','rotten piece':'rot','not sprouting':'ns','non sprouted':'ns','blind piece':'blind','total piece':'given'};
+function parseOne(block){
+  const out = {f:{}, r:{}, samples:[], warn:[], err:[]};
+  let cur = null, mode = '';
+  const lines = block.split(/\r?\n/).map(l => l.replace(/^\s*\[[^\]]*\]\s*[^:]{1,40}:\s*/, '').replace(/[*_]/g, '').trim());
+  for (const line of lines){
+    if (!line) continue;
+    if (/^developed by/i.test(line)) break;
+    if (/^(કુલ\s*\(total\)|કુલ|total)$/i.test(line)){ mode = 'total'; continue; }
+    const sm = line.match(/^sample\s*([^—–\-|]*?)\s*[—–\-]\s*plot\s*([^|]*?)\s*\|\s*area\s*([\d.]*)\s*m?\s*$/i);
+    if (sm){ cur = {id:uid('s'), plot:sm[2].trim().replace(/^-$/, ''), sampleNo:sm[1].trim(), area:sm[3] || String(DB.settings.area || '3'), good:'', rot:'', ns:'', blind:'', mtotal:'', given:null}; out.samples.push(cur); mode = 'sample'; continue; }
+    const kv = line.match(/^([^:]+?)\s*:\s*(.*)$/);
+    if (!kv) continue;
+    const key = norm(kv[1]), val = kv[2].trim();
+    if (key === 'remarks'){ out.r.remarks = val; mode = 'end'; continue; }
+    if (mode === 'total' || mode === 'end') continue;
+    if (mode === 'sample' && cur && SKEYS[key]){
+      const n = digits(val).replace(/[^\d.]/g, '');
+      if (SKEYS[key] === 'given') cur.given = n === '' ? null : Number(n); else cur[SKEYS[key]] = n;
+      continue;
+    }
+    if (key === 'complaint no' || key === 'complaint no.'){
+      const i = val.lastIndexOf('/');
+      out.r.prefix = i >= 0 ? val.slice(0, i + 1) : ''; out.r.complaintNo = i >= 0 ? val.slice(i + 1).trim() : val; continue;
+    }
+    if (FKEYS[key]){ const k = FKEYS[key]; out.f[k] = DATEF.includes(k) ? toISO(val) : (k === 'code' ? digits(val).trim() : val); continue; }
+    if (RKEYS[key]){ const k = RKEYS[key]; out.r[k] = DATEF.includes(k) ? toISO(val) : val; continue; }
+  }
+  if (!out.f.code) out.err.push('F. Code મળ્યો નથી');
+  if (!out.samples.length) out.err.push('એક પણ Sample મળ્યો નથી');
+  out.samples.forEach((s, i) => {
+    const c = sampleCalc(s);
+    if (c.empty) out.warn.push(`Sample ${s.sampleNo || i + 1}: આંકડા નથી`);
+    if (s.given != null && s.given !== c.total) out.warn.push(`Sample ${s.sampleNo || i + 1}: લખાણમાં Total ${s.given}, પણ ચાર વિભાગનો સરવાળો ${c.total} — સરવાળો વાપર્યો`);
+    delete s.given;
+  });
+  if (out.f.sowingDate && out.f.cuttingDate && out.f.cuttingDate > out.f.sowingDate) out.warn.push('Cutting Date વાવેતર પછીની છે — ખેડૂત વિગત તપાસો');
+  if (!out.r.date) out.r.date = today();
+  return out;
+}
+function parseAll(text){
+  const parts = String(text || '').split(/(?=\*?\s*Seed Germination Report)/i).filter(b => /Seed Germination Report/i.test(b));
+  return (parts.length ? parts : (String(text || '').trim() ? [text] : [])).map(parseOne);
+}
+function existingReport(p){
+  if (!p.r.complaintNo) return null;
+  return Object.values(DB.reports).find(x => x.farmerCode === p.f.code && x.complaintNo === p.r.complaintNo);
+}
+function checkImport(){
+  IMP = parseAll($('impText').value);
+  const box = $('impResult');
+  if (!IMP.length){ box.innerHTML = '<div class="banner red">લખાણમાં કોઈ રિપોર્ટ મળ્યો નથી. ફિલ્ડ એપનો આખો મેસેજ પેસ્ટ કરો.</div>'; return; }
+  box.innerHTML = IMP.map((p, k) => {
+    const T = calcTotals(p), pc = T.pct, ex = DB.farmers[p.f.code], er = existingReport(p);
+    return `<div class="card"><h2>રિપોર્ટ ${k + 1}: ${esc(p.f.code || '—')} — ${esc(p.f.name || '')}</h2>
+      <div class="muted">Complaint ${esc((p.r.prefix || '') + (p.r.complaintNo || '—'))} · તારીખ ${dmy(p.r.date)} · ${p.samples.length} Sample · ${esc(p.f.village || '')} · ${esc(p.f.variety || '')}</div>
+      ${ex ? '<div class="muted">✔ આ ખેડૂત પહેલેથી સેવ છે</div>' : '<div class="muted">➕ નવો ખેડૂત ઉમેરાશે</div>'}
+      ${er ? '<div class="warn">⚠ આ Complaint No. નો રિપોર્ટ પહેલેથી છે — સેવ કરતી વખતે પૂછશે</div>' : ''}
+      <table class="sum" style="margin-top:8px"><tr><th></th><th>Total</th><th>Good</th><th>Rottage</th><th>Not Sprout</th><th>Blind</th></tr>
+      <tr><th>Total</th><td><b>${fmtN(T.total)}</b></td><td>${fmtN(T.good)}</td><td>${fmtN(T.rot)}</td><td>${fmtN(T.ns)}</td><td>${fmtN(T.blind)}</td></tr>
+      <tr><th>%</th><td><b>${pc ? '100%' : '—'}</b></td><td><b>${pc ? fmtP(pc[0]) + '%' : '—'}</b></td><td>${pc ? fmtP(pc[1]) + '%' : '—'}</td><td>${pc ? fmtP(pc[2]) + '%' : '—'}</td><td>${pc ? fmtP(pc[3]) + '%' : '—'}</td></tr></table>
+      ${p.err.map(e => `<div class="warn">✕ ${esc(e)} — આ રિપોર્ટ સેવ નહીં થાય</div>`).join('')}
+      ${p.warn.map(e => `<div class="warn">⚠ ${esc(e)}</div>`).join('')}</div>`;
+  }).join('') + (IMP.some(p => !p.err.length) ? `<button class="btn wide" data-act="impSave">✔ સેવ કરો અને રિપોર્ટ બનાવો</button>` : '');
+}
+function addToLists(f, r){
+  const add = (k, v) => { v = String(v || '').trim(); if (v && !DB.settings.lists[k].some(x => norm(x) === norm(v))) DB.settings.lists[k].push(v); };
+  if (!['snt itc','snt ibf'].includes(norm(f.variety))) add('variety', f.variety);
+  add('village', f.village); ['vendor','territory','tiName','teamLeader','companyEmp'].forEach(k => add(k, r[k]));
+  String(r.bedSize || '').split(',').forEach(v => add('bedSize', v));
+}
+function saveImport(){
+  const ok = IMP.filter(p => !p.err.length);
+  let added = 0, skipped = 0, lastId = null;
+  for (const p of ok){
+    const code = p.f.code, ex = DB.farmers[code];
+    if (!ex){
+      DB.farmers[code] = Object.assign({code, name:'', village:'', variety:'', totalBags:'', problemBags:'', sowingDate:'', cuttingDate:''}, p.f, {created:Date.now(), updated:Date.now()});
+      if (!DB.farmers[code].name) DB.farmers[code].name = '(નામ નથી)';
+    } else {
+      const diff = [];
+      Object.keys(p.f).forEach(k => {
+        if (k === 'code' || !p.f[k]) return;
+        if (!ex[k]) ex[k] = p.f[k];
+        else if (String(ex[k]).trim() !== String(p.f[k]).trim()) diff.push([k, ex[k], p.f[k]]);
+      });
+      if (diff.length && confirm(`Farmer ${code} ની વિગત જુદી છે:\n\n` + diff.map(([k, a, b]) => `${k}: "${DATEF.includes(k) ? dmy(a) : a}" → "${DATEF.includes(k) ? dmy(b) : b}"`).join('\n') + '\n\nનવી વિગતથી અપડેટ કરવું છે? (ના = જૂની વિગત રહેશે)')){
+        diff.forEach(([k, , b]) => { ex[k] = b; });
+      }
+      ex.updated = Date.now();
+    }
+    addToLists(p.f, p.r);
+    const old = existingReport(p);
+    const base = {prefix:DB.settings.prefix, complaintNo:'', vendor:'', territory:'', tiName:'', teamLeader:'', companyEmp:'', vendorEmp:'', vehicle:'', seedDate:'', lot:'',
+      tracking:'', sowingTime:'', depth:'', bedSize:'', perAcreBags:'', irrDate:'', irrTime:'', remarks:''};
+    if (old){
+      if (!confirm(`Complaint ${(old.prefix || '') + old.complaintNo} (${dmy(old.date)}) નો રિપોર્ટ પહેલેથી છે.\nનવા લખાણથી બદલવો છે? (ના = આ રિપોર્ટ છોડી દેવાશે)`)){ skipped++; continue; }
+      Object.assign(old, base, p.r, {samples:p.samples, updated:Date.now(), status:'saved'});
+      lastId = old.id; added++;
+    } else {
+      const r = Object.assign({id:'R' + Date.now().toString(36).toUpperCase() + added, farmerCode:code, created:Date.now(), updated:Date.now(), status:'saved', date:today()}, base, p.r, {samples:p.samples});
+      DB.reports[r.id] = r; lastId = r.id; added++;
+    }
+    const n = parseInt(digits(p.r.complaintNo), 10), nx = parseInt(digits(DB.settings.nextNo), 10);
+    if (!isNaN(n) && (!p.r.prefix || p.r.prefix === DB.settings.prefix) && !isNaN(nx) && n >= nx) DB.settings.nextNo = String(n + 1);
+  }
+  save();
+  IMP = []; $('impText').value = ''; $('impResult').innerHTML = '';
+  toast(`${added} રિપોર્ટ સેવ થયા` + (skipped ? `, ${skipped} છોડ્યા` : ''));
+  if (added === 1 && lastId) viewReport(lastId); else show('home');
+}
+
+
+/* ================= REQUIRED FIELDS & RULES ================= */
+const FARMER_REQ = [['code','Farmer Code'],['name','Farmer Name'],['village','Village (ગામ)'],['variety','Variety (જાત)'],
+  ['totalBags','Total Bags (કુલ બેગ)'],['problemBags','Problem Bags (પ્રોબ્લેમ બેગ)'],['sowingDate','Sowing Date (વાવેતર)'],['cuttingDate','Cutting Date (કટિંગ)']];
+function farmerErrors(f){
+  const E = [], bad = [];
+  FARMER_REQ.forEach(([k, l]) => { if (!String(f[k] || '').trim()){ E.push(l + ' ફરજિયાત છે'); bad.push(k); } });
+  ['totalBags','problemBags'].forEach(k => { if (String(f[k] || '').trim() && pnum(f[k]).err){ E.push((k === 'totalBags' ? 'Total Bags' : 'Problem Bags') + ' માં ફક્ત આંકડા લખો'); bad.push(k); } });
+  const tb = pnum(f.totalBags), pb = pnum(f.problemBags);
+  if (!tb.err && !pb.err && !tb.empty && !pb.empty && pb.v > tb.v){ E.push('Problem Bags કુલ બેગ કરતાં વધારે ન હોઈ શકે'); bad.push('problemBags'); }
+  if (f.sowingDate && f.cuttingDate && f.cuttingDate > f.sowingDate){ E.push('Cutting Date વાવેતર (Sowing Date) પછીની ન હોઈ શકે — કટિંગ હંમેશા વાવેતર પહેલાં કે તે જ દિવસે થાય'); bad.push('cuttingDate'); }
+  return {E, bad};
+}
+const REPORT_REQ = [['date','Report Date'],['vendor','Vendor Name'],['territory','Territory'],['tiName','TI Name'],['teamLeader','Team Leader'],
+  ['companyEmp','Company Employee Name'],['depth','Depth'],['bedSize','Bed Size']];
+function reportErrors(r){
+  const E = [], bad = [];
+  REPORT_REQ.forEach(([k, l]) => { if (!String(r[k] || '').trim()){ E.push(l + ' ફરજિયાત છે'); bad.push(k); } });
+  const fe = farmerErrors(DB.farmers[r.farmerCode] || {});
+  if (fe.E.length) E.push('ખેડૂત વિગત અધૂરી/ખોટી (' + fe.E.join('; ') + ') — "ખેડૂતના બધા રિપોર્ટ" માં જઈને ખેડૂત વિગત Edit કરો');
+  if (!r.samples.length) E.push('ઓછામાં ઓછો એક Sample ફરજિયાત છે');
+  r.samples.forEach((s, i) => {
+    const c = sampleCalc(s);
+    if (!String(s.plot || '').trim()){ E.push(`Sample ${i + 1}: Plot No ફરજિયાત છે`); bad.push('plot:' + s.id); }
+    if (c.empty){ E.push(`Sample ${i + 1}: Piece ની સંખ્યા લખો (કે Sample ડિલીટ કરો)`); bad.push('good:' + s.id); }
+    else if (c.total <= 0){ E.push(`Sample ${i + 1}: Total Piece 0 ન હોઈ શકે`); bad.push('good:' + s.id); }
+    c.errs.forEach(e => E.push(`Sample ${i + 1}: ${e}`));
+  });
+  return {E, bad};
+}
+function showReportErrors(res){
+  document.querySelectorAll('#s-report .bad').forEach(el => el.classList.remove('bad'));
+  const box = $('saveErr');
+  if (!res.E.length){ box.innerHTML = ''; return; }
+  res.bad.forEach(k => {
+    let el;
+    if (k.includes(':')){ const [f, id] = k.split(':'); el = document.querySelector(`[data-sf="${f}"][data-id="${id}"]`); }
+    else if (k === 'bedSize') el = $('bedBox');
+    else el = document.querySelector(`[data-rf="${k}"]`);
+    if (el){ el.classList.add('bad'); const d = el.closest('details'); if (d) d.open = true; }
+  });
+  box.innerHTML = '<div class="banner red"><b>Save થયો નથી — આ વિગત ભરો:</b><ul style="margin:6px 0 0;padding-left:20px">' + res.E.map(e => `<li>${esc(e)}</li>`).join('') + '</ul></div>';
+  box.scrollIntoView({block:'center'});
+}
+
+/* ================= REPORT VIEW (read only) ================= */
+function viewReport(id){
+  const r = DB.reports[id]; if (!r) return;
+  cur.reportId = id; cur.code = r.farmerCode; cur.from = 'view';
+  const f = DB.farmers[r.farmerCode] || {code:r.farmerCode};
+  const kv = rows => {
+    const fill = rows.filter(([, v]) => v !== '' && v != null);
+    return fill.length ? '<table class="ptab">' + fill.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('') + '</table>' : '<p class="muted">કંઈ ભરેલું નથી</p>';
+  };
+  const T = calcTotals(r), p = T.pct;
+  const rows = r.samples.map((s, i) => { const c = sampleCalc(s);
+    return `<tr><td>${i + 1}</td><td>${esc(s.plot)}</td><td>${esc(s.sampleNo)}</td><td>${esc(s.area)}</td><td><b>${c.empty ? '' : fmtN(c.total)}</b></td><td>${esc(s.good)}</td><td>${esc(s.rot)}</td><td>${esc(s.ns)}</td><td>${esc(s.blind)}</td></tr>`; }).join('');
+  $('s-view').innerHTML = `
+  <button class="btn-o backbar" data-act="openFarmer" data-code="${esc(r.farmerCode)}">← ખેડૂતના બધા રિપોર્ટ</button>
+  <div class="card">
+    <h2>રિપોર્ટ — ${esc(f.name || r.farmerCode)}</h2>
+    <div class="muted">Report ID: <b>${esc(r.id)}</b> · <span class="badge ${r.status === 'saved' ? 's' : 'd'}">${r.status === 'saved' ? 'Saved' : 'Draft'}</span></div>
+    ${r.status === 'saved' ? `<button class="btn wide" data-act="preview">📄 રિપોર્ટ ફોટો / PDF / WhatsApp</button>` : `<div class="banner" style="margin-top:10px">📝 આ રિપોર્ટ હજુ Save થયો નથી. Edit માં જઈને <b>💾 Save Report</b> દબાવો — પછી જ મોકલી શકાશે.</div>`}
+    <button class="btn-o wide" data-act="editReport">✏️ Edit (બદલો / Sample ઉમેરો)</button>
+  </div>
+  <div class="card"><h2>રિપોર્ટ વિગત</h2>${kv([['Complaint No.', r.complaintNo ? (r.prefix || '') + r.complaintNo : ''], ['Report Date', dmy(r.date)],
+    ['Vendor Name', r.vendor], ['Territory', r.territory], ['TI Name', r.tiName], ['Team Leader', r.teamLeader],
+    ['Vendor Employee', r.vendorEmp], ['Company Employee', r.companyEmp]])}</div>
+  <div class="card"><h2>ખેડૂત વિગત</h2>${kv([['Farmer Code', f.code], ['Farmer Name', f.name], ['Village', f.village], ['Variety', f.variety],
+    ['Total Bags', f.totalBags], ['Problem Bags', f.problemBags], ['Sowing Date', dmy(f.sowingDate)], ['Cutting Date', dmy(f.cuttingDate)], ['Days After Planting', dap(r, f)]])}</div>
+  <div class="card"><h2>Seed / Field Details</h2>${kv([['Vehicle Number', r.vehicle], ['Seed Date', dmy(r.seedDate)], ['CS Name / Lot No', r.lot],
+    ['Tracking No', r.tracking], ['Sowing Time', r.sowingTime], ['Depth', r.depth], ['Bed Size', r.bedSize], ['Per Acre Bags', r.perAcreBags],
+    ['1st Irrigation Date', dmy(r.irrDate)], ['Irrigation Time', r.irrTime]])}</div>
+  <div class="card"><h2>Samples (${r.samples.length})</h2>
+    <div style="overflow-x:auto"><table class="sum" style="font-size:13px;min-width:460px">
+      <tr><th>Sr</th><th>Plot</th><th>Sample</th><th>Area</th><th>Total</th><th>Good</th><th>Rottage</th><th>Not Sprout</th><th>Blind</th></tr>
+      ${rows}
+      <tr><th></th><th></th><th></th><th>Total</th><td><b>${fmtN(T.total)}</b></td><td><b>${fmtN(T.good)}</b></td><td><b>${fmtN(T.rot)}</b></td><td><b>${fmtN(T.ns)}</b></td><td><b>${fmtN(T.blind)}</b></td></tr>
+      <tr><th></th><th></th><th></th><th>%</th><td><b>${p ? '100%' : '—'}</b></td><td><b>${p ? fmtP(p[0]) + '%' : '—'}</b></td><td><b>${p ? fmtP(p[1]) + '%' : '—'}</b></td><td><b>${p ? fmtP(p[2]) + '%' : '—'}</b></td><td><b>${p ? fmtP(p[3]) + '%' : '—'}</b></td></tr>
+    </table></div></div>
+  ${r.remarks ? `<div class="card"><h2>Remarks</h2><p style="margin:0">${esc(r.remarks)}</p></div>` : ''}
+  <button class="btn wide" data-act="editReport">✏️ Edit (બદલો / Sample ઉમેરો)</button>`;
+  show('view');
+}
+
+/* ================= REPORT EDITOR ================= */
+const REMEMBER = ['vendor','territory','tiName','teamLeader','companyEmp'];
+function newSample(n, plot){ return {id:uid('s'), plot:plot || '', sampleNo:String(n), area:String(DB.settings.area || '3'), good:'', rot:'', ns:'', blind:'', mtotal:''}; }
+function newReport(code){
+  const s = DB.settings;
+  const r = {id:'R' + Date.now().toString(36).toUpperCase(), farmerCode:code, created:Date.now(), updated:Date.now(), status:'draft',
+    date:today(), prefix:s.prefix, complaintNo:takeComplaintNo(), vendor:s.vendor, territory:s.territory, tiName:s.tiName, teamLeader:s.teamLeader,
+    companyEmp:s.companyEmp, vendorEmp:'', vehicle:'', seedDate:'', lot:'', tracking:'', sowingTime:'', depth:'', bedSize:'',
+    perAcreBags:'', irrDate:'', irrTime:'', remarks:'', samples:[newSample(1)]};
+  DB.reports[r.id] = r; save();
+  openReport(r.id, true);
+}
+function takeComplaintNo(){
+  const st = DB.settings;
+  let n = parseInt(digits(st.nextNo), 10);
+  if (isNaN(n)){
+    const used = Object.values(DB.reports).map(r => parseInt(digits(r.complaintNo), 10)).filter(x => !isNaN(x));
+    if (!used.length) return '';
+    n = Math.max(...used) + 1;
+  }
+  const end = parseInt(digits(st.seriesEnd), 10);
+  if (!isNaN(end) && n > end){ setTimeout(() => toast('Complaint સીરીઝ પૂરી થઈ ગઈ — 💾 ડેટા માં નવી સીરીઝ લખો'), 400); return ''; }
+  st.nextNo = String(n + 1);
+  return String(n);
+}
+function dupComplaint(r){
+  if (!r.complaintNo) return null;
+  return Object.values(DB.reports).find(x => x.id !== r.id && x.complaintNo === r.complaintNo && (x.prefix || '') === (r.prefix || ''));
+}
+function bedChips(r){
+  const sel = String(r.bedSize || '').split(',').map(x => x.trim()).filter(Boolean);
+  const list = DB.settings.lists.bedSize || [];
+  const items = list.concat(sel.filter(x => !list.includes(x)));
+  return `<label>Bed Size * (એક કે વધુ પસંદ કરો)</label><div>${items.map(o =>
+    `<button class="chipb ${sel.includes(o) ? 'on' : ''}" data-act="bed" data-v="${esc(o)}">${sel.includes(o) ? '✓ ' : ''}${esc(o)}</button>`).join('')}
+    <button class="chipb" data-act="bedAdd">➕ નવું</button></div>`;
+}
+function rsel(key, label, cls){
+  const r = DB.reports[cur.reportId];
+  return `<div class="${cls || ''}"><label>${label}</label><select data-rf="${key}" data-list="${key}">${optionsHtml(key, r[key])}</select></div>`;
+}
+function rin(key, label, type, cls){
+  const r = DB.reports[cur.reportId];
+  return `<div class="${cls || ''}"><label>${label}</label><input data-rf="${key}" ${type ? `type="${type}"` : ''} value="${esc(r[key])}"></div>`;
+}
+function openReport(id, isNew){
+  const r = DB.reports[id]; if (!r) return;
+  cur.reportId = id; cur.code = r.farmerCode; cur.isNew = !!isNew; cur.from = 'edit'; cur.cameFromView = false;
+  const f = DB.farmers[r.farmerCode] || {code:r.farmerCode, name:'(ખેડૂત ડેટા નથી)'};
+  $('s-report').innerHTML = `
+  <div class="card">
+    <span class="mode ${isNew ? 'n' : 'c'}">${isNew ? 'નવો રિપોર્ટ (New Report)' : 'ચાલુ રિપોર્ટ (Continue Existing Report)'}</span>
+    <div class="fbox"><b>${esc(f.code)} — ${esc(f.name)}</b><br>
+      <span class="muted">${esc(f.village || '—')} · ${esc(f.variety || '—')} · Bags ${esc(f.totalBags || '—')} · Problem Bags ${esc(f.problemBags || '—')}<br>
+      Sowing ${dmy(f.sowingDate) || '—'} · Cutting ${dmy(f.cuttingDate) || '—'}</span></div>
+    <div class="muted">Report ID: <b>${esc(r.id)}</b> · <span class="badge ${r.status === 'saved' ? 's' : 'd'}" id="repBadge">${r.status === 'saved' ? 'Saved' : 'Draft'}</span></div>
+    <div class="grid" style="margin-top:10px">
+      ${rin('date', 'Report Date *', 'date')}
+      <div><label>Complaint No. <span class="muted">(${esc(r.prefix || '')})</span></label><input data-rf="complaintNo" inputmode="numeric" value="${esc(r.complaintNo)}"><div class="warn" id="cnoWarn"></div></div>
+    </div>
+    <details ${isNew ? 'open' : ''} style="margin-top:10px"><summary>રિપોર્ટની બીજી વિગત (Vendor, Territory…)</summary>
+      <div class="grid">${rsel('vendor', 'Vendor Name *')}${rsel('territory', 'Territory *')}${rsel('tiName', 'TI Name *')}${rsel('teamLeader', 'Team Leader *')}
+      ${rin('vendorEmp', 'Vendor Employee Name')}${rsel('companyEmp', 'Company Employee Name *')}</div></details>
+    <details><summary>Seed Detail</summary>
+      <div class="grid">${rin('vehicle', 'Vehicle Number')}${rin('seedDate', 'Date', 'date')}${rin('lot', 'CS Name / Lot Number', '', 'full')}</div>
+      <p class="muted">Variety અને Bags ખેડૂત વિગતમાંથી આપોઆપ આવશે.</p></details>
+    <details><summary>Field Details (Tracking No, Depth, Bed Size…)</summary>
+      <div class="grid">${rin('tracking', 'Tracking No')}${rin('sowingTime', 'Sowing Time')}${rin('depth', 'Depth *')}<div class="full" id="bedBox">${bedChips(r)}</div>
+      ${rin('perAcreBags', 'Per Acre Bags')}${rin('irrDate', '1st Irrigation Date', 'date')}${rin('irrTime', 'Irrigation Time')}
+      <div><label>Days After Planting</label><input id="dapView" readonly></div></div>
+      <p class="muted">Sowing Date, Cutting Date અને Problem Bags ખેડૂત વિગતમાંથી આવશે.</p></details>
+  </div>
+  <div class="card">
+    <h2>Samples</h2>
+    <label style="display:flex;align-items:center;gap:8px;font-size:15px;color:var(--t);margin-bottom:10px">
+      <input type="checkbox" id="manualTotal" style="width:22px;min-height:22px" ${DB.settings.manualTotal ? 'checked' : ''}> Total Piece જાતે લખવું છે (ચકાસણી માટે)</label>
+    <div id="samples"></div>
+    <button class="btn wide" data-act="addSample">+ Add Sample</button>
+  </div>
+  <div class="card"><h2>કુલ અને ટકા (Total & %)</h2><div id="sumBox"></div></div>
+  <div class="card"><label>Remarks</label><textarea data-rf="remarks">${esc(r.remarks)}</textarea></div>
+  <div class="card">
+    <button class="btn wide" data-act="saveReport">💾 Save Report</button>
+    <p class="muted" style="margin:6px 0 0">Save કર્યા પછી રિપોર્ટ ફોટો / PDF / WhatsApp નું બટન આવશે.</p>
+    <button class="btn-o wide" data-act="openFarmer" data-code="${esc(r.farmerCode)}">← ખેડૂતના બધા રિપોર્ટ</button>
+    <div id="saveErr"></div>
+    <div class="status" id="saveStatus"></div>
+  </div>`;
+  renderSamples(); updateReportCalc(); updateSaveStatus();
+  show('report');
+}
+function renderSamples(){
+  const r = DB.reports[cur.reportId];
+  const mt = DB.settings.manualTotal;
+  const inp = (s, k, lbl) => `<div><label>${lbl}</label><input inputmode="${k === 'plot' || k === 'sampleNo' ? 'text' : 'decimal'}" data-sf="${k}" data-id="${s.id}" value="${esc(s[k])}"></div>`;
+  $('samples').innerHTML = r.samples.map((s, i) => `
+    <div class="sample">
+      <div class="hd"><b>Sample ${i + 1}</b><button class="del" data-act="delSample" data-id="${s.id}">✕ Delete</button></div>
+      <div class="sgrid">
+        ${inp(s, 'plot', 'Plot No *')}${inp(s, 'sampleNo', 'Sample No')}<div><label>Area (Meter)</label><input value="${esc(s.area)}" readonly tabindex="-1"></div>
+        ${inp(s, 'good', 'Good Piece')}${inp(s, 'rot', 'Rottage Piece')}${inp(s, 'ns', 'Not Sprouting')}
+        ${inp(s, 'blind', 'Blind Piece')}${mt ? inp(s, 'mtotal', 'Total Piece (જાતે)') : ''}
+      </div>
+      <div class="calc" id="sc_${s.id}"></div>
+    </div>`).join('');
+}
+function updateReportCalc(){
+  const r = DB.reports[cur.reportId]; if (!r) return;
+  const f = DB.farmers[r.farmerCode];
+  const dv = $('dapView'); if (dv) dv.value = dap(r, f);
+  const cw = $('cnoWarn'); if (cw){ const du = dupComplaint(r); cw.textContent = du ? `⚠ આ Complaint No. ${dmy(du.date)} ના બીજા રિપોર્ટમાં પહેલેથી છે` : ''; }
+  r.samples.forEach(s => {
+    const c = sampleCalc(s);
+    ['good','rot','ns','blind','area','mtotal'].forEach(k => {
+      const el = document.querySelector(`[data-sf="${k}"][data-id="${s.id}"]`);
+      if (el) el.classList.toggle('bad', pnum(s[k]).err || (k === 'mtotal' && c.mismatch));
+    });
+    const el = $('sc_' + s.id); if (!el) return;
+    el.innerHTML = c.empty ? '<span class="muted">Piece ની સંખ્યા લખો</span>' :
+      `<b>Total Piece = ${fmtN(c.total)}</b>` + (c.pct ? ` · Good ${fmtP(c.pct[0])}% · Rot ${fmtP(c.pct[1])}% · Not Sprout ${fmtP(c.pct[2])}% · Blind ${fmtP(c.pct[3])}%` : '') +
+      c.errs.map(e => `<div class="warn">⚠ ${esc(e)}</div>`).join('');
+  });
+  const T = calcTotals(r);
+  const p = T.pct;
+  $('sumBox').innerHTML = `<table class="sum"><tr><th></th><th>Total</th><th>Good</th><th>Rottage</th><th>Not Sprout</th><th>Blind</th></tr>
+    <tr><th>Total</th><td><b>${fmtN(T.total)}</b></td><td>${fmtN(T.good)}</td><td>${fmtN(T.rot)}</td><td>${fmtN(T.ns)}</td><td>${fmtN(T.blind)}</td></tr>
+    <tr><th>%</th><td><b>${p ? '100%' : '—'}</b></td><td><b>${p ? fmtP(p[0]) + '%' : '—'}</b></td><td>${p ? fmtP(p[1]) + '%' : '—'}</td><td>${p ? fmtP(p[2]) + '%' : '—'}</td><td>${p ? fmtP(p[3]) + '%' : '—'}</td></tr></table>
+    <p class="muted" style="margin:6px 0 0">ટકા બધા sample ની કુલ સંખ્યા પરથી ગણાય છે (સરેરાશ પરથી નહીં). ચારેયનો સરવાળો = 100%.</p>`;
+}
+function touch(){ const r = DB.reports[cur.reportId]; if (r){ r.updated = Date.now(); if (r.status === 'saved'){ r.status = 'draft'; const bd = $('repBadge'); if (bd){ bd.className = 'badge d'; bd.textContent = 'Draft — Save બાકી'; } } } saveSoon(); }
+
+/* ================= REPORT DRAWING (CANVAS) ================= */
+const PW = 2000, PH = 1414, M = 40;
+const INK = '#0d2a8a', LINE = '#222', BAR = '#333';
+const FONT = '"Noto Sans Gujarati","Nirmala UI","Shruti",Arial,sans-serif';
+const COLS = [['Sr. No.',95],['Plot No',135],['Sample No',135],['Area (Meter)',165],['Total Piece',165],['Good Piece',165],['Rottage Piece',175],['Not Sprouting',175],['Blind Piece',150]];
+const LW = 1360, HH = 56, RH = 42, PANEL_ITEM = 40;
+
+function setF(x, size, bold){ x.font = `${bold ? '700 ' : ''}${size}px ${FONT}`; }
+function txt(x, s, X, Y, size, o){
+  o = o || {};
+  let sz = size; setF(x, sz, o.bold);
+  const t = String(s == null ? '' : s);
+  if (o.max) while (x.measureText(t).width > o.max && sz > 12){ sz--; setF(x, sz, o.bold); }
+  x.fillStyle = o.color || '#111'; x.textAlign = o.align || 'left'; x.textBaseline = 'middle';
+  x.fillText(t, X, Y);
+}
+function field(x, label, val, X, Y, W){
+  setF(x, 25, true); const lw = x.measureText(label).width;
+  txt(x, label, X, Y, 25, {bold:true});
+  x.strokeStyle = '#555'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X + lw + 8, Y + 18); x.lineTo(X + W, Y + 18); x.stroke();
+  txt(x, val, X + lw + 16, Y, 28, {color:INK, max:W - lw - 22});
+}
+function bar(x, y, t){
+  x.fillStyle = BAR; x.fillRect(M, y, PW - 2 * M, 44);
+  txt(x, t, PW / 2, y + 22, 27, {bold:true, color:'#fff', align:'center', max:PW - 2 * M - 20});
+}
+function hline(x, x1, x2, y, w){ x.lineWidth = w || 1.5; x.strokeStyle = LINE; x.beginPath(); x.moveTo(x1, y); x.lineTo(x2, y); x.stroke(); }
+function vline(x, X, y1, y2, w){ x.lineWidth = w || 1.5; x.strokeStyle = LINE; x.beginPath(); x.moveTo(X, y1); x.lineTo(X, y2); x.stroke(); }
+function wrap(x, t, maxW, size){
+  setF(x, size); const out = [];
+  String(t || '').split(/\n/).forEach(para => {
+    let line = '';
+    para.split(' ').forEach(w => {
+      const test = line ? line + ' ' + w : w;
+      if (x.measureText(test).width > maxW && line){ out.push(line); line = w; } else line = test;
+    });
+    out.push(line);
+  });
+  return out;
+}
+
+function paginate(rows){
+  const pages = []; let i = 0, p = 0;
+  while (i < rows.length){
+    const capA = p === 0 ? 17 : 25, capB = p === 0 ? 10 : 18, rem = rows.length - i;
+    if (rem <= capB){ pages.push({rows:rows.slice(i), last:true}); i = rows.length; }
+    else { const k = Math.min(capA, rem - 1); pages.push({rows:rows.slice(i, i + k), last:false}); i += k; }
+    p++;
+  }
+  return pages;
+}
+function buildPages(r){
+  const f = DB.farmers[r.farmerCode] || {code:r.farmerCode};
+  const T = calcTotals(r);
+  const rows = r.samples.map((s, i) => ({t:'s', i, s})).concat([{t:'T'}, {t:'P'}]);
+  const pages = paginate(rows);
+  return pages.map((pg, pi) => drawPage(r, f, T, pg, pi, pages.length));
+}
+function drawPage(r, f, T, pg, pi, n){
+  const c = document.createElement('canvas'); c.width = PW; c.height = PH;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, PW, PH);
+  x.strokeStyle = LINE; x.lineWidth = 3; x.strokeRect(M, M, PW - 2 * M, PH - 2 * M);
+  const cno = (r.prefix || '') + (r.complaintNo || '');
+  let top;
+  if (pi === 0){
+    field(x, 'Complaint No. :', cno, 60, 85, 790);
+    field(x, 'Date :', dmy(r.date), 870, 85, 320);
+    field(x, 'Seed :', f.variety, 1210, 85, 380);
+    field(x, 'F. Code :', f.code, 1610, 85, 335);
+    field(x, 'Vendor Name :', r.vendor, 60, 140, 790);
+    field(x, 'Farmer Name :', f.name, 870, 140, 1075);
+    field(x, 'Territory :', r.territory, 60, 195, 700);
+    field(x, 'TI Name :', r.tiName, 780, 195, 560);
+    field(x, 'Team Leader :', r.teamLeader, 1360, 195, 585);
+    field(x, 'Address :', f.village, 60, 250, 1885);
+    bar(x, 290, 'Seed Detail');
+    const sc = [['Sr. No.',150],['Vehicle Number',460],['Date',230],['CS Name / Lot Number',560],['Variety',280],['Bags',240]];
+    const sv = ['1', r.vehicle, dmy(r.seedDate), r.lot, f.variety, f.totalBags];
+    let X = M;
+    sc.forEach(([h, w], k) => {
+      txt(x, h, X + w / 2, 362, 25, {bold:true, align:'center', max:w - 10});
+      txt(x, sv[k], X + w / 2, 420, 28, {color:INK, align:'center', max:w - 14});
+      if (k) vline(x, X, 334, 450);
+      X += w;
+    });
+    hline(x, M, PW - M, 390); hline(x, M, PW - M, 450, 2);
+    bar(x, 460, 'After Planting Seed Rottage / Germination Problem of Seed Piece / Emergence of Seed');
+    top = 504;
+  } else {
+    field(x, 'F. Code :', f.code, 60, 85, 400);
+    field(x, 'Farmer Name :', f.name, 480, 85, 900);
+    field(x, 'Complaint No. :', cno, 1400, 85, 545);
+    bar(x, 130, 'Germination Report (continued)');
+    top = 174;
+  }
+  // table header
+  let X = M;
+  COLS.forEach(([h, w]) => { txt(x, h, X + w / 2, top + HH / 2, 23, {bold:true, align:'center', max:w - 8}); X += w; });
+  hline(x, M, M + LW, top + HH, 2);
+  let y = top + HH;
+  const panelEnd = pi === 0 ? top + HH + 11 * PANEL_ITEM : 0;
+  const cellRow = (vals, opts) => {
+    let X = M;
+    COLS.forEach(([, w], k) => {
+      const v = vals[k];
+      if (v !== '' && v != null) txt(x, v, X + w / 2, y + RH / 2, (opts && opts.size) || 26, {align:'center', color:(opts && opts.color) || INK, bold:opts && opts.bold, max:w - 8});
+      X += w;
+    });
+    y += RH; hline(x, M, M + LW, y, opts && opts.thick ? 2.5 : 1.2);
+  };
+  pg.rows.forEach(row => {
+    if (row.t === 's'){
+      const s = row.s, cc = sampleCalc(s), v = k => s[k] === '' ? '' : digits(s[k]);
+      cellRow([String(row.i + 1), s.plot, s.sampleNo, v('area'), cc.empty ? '' : fmtN(cc.total), v('good'), v('rot'), v('ns'), v('blind')]);
+    } else if (row.t === 'T'){
+      x.fillStyle = '#eef3ee'; x.fillRect(M, y, LW, RH);
+      cellRow(['', '', '', 'Total', fmtN(T.total), fmtN(T.good), fmtN(T.rot), fmtN(T.ns), fmtN(T.blind)], {bold:true});
+    } else {
+      const p = T.pct;
+      x.fillStyle = '#eef3ee'; x.fillRect(M, y, LW, RH);
+      cellRow(['', '', '', '%', p ? '100%' : '—', p ? fmtP(p[0]) + '%' : '—', p ? fmtP(p[1]) + '%' : '—', p ? fmtP(p[2]) + '%' : '—', p ? fmtP(p[3]) + '%' : '—'], {bold:true});
+    }
+  });
+  if (pi === 0) while (y + RH <= panelEnd) cellRow(['', '', '', '', '', '', '', '', '']);
+  // label first col of grey rows drawn black
+  X = M; COLS.forEach(([, w], k) => { if (k) vline(x, X, top, y); X += w; });
+  vline(x, M + LW, top, Math.max(y, panelEnd), 2);
+  // remarks panel
+  if (pi === 0){
+    const px = M + LW, pw = PW - M - px;
+    txt(x, 'Remarks', px + pw / 2, top + HH / 2, 25, {bold:true, align:'center'});
+    hline(x, px, PW - M, top + HH, 2);
+    const items = [['Tracking No :', r.tracking], ['Sowing Date :', dmy(f.sowingDate)], ['Sowing Time :', r.sowingTime],
+      ['Days After Planting :', dap(r, f)], ['Depth :', r.depth], ['Bed Size :', r.bedSize], ['Per Acre Bags :', r.perAcreBags],
+      ['Problem Bags :', f.problemBags], ['1st Irrigation Date :', dmy(r.irrDate)], ['Irrigation Time :', r.irrTime], ['Seed Cutting Date :', dmy(f.cuttingDate)]];
+    items.forEach(([l, v], k) => {
+      const yy = top + HH + k * PANEL_ITEM + PANEL_ITEM / 2;
+      setF(x, 22, true); const lw = x.measureText(l).width;
+      txt(x, l, px + 14, yy, 22, {bold:true});
+      txt(x, v, px + 24 + lw, yy, 25, {color:INK, max:pw - lw - 40});
+    });
+    hline(x, px, PW - M, panelEnd, 2);
+  }
+  hline(x, M, PW - M, top, 2);
+  // bottom block
+  if (pg.last){
+    const y0 = Math.max(y, panelEnd) + 16;
+    hline(x, M, PW - M, y0 - 16, 2);
+    txt(x, 'Remarks :', 60, y0 + 22, 25, {bold:true});
+    wrap(x, r.remarks, 1720, 26).slice(0, 3).forEach((ln, k) => txt(x, ln, 210, y0 + 22 + k * 34, 26, {color:INK}));
+    field(x, 'Farmer Name & Sign :', f.name, 60, y0 + 150, 1880);
+    field(x, 'Vendor Employee Name & Sign :', r.vendorEmp, 60, y0 + 205, 1880);
+    field(x, 'Company Employee Name & Sign :', r.companyEmp, 60, y0 + 260, 1880);
+  }
+  // footer
+  hline(x, M, PW - M, PH - M - 50, 1.5);
+  txt(x, `Report Date: ${dmy(r.date)}   |   Report ID: ${r.id}`, 60, PH - M - 25, 21, {color:'#333'});
+  txt(x, `Page ${pi + 1} / ${n}`, PW / 2, PH - M - 25, 21, {align:'center', color:'#333'});
+  txt(x, 'Developed by NNB', PW - 60, PH - M - 25, 23, {bold:true, align:'right', color:'#145c2c'});
+  return c;
+}
+function stitch(canvases){
+  if (canvases.length === 1) return canvases[0];
+  const gap = 20, c = document.createElement('canvas');
+  c.width = PW; c.height = PH * canvases.length + gap * (canvases.length - 1);
+  const x = c.getContext('2d'); x.fillStyle = '#bbb'; x.fillRect(0, 0, c.width, c.height);
+  canvases.forEach((cv, i) => x.drawImage(cv, 0, i * (PH + gap)));
+  return c;
+}
+
+/* ================= PDF (no library) ================= */
+function jpegBytes(canvas){
+  const b64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+  const bin = atob(b64), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function makePdf(canvases){
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const push = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const obj = (num, fn) => { offs[num] = len; push(num + ' 0 obj\n'); fn(); push('\nendobj\n'); };
+  const n = canvases.length, N = 2 + n * 3;
+  push('%PDF-1.4\n'); push(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => push(`<< /Type /Pages /Kids [${canvases.map((_, i) => (3 + i * 3) + ' 0 R').join(' ')}] /Count ${n} >>`));
+  canvases.forEach((cv, i) => {
+    const pg = 3 + i * 3, ct = pg + 1, im = pg + 2;
+    obj(pg, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im${i} ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    const content = `q 842 0 0 595 0 0 cm /Im${i} Do Q`;
+    obj(ct, () => push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+    const jb = jpegBytes(cv);
+    obj(im, () => { push(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jb.length} >>\nstream\n`); push(jb); push('\nendstream'); });
+  });
+  const xref = len;
+  push(`xref\n0 ${N + 1}\n0000000000 65535 f \n`);
+  for (let k = 1; k <= N; k++) push(String(offs[k]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size ${N + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, {type:'application/pdf'});
+}
+function download(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const canvasBlob = c => new Promise(res => c.toBlob(res, 'image/png'));
+function fileBase(r){ return `Germination_${r.farmerCode}_${(r.date || '').replace(/-/g, '')}`; }
+
+/* ================= SHARE TEXT ================= */
+function waText(r){
+  const f = DB.farmers[r.farmerCode] || {}, T = calcTotals(r), p = T.pct;
+  const L = [];
+  const line = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== '') L.push(`${k}: ${v}`); };
+  L.push('*Seed Germination Report*');
+  L.push('');
+  line('Complaint No', (r.prefix || '') + (r.complaintNo || ''));
+  line('Date', dmy(r.date));
+  L.push('');
+  L.push('*ખેડૂત વિગત*');
+  line('F. Code', f.code || r.farmerCode);
+  line('Farmer Name', f.name);
+  line('Village', f.village);
+  line('Variety', f.variety);
+  line('Total Bags', f.totalBags);
+  line('Problem Bags', f.problemBags);
+  line('Sowing Date', dmy(f.sowingDate));
+  line('Cutting Date', dmy(f.cuttingDate));
+  line('Days After Planting', dap(r, f));
+  L.push('');
+  L.push('*રિપોર્ટ વિગત*');
+  line('Vendor Name', r.vendor);
+  line('Territory', r.territory);
+  line('TI Name', r.tiName);
+  line('Team Leader', r.teamLeader);
+  line('Vendor Employee', r.vendorEmp);
+  line('Company Employee', r.companyEmp);
+  line('Vehicle Number', r.vehicle);
+  line('Seed Date', dmy(r.seedDate));
+  line('CS Name / Lot No', r.lot);
+  line('Tracking No', r.tracking);
+  line('Sowing Time', r.sowingTime);
+  line('Depth', r.depth);
+  line('Bed Size', r.bedSize);
+  line('Per Acre Bags', r.perAcreBags);
+  line('1st Irrigation Date', dmy(r.irrDate));
+  line('Irrigation Time', r.irrTime);
+  r.samples.forEach((s, i) => {
+    const c = sampleCalc(s);
+    L.push('');
+    L.push(`*Sample ${s.sampleNo || i + 1}* — Plot ${s.plot || '-'} | Area ${s.area || '-'} m`);
+    L.push(`Total Piece: ${fmtN(c.total)}`);
+    L.push(`Good Piece: ${fmtN(c.good)}`);
+    L.push(`Rottage Piece: ${fmtN(c.rot)}`);
+    L.push(`Not Sprouting: ${fmtN(c.ns)}`);
+    L.push(`Blind Piece: ${fmtN(c.blind)}`);
+  });
+  L.push('');
+  L.push('*કુલ (Total)*');
+  L.push(`*Total Piece: ${fmtN(T.total)} = 100%*`);
+  L.push(`Good Piece: ${fmtN(T.good)} (${p ? fmtP(p[0]) : '—'}%)`);
+  L.push(`Rottage Piece: ${fmtN(T.rot)} (${p ? fmtP(p[1]) : '—'}%)`);
+  L.push(`Not Sprouting: ${fmtN(T.ns)} (${p ? fmtP(p[2]) : '—'}%)`);
+  L.push(`Blind Piece: ${fmtN(T.blind)} (${p ? fmtP(p[3]) : '—'}%)`);
+  if (r.remarks){ L.push(''); L.push('*Remarks:* ' + String(r.remarks).replace(/\s*\n\s*/g, ' ')); }
+  L.push('');
+  L.push('_Developed by NNB_');
+  return L.join('\n');
+}
+
+/* ================= PREVIEW ACTIONS ================= */
+function preview(){
+  const r = DB.reports[cur.reportId];
+  if (r.status !== 'saved'){ toast('પહેલાં Save Report દબાવો'); return; }
+  if (!r.samples.length){ toast('ઓછામાં ઓછું એક Sample ઉમેરો'); return; }
+  save();
+  cur.pages = buildPages(r);
+  $('prevImgs').innerHTML = '';
+  cur.pages.forEach(c => { const im = new Image(); im.src = c.toDataURL('image/png'); $('prevImgs').appendChild(im); });
+  show('preview');
+}
+async function dlPng(){
+  const r = DB.reports[cur.reportId];
+  const b = await canvasBlob(stitch(cur.pages));
+  download(b, fileBase(r) + '.png'); toast('Image download થઈ');
+}
+function dlPdf(){
+  const r = DB.reports[cur.reportId];
+  download(makePdf(cur.pages), fileBase(r) + '.pdf'); toast('PDF download થઈ');
+}
+async function shareWa(){
+  const r = DB.reports[cur.reportId], text = waText(r);
+  try{
+    const b = await canvasBlob(stitch(cur.pages));
+    const file = new File([b], fileBase(r) + '.png', {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], text, title:'Germination Report'});
+      return;
+    }
+  }catch(e){ if (e && e.name === 'AbortError') return; }
+  toast('આ ફોનમાં ફોટો સીધો મોકલી શકાતો નથી — લખાણ મોકલાય છે. ફોટો Download કરીને સાથે મોકલો.');
+  shareWaText();
+}
+function shareWaText(){
+  const r = DB.reports[cur.reportId];
+  window.open('https://wa.me/?text=' + encodeURIComponent(waText(r)), '_blank');
+}
+function printReport(){
+  const pa = $('printArea'); pa.innerHTML = '';
+  cur.pages.forEach(c => { const im = new Image(); im.src = c.toDataURL('image/png'); pa.appendChild(im); });
+  setTimeout(() => window.print(), 300);
+}
+
+/* ================= DATA ================= */
+function renderData(){
+  $('dataStats').innerHTML = `કુલ <b>${Object.keys(DB.farmers).length}</b> ખેડૂત · <b>${Object.keys(DB.reports).length}</b> રિપોર્ટ.<br>છેલ્લો Backup: <b>${DB.settings.lastBackup ? new Date(DB.settings.lastBackup).toLocaleString('en-IN') : 'હજુ લીધો નથી'}</b>`;
+  document.querySelectorAll('[data-set]').forEach(el => { el.value = DB.settings[el.dataset.set] || ''; });
+  renderLists();
+}
+function renderLists(){
+  $('listsBox').innerHTML = Object.entries(LISTS).map(([k, lbl]) => `
+    <h3>${lbl}</h3>
+    <div>${(DB.settings.lists[k] || []).map((o, i) => `<span class="badge s" style="font-size:15px;padding:6px 10px;margin:0 6px 6px 0;display:inline-flex;gap:8px;align-items:center">${esc(o)}
+      <button class="del" style="min-height:28px;padding:0 8px" data-act="delItem" data-list="${k}" data-i="${i}">✕</button></span>`).join('') || '<span class="muted">ખાલી</span>'}</div>
+    <div style="display:flex;gap:6px;margin-top:4px"><input id="add_${k}" placeholder="નવું નામ"><button class="btn" data-act="addItem" data-list="${k}">ઉમેરો</button></div>`).join('');
+}
+function backup(){
+  DB.settings.lastBackup = Date.now(); save();
+  const data = {app:'seed-germination', version:1, exported:new Date().toISOString(), farmers:DB.farmers, reports:DB.reports, settings:DB.settings};
+  download(new Blob([JSON.stringify(data, null, 1)], {type:'application/json'}), `Germination_Backup_${today()}.json`);
+  renderData(); checkBackup(); toast('Backup download થયો ✓');
+}
+function restore(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d;
+    try{ d = JSON.parse(rd.result); }catch(e){ alert('આ ફાઇલ સાચી JSON backup નથી.'); return; }
+    if (!d || typeof d.farmers !== 'object' || typeof d.reports !== 'object'){ alert('આ ફાઇલમાં ખેડૂત/રિપોર્ટ ડેટા નથી.'); return; }
+    const nf = Object.keys(d.farmers).filter(k => !DB.farmers[k]).length;
+    const nr = Object.keys(d.reports).filter(k => !DB.reports[k]).length;
+    const skipF = Object.keys(d.farmers).length - nf;
+    if (!confirm(`Backup માં ${Object.keys(d.farmers).length} ખેડૂત અને ${Object.keys(d.reports).length} રિપોર્ટ છે.\n\nનવા ઉમેરાશે: ${nf} ખેડૂત, ${nr} રિપોર્ટ.\nપહેલેથી હાજર ${skipF} ખેડૂત બદલાશે નહીં.\n\nRestore કરવું છે?`)) return;
+    Object.entries(d.farmers).forEach(([k, v]) => { if (!DB.farmers[k] && v && v.code) DB.farmers[k] = v; });
+    Object.entries(d.reports).forEach(([k, v]) => { if (!DB.reports[k] && v && Array.isArray(v.samples)) DB.reports[k] = v; });
+    if (d.settings) Object.keys(DEF_SETTINGS).forEach(k => { if (k !== 'lastBackup' && k !== 'lists' && !DB.settings[k] && d.settings[k]) DB.settings[k] = d.settings[k]; });
+    if (d.settings && d.settings.lists) Object.keys(LISTS).forEach(k => (d.settings.lists[k] || []).forEach(v => { if (!DB.settings.lists[k].includes(v)) DB.settings.lists[k].push(v); }));
+    fixSettings();
+    save(); renderData(); toast(`Restore થયું: ${nf} ખેડૂત, ${nr} રિપોર્ટ ઉમેરાયા`);
+  };
+  rd.readAsText(file);
+}
+function clearAll(){
+  if (!confirm('બધા ખેડૂત અને બધા રિપોર્ટ કાયમ માટે ભૂંસાઈ જશે. પહેલાં Backup લીધો છે?')) return;
+  if (!confirm('ખાતરી છે? આ પાછું નહીં આવે.')) return;
+  DB = {farmers:{}, reports:{}, settings:{...DEF_SETTINGS}}; fixSettings();
+  save(); renderData(); toast('બધો ડેટા ભૂંસાઈ ગયો');
+}
+function checkBackup(){
+  const w = $('backupWarn');
+  const n = Object.keys(DB.reports).length;
+  const old = !DB.settings.lastBackup || Date.now() - DB.settings.lastBackup > 7 * 864e5;
+  if (storageOK && n > 0 && old){ w.classList.remove('hidden'); w.innerHTML = '💾 ઘણા દિવસથી Backup લીધો નથી. <b>ડેટા → Backup Data</b> દબાવીને ફાઇલ સાચવી રાખો.'; }
+  else w.classList.add('hidden');
+}
+
+
+/* ---------- "➕ નવું ઉમેરો" without popups (works in any viewer) ---------- */
+function inlineAdd(anchor, list, label, done, cancel){
+  const old = anchor.parentNode.querySelector('.addbox'); if (old){ old.querySelector('input').focus(); return; }
+  const box = document.createElement('div'); box.className = 'addbox';
+  box.innerHTML = `<input placeholder="${esc(label)}" autocomplete="off"><div class="row2"><button type="button" class="btn-o" data-x="c">રદ</button><button type="button" class="btn" data-x="a">✔ ઉમેરો</button></div>`;
+  anchor.insertAdjacentElement('afterend', box);
+  const inp = box.querySelector('input'); inp.focus();
+  const finish = ok => {
+    const name = inp.value.trim();
+    if (ok && !name){ inp.classList.add('bad'); inp.focus(); return; }
+    box.remove();
+    if (!ok){ if (cancel) cancel(); return; }
+    const arr = DB.settings.lists[list];
+    const v = arr.find(x => norm(x) === norm(name)) || name;
+    if (!arr.includes(v)) arr.push(v);
+    save(); done(v); toast('ઉમેરાયું ✓ ' + v);
+  };
+  box.addEventListener('click', e => { const x = e.target.dataset && e.target.dataset.x; if (x){ e.stopPropagation(); finish(x === 'a'); } });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); finish(true); } });
+}
+function selectAdd(sel, label, onValue){
+  const list = sel.dataset.list, prev = sel.dataset.prev || '';
+  sel.value = prev;
+  inlineAdd(sel, list, label, v => { sel.innerHTML = optionsHtml(list, v); sel.value = v; sel.dataset.prev = v; sel.classList.remove('bad'); if (onValue) onValue(v); });
+}
+document.addEventListener('change', e => { const t = e.target; if (t.tagName === 'SELECT' && t.dataset.list && t.value !== '__add') t.dataset.prev = t.value; }, true);
+document.addEventListener('focusin', e => { const t = e.target; if (t.tagName === 'SELECT' && t.dataset.list && t.dataset.prev === undefined) t.dataset.prev = t.value === '__add' ? '' : t.value; });
+
+/* ================= EVENTS ================= */
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'q'){ renderResults(); return; }
+  if (t.value === '__add') return;
+  if (d.rf){
+    const r = DB.reports[cur.reportId]; if (!r) return;
+    r[d.rf] = t.value;
+    if (d.rf === 'complaintNo'){
+      const n = parseInt(digits(t.value), 10), nx = parseInt(digits(DB.settings.nextNo), 10);
+      if (!isNaN(n) && (isNaN(nx) || n >= nx)) DB.settings.nextNo = String(n + 1);
+    }
+    if (REMEMBER.includes(d.rf)) DB.settings[d.rf] = t.value;
+    t.classList.remove('bad');
+    touch(); updateReportCalc(); return;
+  }
+  if (d.sf){
+    const r = DB.reports[cur.reportId]; if (!r) return;
+    const s = r.samples.find(x => x.id === d.id); if (!s) return;
+    s[d.sf] = t.value; t.classList.remove('bad'); touch(); updateReportCalc(); return;
+  }
+  if (d.set){ DB.settings[d.set] = t.value; saveSoon(); return; }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.tagName === 'SELECT' && t.dataset.list && t.value === '__add'){
+    if (t.dataset.rf && t.dataset.prev === undefined) t.dataset.prev = (DB.reports[cur.reportId] || {})[t.dataset.rf] || '';
+    selectAdd(t, 'નવું ' + LISTS[t.dataset.list] + ' લખો', v => {
+      if (t.dataset.rf){ const r = DB.reports[cur.reportId]; if (r){ r[t.dataset.rf] = v; if (REMEMBER.includes(t.dataset.rf)) DB.settings[t.dataset.rf] = v; touch(); } }
+    });
+    return;
+  }
+  if (e.target.id === 'manualTotal'){ DB.settings.manualTotal = e.target.checked; save(); renderSamples(); updateReportCalc(); }
+  if (e.target.id === 'restoreFile' && e.target.files[0]){ restore(e.target.files[0]); e.target.value = ''; }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  switch (a){
+    case 'home': flush(); show('home'); break;
+    case 'data': flush(); show('data'); break;
+    case 'newFarmer': farmerForm(null, b.dataset.pre || ''); break;
+    case 'editFarmer': farmerForm(b.dataset.code); break;
+    case 'cancelFarmer': cur.editCode ? openFarmer(cur.editCode) : show('home'); break;
+    case 'saveFarmer': saveFarmer(); break;
+    case 'openFarmer': flush(); openFarmer(b.dataset.code); break;
+    case 'newReport': newReport(b.dataset.code); break;
+    case 'openReport': openReport(b.dataset.id, false); break;
+    case 'delReport': {
+      const r = DB.reports[b.dataset.id];
+      if (r && confirm(`${dmy(r.date)} નો રિપોર્ટ (${r.samples.length} Sample) ડિલીટ કરવો છે? આ પાછો નહીં આવે.`)){
+        delete DB.reports[b.dataset.id]; save();
+        cur.screen === 'farmer' ? openFarmer(r.farmerCode) : renderResults();
+        toast('રિપોર્ટ ડિલીટ થયો');
+      }
+      break;
+    }
+    case 'addSample': {
+      const r = DB.reports[cur.reportId];
+      const prev = r.samples[r.samples.length - 1];
+      const s = newSample(r.samples.length + 1, prev ? prev.plot : ''); r.samples.push(s); touch();
+      renderSamples(); updateReportCalc();
+      const el = document.querySelector(`[data-sf="good"][data-id="${s.id}"]`);
+      if (el){ el.scrollIntoView({block:'center'}); el.focus(); }
+      break;
+    }
+    case 'delSample': {
+      const r = DB.reports[cur.reportId];
+      const i = r.samples.findIndex(x => x.id === b.dataset.id);
+      if (i >= 0 && confirm(`Sample ${i + 1} ડિલીટ કરવો છે?`)){ r.samples.splice(i, 1); touch(); renderSamples(); updateReportCalc(); }
+      break;
+    }
+    case 'saveReport': {
+      const r = DB.reports[cur.reportId];
+      const res = reportErrors(r);
+      showReportErrors(res);
+      if (res.E.length){ toast('ફરજિયાત વિગત ભરો — લાલ ખાનાં જુઓ'); break; }
+      r.status = 'saved'; r.updated = Date.now(); save();
+      const bd = $('repBadge'); if (bd){ bd.className = 'badge s'; bd.textContent = 'Saved'; }
+      toast('રિપોર્ટ સેવ થયો ✓');
+      viewReport(r.id);
+      break;
+    }
+    case 'preview': preview(); break;
+    case 'backReport': cur.from === 'view' ? viewReport(cur.reportId) : openReport(cur.reportId, false); break;
+    case 'viewReport': flush(); viewReport(b.dataset.id); break;
+    case 'editReport': openReport(cur.reportId, false); cur.cameFromView = true; break;
+    case 'dlPng': dlPng(); break;
+    case 'dlPdf': dlPdf(); break;
+    case 'shareWa': shareWa(); break;
+    case 'shareWaText': shareWaText(); break;
+    case 'print': printReport(); break;
+    case 'backup': backup(); break;
+    case 'restore': $('restoreFile').click(); break;
+    case 'clear': clearAll(); break;
+    case 'importScr': show('import'); break;
+    case 'impClear': $('impText').value = ''; $('impResult').innerHTML = ''; IMP = []; break;
+    case 'pasteClip':
+      if (navigator.clipboard && navigator.clipboard.readText){
+        navigator.clipboard.readText().then(t => { $('impText').value = t; checkImport(); }, () => toast('સીધું પેસ્ટ ન થયું — ખાનામાં લાંબું દબાવી Paste કરો'));
+      } else toast('ખાનામાં લાંબું દબાવી Paste કરો');
+      break;
+    case 'impCheck': checkImport(); break;
+    case 'impSave': saveImport(); break;
+    case 'bed': case 'bedAdd': {
+      const r = DB.reports[cur.reportId]; if (!r) break;
+      let sel = String(r.bedSize || '').split(',').map(x => x.trim()).filter(Boolean);
+      if (a === 'bedAdd'){
+        inlineAdd($('bedBox'), 'bedSize', 'નવી Bed Size લખો (જેમ કે 36×2)', v => {
+          const rr = DB.reports[cur.reportId]; if (!rr) return;
+          const s2 = String(rr.bedSize || '').split(',').map(x => x.trim()).filter(Boolean); if (!s2.includes(v)) s2.push(v);
+          const ord = DB.settings.lists.bedSize; s2.sort((x, y) => (ord.indexOf(x) + 1 || 999) - (ord.indexOf(y) + 1 || 999));
+          rr.bedSize = s2.join(', '); touch(); $('bedBox').innerHTML = bedChips(rr); $('bedBox').classList.remove('bad');
+        });
+        break;
+      }
+      const v = b.dataset.v;
+      if (v){ if (a === 'bed' && sel.includes(v)) sel = sel.filter(x => x !== v); else if (!sel.includes(v)) sel.push(v); }
+      const order = DB.settings.lists.bedSize;
+      sel.sort((x, y) => (order.indexOf(x) + 1 || 999) - (order.indexOf(y) + 1 || 999));
+      r.bedSize = sel.join(', '); touch();
+      $('bedBox').innerHTML = bedChips(r); $('bedBox').classList.remove('bad');
+      break;
+    }
+    case 'addItem': {
+      const k = b.dataset.list, inp = $('add_' + k), v = inp.value.trim();
+      if (v && !DB.settings.lists[k].some(x => norm(x) === norm(v))){ DB.settings.lists[k].push(v); save(); }
+      renderLists();
+      break;
+    }
+    case 'delItem': {
+      const k = b.dataset.list, i = +b.dataset.i, v = DB.settings.lists[k][i];
+      if (confirm(`"${v}" યાદીમાંથી કાઢવું છે? (જૂના રિપોર્ટમાં નામ રહેશે)`)){ DB.settings.lists[k].splice(i, 1); save(); renderLists(); }
+      break;
+    }
+  }
+});
+
+window.addEventListener('popstate', () => {
+  popping = true;
+  try{
+    flush();
+    let up = PARENT[cur.screen] || 'home';
+    if (cur.screen === 'report' && cur.cameFromView) up = 'view';
+    if (up === 'view' && DB.reports[cur.reportId]) viewReport(cur.reportId);
+    else if (up === 'report' && DB.reports[cur.reportId]) (cur.from === 'view' ? viewReport(cur.reportId) : openReport(cur.reportId, false));
+    else if (up === 'farmer' && DB.farmers[cur.code]) openFarmer(cur.code);
+    else show('home');
+  } finally { popping = false; }
+});
+document.addEventListener('input', e => { if (e.target.id === 'f_sowingDate') $('f_cuttingDate').max = e.target.value || ''; if (/^f_/.test(e.target.id)) e.target.classList.remove('bad'); });
+/* ================= START ================= */
+load();
+fixSettings();
+if (!storageOK) showStoreWarn();
+checkBackup();
+show('home');
+})();
+</script>
+<script>/* NNB: બટાકા હિસાબમાંથી ખેડૂત વિગત — ફક્ત વાંચવા (હિસાબનો ડેટા ક્યારેય બદલાતો નથી) */
+(function(){
+  var ROLE = (new URLSearchParams(location.search).get('r') || localStorage.getItem('germ_role') || '').toLowerCase();
+  try{ if (ROLE) localStorage.setItem('germ_role', ROLE); }catch(e){}
+  var KEYS = {ag:'batata_records_v1', tl:'tl_batata_records_v1', mg:'mg_batata_records_v1'};
+  var APP = {ag:'agronomist', tl:'teamleader', mg:'manager'};
+  var order = [KEYS[ROLE], KEYS.tl, KEYS.mg, KEYS.ag].filter(function(k, i, a){ return k && a.indexOf(k) === i; });
+  function recs(){ for (var i = 0; i < order.length; i++){ try{ var a = JSON.parse(localStorage.getItem(order[i]) || '[]'); if (Array.isArray(a) && a.length) return a; }catch(e){} } return []; }
+  function ck(s){ return String(s == null ? '' : s).toUpperCase().replace(/\s+/g, '').replace(/^FV/, ''); }
+  function es(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
+  function bags(r){ if (r.res && isFinite(r.res.net)) return Math.round(r.res.net); var g = (r.bags || []).reduce(function(a, b){ return a + num(b && b.v != null ? b.v : b); }, 0); return Math.round(g); }
+  function iso(s){ var m = String(s || '').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (m){ var y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); } m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : ''; }
+  function sow(r){ var d = (r.plots || []).filter(function(p){ return p && p.s !== 'rem' && p.x && p.x.date; }).map(function(p){ return iso(p.x.date); }).filter(Boolean).sort(); return d.length ? d[Math.floor((d.length - 1) / 2)] : ''; }
+  function dmy(s){ var m = String(s).match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function find(q){ q = ck(q); if (q.replace(/\D/g, '').length < 4) return []; var R = recs(); var ex = R.filter(function(r){ return ck(r.code) === q; }); if (ex.length) return ex; return R.filter(function(r){ return ck(r.code).split('/')[0] === q.split('/')[0]; }); }
+  function $(id){ return document.getElementById(id); }
+  function fill(r){
+    var set = function(id, v){ var e = $(id); if (e && v && !String(e.value || '').trim()) e.value = v; };
+    set('f_name', r.name);
+    var sel = function(id, v){ var e = $(id); if (!e || !v || e.value) return; var o = [].slice.call(e.options).find(function(x){ return x.value.toUpperCase().replace(/\s+/g, '') === String(v).toUpperCase().replace(/\s+/g, ''); });
+      if (!o){ o = document.createElement('option'); o.value = v; o.textContent = v; var add = [].slice.call(e.options).find(function(x){ return x.value === '__add'; }); e.insertBefore(o, add || null); } e.value = o.value; e.dispatchEvent(new Event('change', {bubbles:true})); };
+    sel('f_village', r.vill); sel('f_variety', r.variety);
+    var b = bags(r); if (b) set('f_totalBags', String(b)); ['f_name','f_totalBags','f_sowingDate'].forEach(function(i){ var e = $(i); if (e) e.dispatchEvent(new Event('input', {bubbles:true})); });
+    var s = sow(r); if (s){ set('f_sowingDate', s); if ($('f_cuttingDate')) $('f_cuttingDate').max = $('f_sowingDate').value; }
+    var n = $('bkNote'); if (n) n.innerHTML = '✓ બટાકા હિસાબમાંથી ભર્યું: ' + es(r.code) + ' · ' + es(r.name || '') + ' — ખાલી ખાનાં જ ભર્યાં, તપાસીને સેવ કરો';
+  }
+  function show(){
+    var c = $('f_code'), box = $('bkHits'); if (!c || !box) return;
+    if (c.readOnly){ box.innerHTML = ''; return; }
+    var L = find(c.value); if (!L.length){ box.innerHTML = c.value.trim().length >= 4 ? '<div class="bkn">બટાકા હિસાબમાં આ કોડ નથી — જાતે લખો</div>' : ''; return; }
+    box.innerHTML = '<div class="bkn">📂 બટાકા હિસાબમાં મળ્યું — દબાવો એટલે ખાલી ખાનાં ભરાશે:</div>' + L.slice(0, 8).map(function(r, i){
+      var s = sow(r); return '<button type="button" class="bkh" data-bk="' + i + '"><b>' + es(r.code) + ' · ' + es(r.name || '') + '</b><small>' + es(r.vill || '') + ' · ' + es(r.variety || '') + ' · ' + bags(r) + ' બેગ' + (s ? ' · વાવેતર ' + dmy(s) : '') + '</small></button>'; }).join('') + '<div id="bkNote" class="bkn ok"></div>';
+    box._L = L; if (L.length === 1) fill(L[0]);
+  }
+  function init(){
+    var css = document.createElement('style');
+    css.textContent = '#bkTop{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#ecfdf3;border-bottom:1px solid #abefc6;padding:6px 12px;font:600 13.5px system-ui,sans-serif;color:#067647}#bkTop a{color:#fff;background:#16803c;border-radius:999px;padding:5px 12px;text-decoration:none;white-space:nowrap}.bkn{font-size:13px;color:#475467;margin:6px 0 4px}.bkn.ok{color:#067647;font-weight:600}.bkh{display:block;width:100%;text-align:left;background:#f6fef9;border:1.5px solid #abefc6;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;color:#101828}.bkh small{display:block;color:#475467;font-weight:500;margin-top:2px}';
+    document.head.appendChild(css);
+    var n = recs().length, app = APP[ROLE];
+    document.body.insertAdjacentHTML('afterbegin', '<div id="bkTop"><span>🔗 બટાકા હિસાબ: ' + n + ' રેકોર્ડ (ફક્ત વાંચવા)</span>' + (app ? '<a href="../../' + app + '/">← હિસાબ એપ</a>' : '<a href="../../">← હિસાબ એપ</a>') + '</div>');
+    var c = $('f_code'); if (c){ c.insertAdjacentHTML('afterend', '<div id="bkHits"></div>'); c.addEventListener('input', show); }
+    document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-bk]'); if (!b) return; var L = $('bkHits')._L || []; var r = L[+b.dataset.bk]; if (r) fill(r); });
+    document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('[data-act]'); if (a && /newFarmer|editFarmer/.test(a.dataset.act)) setTimeout(show, 50); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body>
+</html>
